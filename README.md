@@ -70,7 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/Aleksanderis/Geeratya/main/scripts/
 irm https://raw.githubusercontent.com/Aleksanderis/Geeratya/main/scripts/install.ps1 | iex
 ```
 
-Other ways to install, all from [Releases](https://github.com/Aleksanderis/Geeratya/releases): Homebrew `brew install aleksanderis/tap/geeratya` (macOS and Linux), Linux `.deb`/`.rpm`, Arch/Omarchy `.pkg.tar.zst` (x64 and arm64; AUR `geeratya-bin` is planned), a Windows or Linux archive (x64 and arm64), or a macOS archive (Apple silicon; should work but is not fully tested yet, and unsigned, so Gatekeeper asks you to allow it, see the [user guide](docs/user-guide.md#macos-gatekeeper)). Windows `winget install Geeratya.Geeratya` works once winget accepts the package; until then use the PowerShell line above. To build from source, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Other ways to install (package files on [Releases](https://github.com/Aleksanderis/Geeratya/releases)): Homebrew `brew install aleksanderis/tap/geeratya` (macOS and Linux), Windows `winget install Geeratya.Geeratya` (once winget accepts the package; until then use the PowerShell line above), Linux `.deb`/`.rpm`, Arch/Omarchy `.pkg.tar.zst` (x64 and arm64; AUR `geeratya-bin` is planned), a Windows or Linux archive (x64 and arm64), or a macOS archive (Apple silicon; should work but is not fully tested yet, and unsigned, so Gatekeeper asks you to allow it, see the [user guide](docs/user-guide.md#macos-gatekeeper)). To build from source, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Quick start
 
