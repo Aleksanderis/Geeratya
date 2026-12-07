@@ -20,4 +20,4 @@ Out of scope: problems in Jira itself, in your terminal, or in a tool you config
 
 ## Supported versions
 
-The latest release. Until the first release is published, the `main` branch.
+The latest release.

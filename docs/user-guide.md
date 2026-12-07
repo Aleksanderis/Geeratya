@@ -4,7 +4,7 @@ Geeratya is a keyboard-first terminal client for Jira Cloud. This page gets you 
 
 ## Install
 
-Needs a Jira Cloud site, an Atlassian account on it and an API token (below). Any terminal works; truecolor looks best. No release is published yet (see the milestone "M8 - Release and going public"): every route below works once the first release is out.
+Needs a Jira Cloud site, an Atlassian account on it and an API token (below). Any terminal works; truecolor looks best.
 
 One command installs the latest release; run it again (or `geeratya update`, see [Updating](#updating)) to update.
 
@@ -44,11 +44,11 @@ irm https://raw.githubusercontent.com/Aleksanderis/Geeratya/main/scripts/install
 
 All files are on the [Releases](https://github.com/Aleksanderis/Geeratya/releases) page unless noted.
 
+- Homebrew (macOS and Linux): `brew install aleksanderis/tap/geeratya`.
+- Windows, winget: `winget install Geeratya.Geeratya`. Not available until winget accepts the package; until then use the PowerShell line above or the archive. The first version winget carries can be older than the latest release; the update hint in the status bar tells you, and `winget upgrade Geeratya.Geeratya` follows once a newer one is in winget.
 - Debian / Ubuntu: `sudo apt install ./geeratya_<version>_amd64.deb` (`_arm64.deb` on arm64).
 - Fedora / RHEL: `sudo dnf install ./geeratya-<version>-1.x86_64.rpm` (`.aarch64.rpm` on arm64).
 - Arch / Omarchy: `sudo pacman -U geeratya-<version>-1-x86_64.pkg.tar.zst` (`aarch64` on arm64). The AUR package `geeratya-bin` is planned, not registered yet.
-- Windows, winget: `winget install Geeratya.Geeratya`. Not available until the package is accepted by winget after the first release; until then use the archive.
-- Homebrew (macOS and Linux): `brew install aleksanderis/tap/geeratya`, once the first release is published.
 - Windows and Linux archives (x64 and arm64): the `.zip` or `.tar.gz`; unpack it and put `geeratya` (`geeratya.exe`) in a folder on your `PATH`.
 - macOS archive (Apple silicon): `tar xzf geeratya-<version>-osx-arm64.tar.gz`, then put `geeratya` on your `PATH`. macOS should work but is the least tested system, and the binary is unsigned (see [macOS (Gatekeeper)](#macos-gatekeeper)).
 - From source: see [CONTRIBUTING.md](../CONTRIBUTING.md).

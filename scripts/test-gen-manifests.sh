@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests scripts/gen-manifests.sh with placeholder hashes (no release exists to test against, #821).
+# Tests scripts/gen-manifests.sh offline with placeholder hashes, so no release or network is needed (#821).
 # Run: scripts/test-gen-manifests.sh   (also parses the formula with ruby -c when ruby exists)
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
