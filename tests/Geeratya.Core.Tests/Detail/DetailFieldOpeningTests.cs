@@ -80,6 +80,33 @@ public class DetailFieldOpeningTests
         Assert.Equal(field, tab.Form!.Dropdown);
     }
 
+    [Fact]
+    public void GivenAnOrdinaryIssue_WhenParentCommandRuns_ThenTheDropdownHangsUnderTheEpicRow()
+    {
+        var opened = _reducer.Reduce(
+            Opened() with { Mode = InputMode.Command, PaletteText = "parent" },
+            new KeyPressed("Enter"));
+
+        var tab = Active(opened.State);
+        Assert.Equal(DetailFieldIds.Epic, tab.Form!.Dropdown);
+        Assert.Equal(DetailFieldIds.Epic, SideTarget(opened.State));
+    }
+
+    [Fact]
+    public void GivenEditMetadataWithoutParent_WhenParentCommandRuns_ThenNothingOpensAndItSaysSo()
+    {
+        var state = Opened();
+        var tab = Active(state);
+        var refused = _reducer.Reduce(state, new IssueEditableLoaded(tab.Id, "A-1", [DetailFieldIds.Priority])).State;
+
+        var result = _reducer.Reduce(
+            refused with { Mode = InputMode.Command, PaletteText = "parent" },
+            new KeyPressed("Enter"));
+
+        Assert.Null(Active(result.State).Form);
+        Assert.Equal("Parent cannot be edited on this issue.", result.State.Message);
+    }
+
     private AppState OnField(AppState state, string field)
     {
         var side = Press(state, "Ctrl-l").State;
@@ -135,7 +162,7 @@ public class DetailFieldOpeningTests
         var loaded = _reducer.Reduce(
             shown,
             new IssueDetailLoaded(Active(shown).Id, detail.IssueRequest, Issue() with { Estimate = 3 }, _now)).State;
-        string[] editable = [DetailFieldIds.Priority, DetailFieldIds.Assignee, DetailFieldIds.Labels, DetailFieldIds.Reporter];
+        string[] editable = [DetailFieldIds.Priority, DetailFieldIds.Assignee, DetailFieldIds.Labels, DetailFieldIds.Reporter, DetailFieldIds.Parent];
 
         return _reducer.Reduce(loaded, new IssueEditableLoaded(Active(loaded).Id, "A-1", editable)).State;
     }

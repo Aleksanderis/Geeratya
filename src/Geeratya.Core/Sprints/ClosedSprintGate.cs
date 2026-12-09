@@ -47,6 +47,7 @@ public static class ClosedSprintGate
         PaletteCommands.Create,
         PaletteCommands.Edit,
         PaletteCommands.Priority,
+        PaletteCommands.Parent,
         PaletteCommands.Estimate,
         PaletteCommands.Assign,
         PaletteCommands.AssignMe,
