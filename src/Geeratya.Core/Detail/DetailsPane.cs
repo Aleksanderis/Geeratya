@@ -52,7 +52,7 @@ internal static class DetailsPane
         {
             DetailFieldIds.Status or DetailFieldIds.Sprint or DetailFieldIds.Estimate => true,
             // Jira refuses to turn a sub-task into another type.
-            DetailFieldIds.Type => detail.Issue is { IssueType.IsSubtask: false }
+            DetailFieldIds.Type => (detail.Issue?.IssueType ?? detail.Row?.IssueType) is { IsSubtask: false }
                 && detail.EditableFields?.Contains(fieldId) == true,
             DetailFieldIds.Priority or DetailFieldIds.Assignee or DetailFieldIds.Reporter or DetailFieldIds.Labels
                 or DetailFieldIds.Parent or DetailFieldIds.Epic or DetailFieldIds.DueDate

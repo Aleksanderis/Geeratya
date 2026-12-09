@@ -83,6 +83,23 @@ public class DetailFieldOpeningTests
     }
 
     [Fact]
+    public void GivenAList_WhenTypeCommandRunsAndTheIssueLoads_ThenTheCursorStaysOnTheTypeRow()
+    {
+        var opened = _reducer.Reduce(
+            Listed() with { Mode = InputMode.Command, PaletteText = "type" },
+            new KeyPressed("Enter")).State;
+
+        var tab = Active(opened);
+        var request = tab.Detail[0].IssueRequest;
+        var loaded = _reducer.Reduce(opened, new IssueDetailLoaded(tab.Id, request, Issue(), _now)).State;
+        string[] editable = [DetailFieldIds.Priority, DetailFieldIds.Reporter, DetailFieldIds.Type];
+        var known = _reducer.Reduce(loaded, new IssueEditableLoaded(tab.Id, "A-1", editable)).State;
+
+        Assert.Equal(DetailFieldIds.Type, SideTarget(known));
+        Assert.Equal(DetailFieldIds.Type, Active(known).Form!.Dropdown);
+    }
+
+    [Fact]
     public void GivenAnOrdinaryIssue_WhenParentCommandRuns_ThenTheDropdownHangsUnderTheEpicRow()
     {
         var opened = _reducer.Reduce(

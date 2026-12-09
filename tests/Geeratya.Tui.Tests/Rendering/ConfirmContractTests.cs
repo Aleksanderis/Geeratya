@@ -47,6 +47,7 @@ public partial class ConfirmContractTests
             "sprint move",
             "complete sprint",
             "start sprint",
+            "type change",
         ]);
     }
 
@@ -182,7 +183,7 @@ public partial class ConfirmContractTests
             .Select(row => BoxOf(Asked((string)row[0]), width, height).CancelCells)
             .ToList();
 
-        Assert.Equal(15, rows.Count);
+        Assert.Equal(16, rows.Count);
         Assert.All(rows, row => Assert.Equal(rows[0], row));
     }
 
@@ -210,7 +211,7 @@ public partial class ConfirmContractTests
             .Select(row => BoxOf(Asked((string)row[0]), width, height).WarningCells)
             .ToList();
 
-        Assert.Equal(8, rows.Count);
+        Assert.Equal(9, rows.Count);
         Assert.All(rows, row => Assert.Equal(rows[0], row));
     }
 

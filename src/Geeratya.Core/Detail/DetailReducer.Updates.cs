@@ -54,10 +54,12 @@ internal static partial class DetailReducer
     /// <summary>The edit metadata arrived: the stacked issue of the tab with that key learns which fields are editable.</summary>
     public static AppState EditableLoaded(AppState state, IssueEditableLoaded loaded)
     {
-        return Update(
+        var known = Update(
             state,
             loaded.Tab,
             detail => IsKey(detail, loaded.Key) ? detail with { EditableFields = loaded.FieldIds } : null);
+
+        return DetailFieldActions.Reanchored(known, loaded.Tab);
     }
 
     public static AppState CommentsLoaded(AppState state, IssueCommentsLoaded loaded)

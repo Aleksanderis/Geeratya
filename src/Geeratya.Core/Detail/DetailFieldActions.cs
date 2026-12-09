@@ -13,6 +13,7 @@ namespace Geeratya.Core.Detail;
 /// </summary>
 internal static class DetailFieldActions
 {
+    private const string SubtaskTypeText = "Jira cannot change the type of a sub-task.";
     private static readonly IReadOnlyList<Effect> _noEffects = [];
 
     /// <summary>
@@ -20,8 +21,6 @@ internal static class DetailFieldActions
     /// <c>issue.transition</c>) opens it the way Enter does in Details: from a list or board the detail overlay
     /// opens on the selected issue first, so a field edits the same way from every route.
     /// </summary>
-    private const string SubtaskTypeText = "Jira cannot change the type of a sub-task.";
-
     public static ReduceResult OpenField(AppState state, string fieldId)
     {
         var tab = ActiveTab(state);
@@ -54,6 +53,18 @@ internal static class DetailFieldActions
     public static ReduceResult Open(AppState state, string fieldId)
     {
         return Open(state, fieldId, true);
+    }
+
+    // The Type row exists only once the edit metadata is known: a dropdown opened before that (:type from a list)
+    // takes the cursor to the row when it appears.
+    internal static AppState Reanchored(AppState state, TabId tabId)
+    {
+        if (ViewReducer.Find(state.Session.Tabs, tabId) is not { Form.Dropdown: DetailFieldIds.Type } tab)
+        {
+            return state;
+        }
+
+        return ViewReducer.Replace(state, tab with { Detail = AtField(tab.Detail, DetailFieldIds.Type) });
     }
 
     // Fields whose openers work from the selected card without an opened issue. Reporter is not one: a board row

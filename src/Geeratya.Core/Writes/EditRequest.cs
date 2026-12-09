@@ -41,9 +41,18 @@ public sealed record EditRequest(string Key, IReadOnlyList<FieldChange> Changes,
     public override string ActionText => $"edit {Key}";
 
     // A type change can silently drop parent links (an epic turned into a task loses its children), so it asks.
-    public override string? AskText => TypeOf() is { } type
-        ? $"Change the type of {Key} to {type.Name}? Jira may remove its parent link and the links of its children."
-        : null;
+    public override string? AskText
+    {
+        get
+        {
+            if (TypeOf() is not { } type)
+            {
+                return null;
+            }
+
+            return $"Change the type of {Key} to {type.Name}? Jira may remove parent links.";
+        }
+    }
 
     public override string AskLabel => "Change type";
 
