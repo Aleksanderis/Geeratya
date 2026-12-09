@@ -40,6 +40,15 @@ public sealed record EditRequest(string Key, IReadOnlyList<FieldChange> Changes,
 
     public override string ActionText => $"edit {Key}";
 
+    // A type change can silently drop parent links (an epic turned into a task loses its children), so it asks.
+    public override string? AskText => TypeOf() is { } type
+        ? $"Change the type of {Key} to {type.Name}? Jira may remove its parent link and the links of its children."
+        : null;
+
+    public override string AskLabel => "Change type";
+
+    public override string AskHeading => $"Change type of {Key}";
+
     public override RowChange? Plan(IssueSummary row)
     {
         var summary = TextOf(FormFieldIds.Summary);
@@ -76,9 +85,10 @@ public sealed record EditRequest(string Key, IReadOnlyList<FieldChange> Changes,
         var priority = PriorityOf();
 
         var estimate = EstimateOf();
+        var type = TypeOf();
 
         // The read-back asks for the estimate field (ReadBackFieldIds), so the row shows it.
-        if (estimate is null && summary is null && labels is null && priority is null)
+        if (estimate is null && summary is null && labels is null && priority is null && type is null)
         {
             return false;
         }
@@ -89,7 +99,9 @@ public sealed record EditRequest(string Key, IReadOnlyList<FieldChange> Changes,
 
         var estimateShown = estimate is not { } wanted || SameNumber(row.Estimate, wanted.Number);
 
-        return summaryShown && labelsShown && priorityShown && estimateShown;
+        var typeShown = type is not { } chosen || row.IssueType.Id == chosen.Id;
+
+        return summaryShown && labelsShown && priorityShown && estimateShown && typeShown;
     }
 
     private static bool SameNumber(double? shown, double? wanted)
@@ -107,6 +119,13 @@ public sealed record EditRequest(string Key, IReadOnlyList<FieldChange> Changes,
         var change = Changes.FirstOrDefault(candidate => candidate.FieldId == fieldId);
 
         return change is { Kind: FormFieldKind.Text, Value.Text: { Length: > 0 } text } ? text : null;
+    }
+
+    private ChosenType? TypeOf()
+    {
+        var change = Changes.FirstOrDefault(candidate => candidate.FieldId == FormFieldIds.IssueType);
+
+        return change is { Value.Chosen: [var id], Display: [var name] } ? new ChosenType(id, name) : null;
     }
 
     // The name of the chosen priority; a cleared priority is not patched (the row keeps what it shows).
@@ -167,4 +186,6 @@ public sealed record EditRequest(string Key, IReadOnlyList<FieldChange> Changes,
     }
 
     private readonly record struct EstimateValue(double? Number);
+
+    private readonly record struct ChosenType(string Id, string Name);
 }

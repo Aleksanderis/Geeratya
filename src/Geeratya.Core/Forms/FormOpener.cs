@@ -172,6 +172,7 @@ public static class FormOpener
             known[FormFieldIds.Priority] = FormValue.OfText(priority);
         }
 
+        known[FormFieldIds.IssueType] = FormValue.OfText(subject.TypeName);
         known[FormFieldIds.Parent] = subject.ParentKey is { } parent ? FormValue.OfChosen([parent]) : FormValue.Empty;
 
         if (subject.DueKnown)
@@ -256,7 +257,8 @@ public static class FormOpener
         AdfDocument? Description,
         IssueAssignee? Reporter = null,
         DateOnly? DueDate = null,
-        bool DueKnown = false)
+        bool DueKnown = false,
+        string TypeName = "")
     {
         public static Subject? Of(AppState state)
         {
@@ -295,7 +297,8 @@ public static class FormOpener
                     issue.Description,
                     issue.Reporter,
                     issue.DueDate,
-                    true);
+                    true,
+                    issue.IssueType.Name);
             }
 
             return shown.Row is { } row ? OfRow(tab, row) : null;
@@ -313,7 +316,8 @@ public static class FormOpener
                 row.Parent?.Key,
                 ParentLevels.Accepted(row.IssueType.HierarchyLevel, row.IssueType.IsSubtask),
                 false,
-                null);
+                null,
+                TypeName: row.IssueType.Name);
         }
     }
 }

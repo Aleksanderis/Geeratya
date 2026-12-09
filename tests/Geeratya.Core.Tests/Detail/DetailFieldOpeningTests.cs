@@ -30,6 +30,7 @@ public class DetailFieldOpeningTests
     [InlineData(DetailFieldIds.Reporter)]
     [InlineData(DetailFieldIds.Labels)]
     [InlineData(DetailFieldIds.Estimate)]
+    [InlineData(DetailFieldIds.Type)]
     public void GivenAnEditableField_WhenEnterIsPressedOnIt_ThenItOpensAsADropdownUnderTheField(string field)
     {
         var state = OnField(Opened(), field);
@@ -67,6 +68,7 @@ public class DetailFieldOpeningTests
     [InlineData("estimate", DetailFieldIds.Estimate)]
     [InlineData("assign", DetailFieldIds.Assignee)]
     [InlineData("status", DetailFieldIds.Status)]
+    [InlineData("type", DetailFieldIds.Type)]
     public void GivenAPaletteCommand_WhenRun_ThenTheDetailOpensAndTheSameDropdownHangsUnderTheField(
         string command,
         string field)
@@ -105,6 +107,24 @@ public class DetailFieldOpeningTests
 
         Assert.Null(Active(result.State).Form);
         Assert.Equal("Parent cannot be edited on this issue.", result.State.Message);
+    }
+
+    [Fact]
+    public void GivenASubtask_WhenTypeCommandRuns_ThenNothingOpensAndItSaysWhy()
+    {
+        var shown = Press(Listed(), "Enter").State;
+        var detail = Active(shown).Detail[0];
+        var subtask = Issue() with { IssueType = new IssueTypeSummary("11", "Sub-task", -1, true) };
+        var loaded = _reducer.Reduce(
+            shown,
+            new IssueDetailLoaded(Active(shown).Id, detail.IssueRequest, subtask, _now)).State;
+
+        var result = _reducer.Reduce(
+            loaded with { Mode = InputMode.Command, PaletteText = "type" },
+            new KeyPressed("Enter"));
+
+        Assert.Null(Active(result.State).Form);
+        Assert.Equal("Jira cannot change the type of a sub-task.", result.State.Message);
     }
 
     private AppState OnField(AppState state, string field)
@@ -162,7 +182,7 @@ public class DetailFieldOpeningTests
         var loaded = _reducer.Reduce(
             shown,
             new IssueDetailLoaded(Active(shown).Id, detail.IssueRequest, Issue() with { Estimate = 3 }, _now)).State;
-        string[] editable = [DetailFieldIds.Priority, DetailFieldIds.Assignee, DetailFieldIds.Labels, DetailFieldIds.Reporter, DetailFieldIds.Parent];
+        string[] editable = [DetailFieldIds.Priority, DetailFieldIds.Assignee, DetailFieldIds.Labels, DetailFieldIds.Reporter, DetailFieldIds.Parent, DetailFieldIds.Type];
 
         return _reducer.Reduce(loaded, new IssueEditableLoaded(Active(loaded).Id, "A-1", editable)).State;
     }

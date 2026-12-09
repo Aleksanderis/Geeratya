@@ -20,6 +20,8 @@ internal static class EditMapper
     private const string PriorityType = "priority";
     private const string ResolutionType = "resolution";
     private const string SecurityType = "securitylevel";
+    private const string IssueTypeType = "issuetype";
+    private const string SetOperation = "set";
     private const string ComponentType = "component";
     private const string VersionType = "version";
     private const string LabelsSystem = "labels";
@@ -51,13 +53,21 @@ internal static class EditMapper
                 field.Required ?? false,
                 type,
                 items,
-                [.. field.Operations ?? []],
+                OperationsOf(field),
                 TransitionMapper.MapOptions(field.AllowedValues),
                 field.HasDefaultValue ?? false,
                 KindOf(schema)));
         }
 
         return result;
+    }
+
+    // Jira lists no operation for the issue type, yet PUT sets it (recorded on the dev site, both project kinds).
+    private static IReadOnlyList<string> OperationsOf(EditWire.Field field)
+    {
+        IReadOnlyList<string> listed = [.. field.Operations ?? []];
+
+        return listed.Count == 0 && field.Schema?.Type == IssueTypeType ? [SetOperation] : listed;
     }
 
     private static EditFieldKind KindOf(EditWire.Schema? schema)
@@ -71,7 +81,7 @@ internal static class EditMapper
             NumberType => EditFieldKind.Number,
             DateType => EditFieldKind.Date,
             DateTimeType => EditFieldKind.DateTime,
-            PriorityType or ResolutionType or SecurityType or OptionType => EditFieldKind.Option,
+            PriorityType or ResolutionType or SecurityType or OptionType or IssueTypeType => EditFieldKind.Option,
             UserType => EditFieldKind.User,
             IssueLinkType when schema?.System == ParentSystem => EditFieldKind.Parent,
             ArrayType => ArrayKind(schema, items),

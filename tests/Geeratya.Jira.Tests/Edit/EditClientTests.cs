@@ -39,6 +39,9 @@ public sealed class EditClientTests
         Assert.Equal(EditFieldKind.Parent, fields["parent"].Kind);
         Assert.Equal(["add", "set", "remove"], fields["labels"].Operations);
         Assert.Equal(5, fields["priority"].AllowedValues.Count);
+        // Jira lists no operation for the issue type, yet accepts it.
+        Assert.True(fields["issuetype"].IsEditable);
+        Assert.Contains(fields["issuetype"].AllowedValues, option => option.Label == "Story");
         var request = Assert.Single(fixture.Handler.Requests);
         Assert.Equal(HttpMethod.Get, request.Method);
         Assert.Equal(GcmMetaPath, request.PathAndQuery);
@@ -86,7 +89,7 @@ public sealed class EditClientTests
         Assert.Equal(EditFieldKind.Unsupported, fields["issuelinks"].Kind);
         Assert.Equal(EditFieldKind.Unsupported, fields["customfield_10001"].Kind);
         Assert.False(fields["attachment"].IsEditable);
-        Assert.False(fields["issuetype"].IsEditable);
+        Assert.True(fields["issuetype"].IsEditable);
         Assert.True(fields["summary"].IsEditable);
     }
 
@@ -131,7 +134,7 @@ public sealed class EditClientTests
         Assert.Equal(["add", "set", "remove"], fields["labels"].Operations);
         Assert.Empty(fields["labels"].AllowedValues);
         Assert.Equal(EditFieldKind.Unsupported, fields["attachment"].Kind);
-        Assert.False(fields["issuetype"].IsEditable);
+        Assert.True(fields["issuetype"].IsEditable);
         Assert.Equal(EditFieldKind.Parent, fields["parent"].Kind);
         Assert.Equal(EditFieldKind.User, fields["reporter"].Kind);
         Assert.True(fields["reporter"].Required);
@@ -359,6 +362,23 @@ public sealed class EditClientTests
         Assert.Equal("nosuchfield", field.FieldId);
         Assert.Contains("cannot be set", field.Message);
         Assert.Single(fixture.Handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("errors/edit-400-subtask-type-no-parent.json", "parent issue key or id not specified")]
+    [InlineData("errors/edit-400-type-from-subtask.json", "issue type selected is invalid")]
+    public async Task GivenATypeJiraRefuses_WhenUpdating_ThenTheErrorNamesTheTypeField(string reply, string message)
+    {
+        using var fixture = new TransportFixture();
+        var body = FixtureFiles.Read(reply);
+        fixture.Handler.Serve(HttpMethod.Put, GcmIssuePath, FakeResponse.WithStatus(HttpStatusCode.BadRequest, body));
+
+        var result = await new EditClient(fixture.Transport)
+            .UpdateAsync("GCM-1", [FieldUpdate.Option("issuetype", "10007")], Cancel());
+
+        var field = Assert.Single(result.Error.FieldErrors);
+        Assert.Equal("issuetype", field.FieldId);
+        Assert.Contains(message, field.Message);
     }
 
     [Fact]

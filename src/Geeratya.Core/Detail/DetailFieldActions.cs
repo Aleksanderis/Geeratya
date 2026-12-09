@@ -20,6 +20,8 @@ internal static class DetailFieldActions
     /// <c>issue.transition</c>) opens it the way Enter does in Details: from a list or board the detail overlay
     /// opens on the selected issue first, so a field edits the same way from every route.
     /// </summary>
+    private const string SubtaskTypeText = "Jira cannot change the type of a sub-task.";
+
     public static ReduceResult OpenField(AppState state, string fieldId)
     {
         var tab = ActiveTab(state);
@@ -66,6 +68,11 @@ internal static class DetailFieldActions
     // hung: the form hangs under its field in the issue view; without an issue view it is the plain form.
     private static ReduceResult Open(AppState state, string fieldId, bool hung)
     {
+        if (fieldId == DetailFieldIds.Type && ShowsSubtask(state))
+        {
+            return Say(state, SubtaskTypeText);
+        }
+
         if (Refused(state, fieldId))
         {
             return Say(state, $"{Title(fieldId)} cannot be edited on this issue.");
@@ -80,17 +87,32 @@ internal static class DetailFieldActions
             DetailFieldIds.Parent or DetailFieldIds.Epic
                 => Dropdown(FormOpener.EditField(state, FormFieldIds.Parent), fieldId, hung),
             DetailFieldIds.Priority or DetailFieldIds.Labels or DetailFieldIds.Reporter or DetailFieldIds.DueDate
+                or DetailFieldIds.Type
                 => Dropdown(FormOpener.EditField(state, fieldId), fieldId, hung),
             DetailFieldIds.Summary or DetailFieldIds.Description => FormOpener.EditInPane(state, fieldId),
             _ => Say(state, $"{Title(fieldId)} is read-only here."),
         };
     }
 
+    private static bool ShowsSubtask(AppState state)
+    {
+        if (ActiveTab(state) is not { Detail.Count: > 0 } tab)
+        {
+            return false;
+        }
+
+        var shown = tab.Detail[^1];
+        var type = shown.Issue?.IssueType ?? shown.Row?.IssueType;
+
+        return type is { IsSubtask: true };
+    }
+
     // The edit metadata is known and does not list the field: nothing opens. Unknown metadata lets the form decide.
     private static bool Refused(AppState state, string fieldId)
     {
         if (fieldId is not (DetailFieldIds.Priority or DetailFieldIds.Assignee or DetailFieldIds.Reporter
-            or DetailFieldIds.Labels or DetailFieldIds.Parent or DetailFieldIds.Epic or DetailFieldIds.DueDate))
+            or DetailFieldIds.Labels or DetailFieldIds.Parent or DetailFieldIds.Epic or DetailFieldIds.DueDate
+            or DetailFieldIds.Type))
         {
             return false;
         }
@@ -164,6 +186,11 @@ internal static class DetailFieldActions
 
     private static string Title(string fieldId)
     {
+        if (fieldId == DetailFieldIds.Type)
+        {
+            return "Type";
+        }
+
         return fieldId.Length == 0 ? fieldId : $"{char.ToUpperInvariant(fieldId[0])}{fieldId[1..]}";
     }
 

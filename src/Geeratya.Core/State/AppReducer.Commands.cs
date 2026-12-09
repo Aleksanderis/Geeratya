@@ -111,6 +111,7 @@ public sealed partial class AppReducer
             PaletteCommands.Edit => FormOpener.Edit(normal),
             PaletteCommands.Priority => DetailFieldActions.OpenField(normal, DetailFieldIds.Priority),
             PaletteCommands.Parent => DetailFieldActions.OpenField(normal, DetailFieldIds.Parent),
+            PaletteCommands.Type => DetailFieldActions.OpenField(normal, DetailFieldIds.Type),
             PaletteCommands.Estimate => DetailFieldActions.OpenField(normal, DetailFieldIds.Estimate),
             PaletteCommands.Assign => DetailFieldActions.OpenField(normal, DetailFieldIds.Assignee),
             PaletteCommands.AssignMe => FormOpener.AssignMe(normal, at),
