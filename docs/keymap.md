@@ -277,6 +277,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `:create [subtask]` | Create an issue, or a sub-task of the selected issue (field form) |
 | `:priority` | Change the priority of the selected or shown issue (field form) |
 | `:parent` | Move the selected or shown issue to another parent or epic, or clear it (field form) |
+| `:type` | Change the issue type (for example to Story) of the selected or shown issue; asks first |
 | `:estimate` | Change the estimate (story points) of the selected or shown issue (field form) |
 | `:assign` | Assign the selected or shown issue: search people, or unassign |
 | `:assign-me` | Assign the selected or shown issue to me |

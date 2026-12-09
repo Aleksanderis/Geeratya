@@ -7,6 +7,7 @@ public static class DetailFieldIds
 {
     public const string Summary = FormFieldIds.Summary;
     public const string Status = "status";
+    public const string Type = FormFieldIds.IssueType;
     public const string Priority = FormFieldIds.Priority;
     public const string Assignee = FormFieldIds.Assignee;
     public const string Labels = FormFieldIds.Labels;

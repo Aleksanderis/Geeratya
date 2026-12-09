@@ -51,6 +51,9 @@ internal static class DetailsPane
         return fieldId switch
         {
             DetailFieldIds.Status or DetailFieldIds.Sprint or DetailFieldIds.Estimate => true,
+            // Jira refuses to turn a sub-task into another type.
+            DetailFieldIds.Type => (detail.Issue?.IssueType ?? detail.Row?.IssueType) is { IsSubtask: false }
+                && detail.EditableFields?.Contains(fieldId) == true,
             DetailFieldIds.Priority or DetailFieldIds.Assignee or DetailFieldIds.Reporter or DetailFieldIds.Labels
                 or DetailFieldIds.Parent or DetailFieldIds.Epic or DetailFieldIds.DueDate
                 => detail.EditableFields?.Contains(EditId(fieldId)) == true,
@@ -163,6 +166,7 @@ internal static class DetailsPane
             fields.Add(Of(detail, DetailFieldIds.Labels, "Labels", LabelItems(header.Labels)));
         }
 
+        AddType(fields, detail, header);
         AddDueDate(fields, detail);
         AddText(fields, detail, DetailFieldIds.Parent, "Parent", header.Parent);
         AddText(fields, detail, DetailFieldIds.Epic, "Epic", header.Epic);
@@ -185,6 +189,15 @@ internal static class DetailsPane
         IReadOnlyList<IReadOnlyList<StyledSpan>> items)
     {
         return new Field(id, new FieldBlockSpec(label, items, IsEditable(detail, id)));
+    }
+
+    // The type is in the title; its row exists only when it can be changed.
+    private static void AddType(List<Field> fields, DetailState detail, HeaderFields header)
+    {
+        if (IsEditable(detail, DetailFieldIds.Type))
+        {
+            AddText(fields, detail, DetailFieldIds.Type, "Type", header.TypeName);
+        }
     }
 
     // An issue without a parent still gets the row when its type may take one, so a parent can be set: Epic for an

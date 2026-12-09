@@ -1,0 +1,6 @@
+{
+  "errorMessages": [],
+  "errors": {
+    "issuetype": "Issue type is a sub-task but parent issue key or id not specified."
+  }
+}

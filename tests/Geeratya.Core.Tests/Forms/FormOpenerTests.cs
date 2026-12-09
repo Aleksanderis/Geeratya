@@ -496,6 +496,37 @@ public class FormOpenerTests
     }
 
     [Fact]
+    public void GivenAnotherTypePicked_WhenEnterIsPressed_ThenItAsksAndNothingIsSentYet()
+    {
+        var asked = PickStoryType();
+
+        Assert.Equal(InputMode.Confirm, asked.State.Mode);
+        Assert.Contains("Change the type of A-1 to Story?", asked.State.Confirm!.Message);
+        Assert.True(asked.State.Confirm.Destructive);
+        Assert.Empty(asked.Effects.OfType<ExecuteWriteEffect>());
+    }
+
+    [Fact]
+    public void GivenTheTypeQuestion_WhenAnsweredYes_ThenTheTypeIsWritten()
+    {
+        var saved = Press(PickStoryType().State, "y", _start);
+
+        var request = Assert.IsType<EditRequest>(Assert.Single(saved.Effects.OfType<ExecuteWriteEffect>()).Request);
+        var change = Assert.Single(request.Changes);
+        Assert.Equal(FormFieldIds.IssueType, change.FieldId);
+        Assert.Equal(["10008"], change.Value.Chosen);
+    }
+
+    [Fact]
+    public void GivenTheTypeQuestion_WhenAnsweredNo_ThenNothingIsSent()
+    {
+        var refused = Press(PickStoryType().State, "n", _start);
+
+        Assert.Empty(refused.Effects.OfType<ExecuteWriteEffect>());
+        Assert.Empty(refused.State.Session.Operations);
+    }
+
+    [Fact]
     public void GivenTheIssueChangedMeanwhile_WhenJiraAnswersConflict_ThenTheRowIsRestoredAndTheIssueReloads()
     {
         var opened = WithDetail(Tabbed(), null);
@@ -562,6 +593,20 @@ public class FormOpenerTests
         var found = Found(typed.State, search, "acc-eve", "Eve Example");
 
         return Press(found.State, "Enter", _start);
+    }
+
+    private ReduceResult PickStoryType()
+    {
+        var field = FormField.Create(
+            FormFieldIds.IssueType,
+            "Issue Type",
+            FormFieldKind.Select,
+            true,
+            [new FieldOption("10008", "Story"), new FieldOption("10010", "Task")])
+            .WithInitial(FormValue.OfChosen(["10010"]));
+        var loaded = LoadedForm(Palette(Tabbed(), "type"), field);
+
+        return Press(Press(loaded, "Down").State, "Enter", _start);
     }
 
     private AppState LoadedForm(ReduceResult opened, FormField field)
