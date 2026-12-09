@@ -67,7 +67,6 @@ public class DetailFieldOpeningTests
     [InlineData("estimate", DetailFieldIds.Estimate)]
     [InlineData("assign", DetailFieldIds.Assignee)]
     [InlineData("status", DetailFieldIds.Status)]
-    [InlineData("parent", DetailFieldIds.Parent)]
     public void GivenAPaletteCommand_WhenRun_ThenTheDetailOpensAndTheSameDropdownHangsUnderTheField(
         string command,
         string field)
@@ -79,6 +78,33 @@ public class DetailFieldOpeningTests
         var tab = Active(opened.State);
         Assert.Single(tab.Detail);
         Assert.Equal(field, tab.Form!.Dropdown);
+    }
+
+    [Fact]
+    public void GivenAnOrdinaryIssue_WhenParentCommandRuns_ThenTheDropdownHangsUnderTheEpicRow()
+    {
+        var opened = _reducer.Reduce(
+            Opened() with { Mode = InputMode.Command, PaletteText = "parent" },
+            new KeyPressed("Enter"));
+
+        var tab = Active(opened.State);
+        Assert.Equal(DetailFieldIds.Epic, tab.Form!.Dropdown);
+        Assert.Equal(DetailFieldIds.Epic, SideTarget(opened.State));
+    }
+
+    [Fact]
+    public void GivenEditMetadataWithoutParent_WhenParentCommandRuns_ThenNothingOpensAndItSaysSo()
+    {
+        var state = Opened();
+        var tab = Active(state);
+        var refused = _reducer.Reduce(state, new IssueEditableLoaded(tab.Id, "A-1", [DetailFieldIds.Priority])).State;
+
+        var result = _reducer.Reduce(
+            refused with { Mode = InputMode.Command, PaletteText = "parent" },
+            new KeyPressed("Enter"));
+
+        Assert.Null(Active(result.State).Form);
+        Assert.Equal("Parent cannot be edited on this issue.", result.State.Message);
     }
 
     private AppState OnField(AppState state, string field)

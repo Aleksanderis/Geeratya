@@ -117,9 +117,24 @@ internal static class DetailFieldActions
             return opened;
         }
 
-        var under = tab with { Form = form with { Dropdown = fieldId }, Detail = AtField(tab.Detail, fieldId) };
+        var row = RowOf(tab.Detail, fieldId);
+        var under = tab with { Form = form with { Dropdown = row }, Detail = AtField(tab.Detail, row) };
 
         return new ReduceResult(ViewReducer.Replace(opened.State, under), opened.Effects);
+    }
+
+    // The parent field is drawn as the Epic row on an ordinary issue; a command that opens it hangs under that row.
+    private static string RowOf(IReadOnlyList<DetailState> stack, string fieldId)
+    {
+        if (fieldId != DetailFieldIds.Parent || stack.Count == 0 || stack[^1] is not { Document.Side: { } side })
+        {
+            return fieldId;
+        }
+
+        var drawn = side.Targets.Any(
+            target => target is { Kind: DetailTargetKind.Field, Value: DetailFieldIds.Epic });
+
+        return drawn ? DetailFieldIds.Epic : fieldId;
     }
 
     // The dropdown hangs under the cursor field: a field opened by command (:priority, a list key) takes the cursor
