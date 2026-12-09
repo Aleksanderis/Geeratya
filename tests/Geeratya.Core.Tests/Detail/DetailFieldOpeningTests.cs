@@ -199,7 +199,15 @@ public class DetailFieldOpeningTests
         var loaded = _reducer.Reduce(
             shown,
             new IssueDetailLoaded(Active(shown).Id, detail.IssueRequest, Issue() with { Estimate = 3 }, _now)).State;
-        string[] editable = [DetailFieldIds.Priority, DetailFieldIds.Assignee, DetailFieldIds.Labels, DetailFieldIds.Reporter, DetailFieldIds.Parent, DetailFieldIds.Type];
+        string[] editable =
+        [
+            DetailFieldIds.Priority,
+            DetailFieldIds.Assignee,
+            DetailFieldIds.Labels,
+            DetailFieldIds.Reporter,
+            DetailFieldIds.Parent,
+            DetailFieldIds.Type,
+        ];
 
         return _reducer.Reduce(loaded, new IssueEditableLoaded(Active(loaded).Id, "A-1", editable)).State;
     }

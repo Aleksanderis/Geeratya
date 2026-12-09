@@ -62,7 +62,11 @@ public partial class ConfirmContractTests
                 false)),
             "type change" => Write(new EditRequest(
                 "A-1",
-                [new FieldChange("issuetype", FormFieldKind.Select, FormValue.OfChosen(["10008"]), Display: ["Story"])])),
+                [new FieldChange(
+                    "issuetype",
+                    FormFieldKind.Select,
+                    FormValue.OfChosen(["10008"]),
+                    Display: ["Story"])])),
             _ => throw new ArgumentOutOfRangeException(nameof(place), place, "Unknown place"),
         };
     }
