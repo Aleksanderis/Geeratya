@@ -55,16 +55,20 @@ internal static class DetailFieldActions
         return Open(state, fieldId, true);
     }
 
-    // The Type row exists only once the edit metadata is known: a dropdown opened before that (:type from a list)
-    // takes the cursor to the row when it appears.
+    // The Type row, and the Epic row of an issue without a parent, exist only once the issue and its edit metadata
+    // are known: a dropdown opened before that (from a list) takes the cursor to the row when it appears.
     internal static AppState Reanchored(AppState state, TabId tabId)
     {
-        if (ViewReducer.Find(state.Session.Tabs, tabId) is not { Form.Dropdown: DetailFieldIds.Type } tab)
+        if (ViewReducer.Find(state.Session.Tabs, tabId) is not { Form: { } form } tab
+            || form.Dropdown is not (DetailFieldIds.Type or DetailFieldIds.Parent))
         {
             return state;
         }
 
-        return ViewReducer.Replace(state, tab with { Detail = AtField(tab.Detail, DetailFieldIds.Type) });
+        var row = RowOf(tab.Detail, form.Dropdown);
+        var under = tab with { Form = form with { Dropdown = row }, Detail = AtField(tab.Detail, row) };
+
+        return ViewReducer.Replace(state, under);
     }
 
     // Fields whose openers work from the selected card without an opened issue. Reporter is not one: a board row
