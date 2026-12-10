@@ -2,9 +2,12 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   <space>g   Jump to an issue by key                                        ▲│           │
-│           │   All actions │   <space>sm  Move the selected issues to a sprint                            │           │
-│           │   Commands    │   <space>sb  Move the selected issues to the backlog                         │           │
+│           │   Global      │   <space>il  Link the issue to another issue                                ▲│           │
+│           │   All actions │   <space>iu  Remove the link under the cursor (asks first; Jira cannot undo  │           │
+│           │   Commands    │              it)                                                             │           │
+│           │               │   <space>g   Jump to an issue by key                                         │           │
+│           │               │   <space>sm  Move the selected issues to a sprint                            │           │
+│           │               │   <space>sb  Move the selected issues to the backlog                         │           │
 │           │               │                                                                              │           │
 │           │               │ Comment                                                                      │           │
 │           │               │   <space>ma  Add a comment to the issue                                      │           │
@@ -25,10 +28,7 @@
 │           │               │              issue)                                                          │           │
 │           │               │   Alt-m      Mark or unmark the selected row and move down                   │           │
 │           │               │                                                                              │           │
-│           │               │ View                                                                         │           │
-│           │               │   <space>A   Open the actions menu of the tab and the view                   │           │
-│           │               │   <space>r   Refresh the view (also retries after an error)                  │           │
-│           │               │   <space>l   Switch between list and columns                                ▼│           │
+│           │               │ View                                                                        ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

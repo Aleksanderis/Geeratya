@@ -12,23 +12,23 @@
 │ │ │ Loadin│                │              or board)                                                      │       │ │ │
 │ │ │       │                │   <space>ia  Assign the issue: search people, or unassign                   │       │ │ │
 │ │ │       │                │   <space>im  Assign the issue to me                                         │       │ │ │
+│ │ │       │                │   <space>ip  Move the issue to another parent or epic                       │       │ │ │
+│ │ │       │                │   <space>it  Change the issue type (asks first)                             │       │ │ │
 │ │ │       │                │   <space>ts  Change the status of the sub-task under the cursor             │       │ │ │
 │ │ │       │                │   <space>ta  Assign the sub-task under the cursor: search people, or        │       │ │ │
 │ │ │       │                │              unassign                                                       │       │ │ │
-│ │ │       │                │   <space>tm  Assign the sub-task under the cursor to me                     │       │ │ │
-│ │ │       │                │   <space>is  Change the status of the issue                                 │       │ │ │
-│ │ ╰───────│                │   <space>iC  Create a sub-task of the selected issue                        │       │ │ │
-│ │ ╭─ Remot│                │                                                                             │       │ │ │
-│ │ │ Loadin│                │ Comment                                                                     │       │ │ │
-│ │ ╰───────│                │   <space>ma  Add a comment to the issue                                     │       │ │ │
-│ │ ╭─ Comme│                │   <space>me  Edit the comment under the cursor                              │       │ │ │
-│ │ │ Loadin│                │   <space>mr  Reply to the comment under the cursor                          │       │ │ │
+│ │ ╰───────│                │   <space>tm  Assign the sub-task under the cursor to me                     │       │ │ │
+│ │ ╭─ Remot│                │   <space>is  Change the status of the issue                                 │       │ │ │
+│ │ │ Loadin│                │   <space>iC  Create a sub-task of the selected issue                        │       │ │ │
+│ │ ╰───────│                │                                                                             │       │ │ │
+│ │ ╭─ Comme│                │ Comment                                                                     │       │ │ │
+│ │ │ Loadin│                │   <space>ma  Add a comment to the issue                                     │       │ │ │
+│ │ │       │                │   <space>me  Edit the comment under the cursor                              │       │ │ │
+│ │ │       │                │   <space>mr  Reply to the comment under the cursor                          │       │ │ │
 │ │ │       │                │   <space>mo  Reverse the order of the comments: oldest first or newest      │       │ │ │
-│ │ │       │                │              first                                                          │       │ │ │
-│ │ │       │                │                                                                             │       │ │ │
-│ │ ╰───────│                │ Selection                                                                   │       │ │ │
-│ │         │                │   v          Start or end Visual mode (a range of rows, or of lines in an   │       │ │ │
-│ │         │                │              issue)                                                        ▼│       │ │ │
+│ │ ╰───────│                │              first                                                          │       │ │ │
+│ │         │                │                                                                             │       │ │ │
+│ │         │                │ Selection                                                                  ▼│       │ │ │
 │ │         ├──────────────────────────────────────────────────────────────────────────────────────────────┤       │ │ │
 │ │         │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │───────╯ │ │
 │ ╰─────────╰──────────────────────────────────────────────────────────────────────────────────────────────╯─────────╯ │

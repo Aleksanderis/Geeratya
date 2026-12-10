@@ -15,8 +15,8 @@
 │                   │   Edit the issue title in place (opens the detail from a list or…  <space>ie │                   │
 │                   │   Assign the issue: search people, or unassign                     <space>ia │                   │
 │                   │   Assign the issue to me                                           <space>im │                   │
-│                   │   Change the status of the sub-task under the cursor               <space>ts │                   │
-│                   │   Assign the sub-task under the cursor: search people, or unassi…  <space>ta▼│                   │
+│                   │   Move the issue to another parent or epic                         <space>ip │                   │
+│                   │   Change the issue type (asks first)                               <space>it▼│                   │
 │                   ├──────────────────────────────────────────────────────────────────────────────┤                   │
 │                   │ Up/Down move   Enter run   Esc close                                         │                   │
 │                   ╰──────────────────────────────────────────────────────────────────────────────╯                   │

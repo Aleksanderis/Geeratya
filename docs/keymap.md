@@ -121,6 +121,8 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `<space>ys` | Copy the issue key and summary | `yank.summary` | everyday |
 | `<space>ia` | Assign the issue: search people, or unassign | `issue.assign` | everyday |
 | `<space>im` | Assign the issue to me | `issue.assign-me` | everyday |
+| `<space>ip` | Move the issue to another parent or epic | `issue.parent` | everyday |
+| `<space>it` | Change the issue type (asks first) | `issue.type` | everyday |
 | `<space>g` | Jump to an issue by key | `issue.jump` | everyday |
 | `<space>j` | Jump to a visible row (type text, press the letter on the row) | `nav.row-jump` | everyday |
 | `<space>n` | Show the message history | `status.history` | everyday |

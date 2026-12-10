@@ -1,4 +1,5 @@
 using Geeratya.Core.Detail;
+using Geeratya.Core.Forms;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
@@ -46,6 +47,7 @@ public class DetailFieldOpeningTests
     [Theory]
     [InlineData("Space i a", DetailFieldIds.Assignee)]
     [InlineData("Space i s", DetailFieldIds.Status)]
+    [InlineData("Space i t", DetailFieldIds.Type)]
     public void GivenAListKey_WhenPressed_ThenTheDetailOpensAndTheSameDropdownHangsUnderTheField(
         string keys,
         string field)
@@ -109,6 +111,49 @@ public class DetailFieldOpeningTests
         var tab = Active(opened.State);
         Assert.Equal(DetailFieldIds.Epic, tab.Form!.Dropdown);
         Assert.Equal(DetailFieldIds.Epic, SideTarget(opened.State));
+    }
+
+    [Fact]
+    public void GivenAnOrdinaryIssue_WhenTheParentKeyIsPressed_ThenTheDropdownHangsUnderTheEpicRow()
+    {
+        var pressed = Keys(Opened(), ["Space", "i", "p"]);
+
+        Assert.Equal(DetailFieldIds.Epic, Active(pressed).Form!.Dropdown);
+        Assert.Equal(DetailFieldIds.Epic, SideTarget(pressed));
+    }
+
+    [Fact]
+    public void GivenAList_WhenTheParentKeyIsPressedAndTheIssueLoads_ThenTheDropdownMovesUnderTheEpicRow()
+    {
+        var pressed = Keys(Listed(), ["Space", "i", "p"]);
+
+        var tab = Active(pressed);
+        var request = tab.Detail[0].IssueRequest;
+        var loaded = _reducer.Reduce(pressed, new IssueDetailLoaded(tab.Id, request, Issue(), _now)).State;
+        string[] editable = [DetailFieldIds.Parent];
+        var known = _reducer.Reduce(loaded, new IssueEditableLoaded(tab.Id, "A-1", editable)).State;
+
+        Assert.Equal(DetailFieldIds.Epic, Active(known).Form!.Dropdown);
+        Assert.Equal(DetailFieldIds.Epic, SideTarget(known));
+    }
+
+    [Fact]
+    public void GivenABoard_WhenTheParentKeyIsPressed_ThenTheFormOpensOverTheCard()
+    {
+        var pressed = Keys(Listed(ViewLayout.Columns), ["Space", "i", "p"]);
+
+        Assert.Empty(Active(pressed).Detail);
+        var target = Assert.IsType<EditFormTarget>(Active(pressed).Form!.Target);
+        Assert.Equal(FormFieldIds.Parent, target.OnlyId);
+    }
+
+    [Fact]
+    public void GivenABoard_WhenTheTypeKeyIsPressed_ThenTheDetailOpensWithTheTypeDropdown()
+    {
+        var pressed = Keys(Listed(ViewLayout.Columns), ["Space", "i", "t"]);
+
+        Assert.Single(Active(pressed).Detail);
+        Assert.Equal(DetailFieldIds.Type, Active(pressed).Form!.Dropdown);
     }
 
     [Fact]
@@ -214,10 +259,15 @@ public class DetailFieldOpeningTests
 
     private AppState Listed()
     {
+        return Listed(ViewLayout.List);
+    }
+
+    private AppState Listed(ViewLayout layout)
+    {
         var profiles = ProfileCatalog.Empty.With(_work);
         var start = AppState.Initial with { Profiles = profiles, Session = SiteSession.Empty(profiles.Active) };
         var sized = _reducer.Reduce(start, new ViewportChanged(30, 120)).State;
-        var definition = new ViewDefinition(ViewSourceKind.Jql, "project = A", ViewLayout.List, "project = A");
+        var definition = new ViewDefinition(ViewSourceKind.Jql, "project = A", layout, "project = A");
         var opened = _reducer.Reduce(sized, new ViewOpenRequested(definition));
         var tab = Active(opened.State);
         var row = new IssueSummary("1", "A-1", "Issue 1", _todo, _story, null, null, [], null, null, "A");

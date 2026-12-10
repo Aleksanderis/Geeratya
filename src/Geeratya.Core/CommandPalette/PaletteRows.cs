@@ -31,8 +31,6 @@ public static class PaletteRows
     [
         new(PaletteCommands.Labels, "Edit the labels of the issue", IssueGroup),
         new(PaletteCommands.Priority, "Change the priority of the issue", IssueGroup),
-        new(PaletteCommands.Parent, "Move the issue to another parent or epic", IssueGroup),
-        new(PaletteCommands.Type, "Change the issue type of the issue", IssueGroup),
         new(PaletteCommands.Estimate, "Change the estimate of the issue", IssueGroup),
     ];
 

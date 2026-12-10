@@ -11,6 +11,8 @@
 │           │               │              board)                                                          │           │
 │           │               │   <space>ia  Assign the issue: search people, or unassign                    │           │
 │           │               │   <space>im  Assign the issue to me                                          │           │
+│           │               │   <space>ip  Move the issue to another parent or epic                        │           │
+│           │               │   <space>it  Change the issue type (asks first)                              │           │
 │           │               │   <space>is  Change the status of the issue                                  │           │
 │           │               │   <space>iC  Create a sub-task of the selected issue                         │           │
 │           │               │                                                                              │           │
@@ -26,9 +28,7 @@
 │           │               │ View                                                                         │           │
 │           │               │   <space>l   Switch between list and columns                                 │           │
 │           │               │   <space>vf  Cycle the quick filter of the board (off, then each filter in   │           │
-│           │               │              turn)                                                           │           │
-│           │               │                                                                              │           │
-│           │               │ Navigate                                                                    ▼│           │
+│           │               │              turn)                                                          ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

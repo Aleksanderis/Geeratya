@@ -2,9 +2,11 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │ Navigate                                                                    ▲│           │
-│           │   All actions │   j          Move down  (Down)                                               │           │
-│           │   Commands    │   k          Move up  (Up)                                                   │           │
+│           │   Global      │   Ctrl-w r   Rename this tab (an empty name restores the source label)      ▲│           │
+│           │   All actions │                                                                              │           │
+│           │   Commands    │ Navigate                                                                     │           │
+│           │               │   j          Move down  (Down)                                               │           │
+│           │               │   k          Move up  (Up)                                                   │           │
 │           │               │   h          Move left  (Left)                                               │           │
 │           │               │   l          Move right  (Right)                                             │           │
 │           │               │   gg         Go to the top  (Home)                                           │           │
@@ -26,9 +28,7 @@
 │           │               │   Ctrl-l     Focus the pane to the right (zoomed: the next section)          │           │
 │           │               │              (Ctrl-w l)                                                      │           │
 │           │               │   <space>z   Zoom the focused pane, or leave the zoom                        │           │
-│           │               │   i          Edit the title or the Description in place                      │           │
-│           │               │   y          Copy the selection or field under the cursor (in a list: the    │           │
-│           │               │              issue key)                                                     ▼│           │
+│           │               │   i          Edit the title or the Description in place                     ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

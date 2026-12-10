@@ -40,6 +40,8 @@ public static class SelectionActions
         ActionIds.IssueEdit,
         ActionIds.IssueAssign,
         ActionIds.IssueAssignMe,
+        ActionIds.IssueParent,
+        ActionIds.IssueType,
         ActionIds.IssueSubtaskTransition,
         ActionIds.IssueSubtaskAssign,
         ActionIds.IssueSubtaskAssignMe,
