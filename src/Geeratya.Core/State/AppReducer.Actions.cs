@@ -200,6 +200,8 @@ public sealed partial class AppReducer
             ActionIds.IssueEdit => InNormal(state, () => FormOpener.Edit(state)),
             ActionIds.IssueAssign => InNormal(state, () => DetailFieldActions.OpenField(state, DetailFieldIds.Assignee)),
             ActionIds.IssueAssignMe => InNormal(state, () => FormOpener.AssignMe(state, at)),
+            ActionIds.IssueParent => InNormal(state, () => DetailFieldActions.OpenField(state, DetailFieldIds.Parent)),
+            ActionIds.IssueType => InNormal(state, () => DetailFieldActions.OpenField(state, DetailFieldIds.Type)),
             ActionIds.IssueSubtaskTransition => InNormal(state, () => SubtaskWrites.Transition(state)),
             ActionIds.IssueSubtaskAssign => InNormal(state, () => SubtaskWrites.Assign(state)),
             ActionIds.IssueSubtaskAssignMe => InNormal(state, () => SubtaskWrites.AssignMe(state, at)),

@@ -46,6 +46,7 @@ public class DetailFieldOpeningTests
     [Theory]
     [InlineData("Space i a", DetailFieldIds.Assignee)]
     [InlineData("Space i s", DetailFieldIds.Status)]
+    [InlineData("Space i t", DetailFieldIds.Type)]
     public void GivenAListKey_WhenPressed_ThenTheDetailOpensAndTheSameDropdownHangsUnderTheField(
         string keys,
         string field)
@@ -109,6 +110,15 @@ public class DetailFieldOpeningTests
         var tab = Active(opened.State);
         Assert.Equal(DetailFieldIds.Epic, tab.Form!.Dropdown);
         Assert.Equal(DetailFieldIds.Epic, SideTarget(opened.State));
+    }
+
+    [Fact]
+    public void GivenAnOrdinaryIssue_WhenTheParentKeyIsPressed_ThenTheDropdownHangsUnderTheEpicRow()
+    {
+        var pressed = Keys(Opened(), ["Space", "i", "p"]);
+
+        Assert.Equal(DetailFieldIds.Epic, Active(pressed).Form!.Dropdown);
+        Assert.Equal(DetailFieldIds.Epic, SideTarget(pressed));
     }
 
     [Fact]

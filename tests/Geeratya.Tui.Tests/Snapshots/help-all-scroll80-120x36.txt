@@ -2,9 +2,11 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   Ctrl-d     Page down  (PageDown)                                          ▲│           │
-│           │   All actions │   Ctrl-u     Page up  (PageUp)                                               │           │
-│           │   Commands    │   q          Quit at the main view, else close one level                     │           │
+│           │   Global      │   gg         Go to the top  (Home)                                          ▲│           │
+│           │   All actions │   G          Go to the bottom  (End)                                         │           │
+│           │   Commands    │   Ctrl-d     Page down  (PageDown)                                           │           │
+│           │               │   Ctrl-u     Page up  (PageUp)                                               │           │
+│           │               │   q          Quit at the main view, else close one level                     │           │
 │           │               │   Enter      Open the selected item                                          │           │
 │           │               │   0          Go to the first column                                          │           │
 │           │               │   $          Go to the last column                                           │           │
@@ -26,9 +28,7 @@
 │           │               │                                                                              │           │
 │           │               │ General                                                                      │           │
 │           │               │   ?          Show or hide help                                               │           │
-│           │               │   Ctrl-c     Quit                                                            │           │
-│           │               │   Esc        Cancel or close                                                 │           │
-│           │               │   :          Open the command palette  (Ctrl-p)                             ▼│           │
+│           │               │   Ctrl-c     Quit                                                           ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

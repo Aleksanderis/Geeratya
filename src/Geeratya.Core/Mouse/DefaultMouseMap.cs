@@ -181,6 +181,7 @@ public static class DefaultMouseMap
         const string helpScroll = "scrolls the help page by half a page or to an end; the wheel rows cover the line scroll (the section names are clickable)";
         const string paneClick = "a click inside a pane focuses it; the click rows come with the pane screens (#702, #703)";
         const string tabClick = "a click on tab N (Tabs row)";
+        const string fieldClick = "a double click on the field in Details opens it (item.open, the same handler as Enter)";
         const string subtaskClick = "a double click on the sub-task row opens it, where the status badge and the assignee click do the same";
 
         var exclusions = new Dictionary<string, string>
@@ -213,6 +214,8 @@ public static class DefaultMouseMap
             [ActionIds.HelpTop] = helpScroll,
             [ActionIds.HelpBottom] = helpScroll,
             [ActionIds.HelpFilter] = "the filter is typed text; the section names are the mouse path",
+            [ActionIds.IssueParent] = fieldClick,
+            [ActionIds.IssueType] = fieldClick,
             [ActionIds.IssueSubtaskTransition] = subtaskClick,
             [ActionIds.IssueSubtaskAssign] = subtaskClick,
             [ActionIds.IssueSubtaskAssignMe] = subtaskClick,

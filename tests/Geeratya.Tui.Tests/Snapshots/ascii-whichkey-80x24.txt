@@ -17,7 +17,7 @@
 |   | ,         Open or close the settings screen                              |
 |   | z         Zoom the focused pane, or leave the zoom                       |
 |   | m         +comment (4)                                                   |
-|   | i         +issue (6)                                                     |
+|   | i         +issue (8)                                                     |
 |   | t         +sub-task (3)                                                  |
 |   | . 2 more                                                                 |
 +---+--------------------------------------------------------------------------+

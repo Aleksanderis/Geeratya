@@ -2,9 +2,11 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │                                                                             ▲│           │
-│           │   All actions │ Comment                                                                      │           │
-│           │   Commands    │   <space>ma  Add a comment to the issue                                      │           │
+│           │   Global      │   <space>sm  Move the selected issues to a sprint                           ▲│           │
+│           │   All actions │   <space>sb  Move the selected issues to the backlog                         │           │
+│           │   Commands    │                                                                              │           │
+│           │               │ Comment                                                                      │           │
+│           │               │   <space>ma  Add a comment to the issue                                      │           │
 │           │               │   <space>me  Edit the comment under the cursor                               │           │
 │           │               │   <space>mr  Reply to the comment under the cursor                           │           │
 │           │               │   <space>mo  Reverse the order of the comments: oldest first or newest first │           │
@@ -26,9 +28,7 @@
 │           │               │              turn)                                                           │           │
 │           │               │   <space>vs  Group the board columns into lanes (none, assignee, epic,       │           │
 │           │               │              labels)                                                         │           │
-│           │               │   <space>vl  Show lanes together under their own headers, or one lane        │           │
-│           │               │   zc         Fold the lane to its header row (stacked lanes)                 │           │
-│           │               │   zo         Open the next folded lane (stacked lanes)                      ▼│           │
+│           │               │   <space>vl  Show lanes together under their own headers, or one lane       ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

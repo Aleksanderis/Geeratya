@@ -13,10 +13,10 @@
 │ │                │   <space>ia  Assign the issue: search people, or        │ │
 ╰─│                │              unassign                                   │─╯
 ╭─│                │   <space>im  Assign the issue to me                     │─╮
-│ │                │   <space>ts  Change the status of the sub-task under    │ │
-╰─│                │              the cursor                                 │─╯
-╭─│                │   <space>ta  Assign the sub-task under the cursor:      │─╮
-│ │                │              search people, or unassign                ▼│ │
+│ │                │   <space>ip  Move the issue to another parent or epic   │ │
+╰─│                │   <space>it  Change the issue type (asks first)         │─╯
+╭─│                │   <space>ts  Change the status of the sub-task under    │─╮
+│ │                │              the cursor                                ▼│ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
 │ │ j/k move   Tab page   / filter   J/K scroll   Esc close                  │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │

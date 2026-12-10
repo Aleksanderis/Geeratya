@@ -67,7 +67,7 @@ Decided in #152 so that M2 and M5 bind into a plan. Nothing here is in `keymap.d
 3. **No case pairs with unrelated meanings.** A capital is allowed only for the same verb with a narrower or wider target (`ic` create, `iC` create a sub-task of the selected issue).
 4. **Everyday and advanced.** Each action has a level (`ActionCatalog`, #196; the generated `keymap.md` shows it); the setting is `commandLevel` (`:set commandlevel`). Everyday is what a normal working day needs, advanced is rare or risky. The level never changes a key: an advanced action stays bound and runs from the palette, it is only left out of the palette's default list, hints and which-key (hidden, never disabled, as in Gitunia); `<space>*` switches the level for the session.
 5. **Same keys in every view.** A write acts on the selected issue of the active tab in list, columns, backlog and issue detail alike (in detail: the shown issue, or the comment under the cursor for `m` actions). A key that does not apply (a sprint key on a Kanban board, `Alt-h` in a list) shows a status note naming the reason and does nothing else.
-6. **Every action has an id and a palette command** (`issue.create` is `:create`), so keys can be remapped later (M4) and the mouse path runs the same action.
+6. **Every action has an id, a key and a palette command** (`issue.create` is `<space>ic` and `:create`), so keys can be remapped later (M4) and the mouse path runs the same action. A new action on an issue never ships as a command only.
 7. **Stray keys never write.** Printable keys act in Normal mode only; text fields, pickers and forms are Insert mode. Destructive actions go through Confirm mode (`y`, `n`, `Esc`; `Enter` never confirms) and say what changes and that Jira cannot undo it.
 
 ### Planned bindings
@@ -88,6 +88,8 @@ The `<space>v` rows (M6) are provisional; nothing else depends on them. Level: E
 | `i` | `detail.edit` | In the issue detail, edit the title or Description pane under the cursor in place (like `Enter` on it); elsewhere it does nothing | E | double click on the pane (`item.open`) | M7 #709 |
 | `<space>ia` | `issue.assign` | Assign: people picker (`Me` and `Unassigned` rows, type to search) | E | click the assignee | M2 #164 (bound) |
 | `<space>im` | `issue.assign-me` | Assign to me | E | context menu | M2 #164 (bound) |
+| `<space>ip` | `issue.parent` | Move to another parent or epic, or clear it | E | double click the parent field | #1096 (bound) |
+| `<space>it` | `issue.type` | Change the issue type; always asks first | E | double click the Type field | #1096 (bound) |
 | `<space>ts` | `issue.subtask-transition` | In an issue detail, or on a sub-task listed under an expanded card of the columns layout (#1054), change the status of the sub-task under the cursor (the picker names its key and summary); elsewhere the status line says `No sub-task under the cursor` | E | none; a double click opens the sub-task (#994) |
 | `<space>ta` | `issue.subtask-assign` | Assign the sub-task under the cursor (people picker) | E | none; a double click opens the sub-task (#994) |
 | `<space>tm` | `issue.subtask-assign-me` | Assign the sub-task under the cursor to me | E | none; a double click opens the sub-task (#994) |
