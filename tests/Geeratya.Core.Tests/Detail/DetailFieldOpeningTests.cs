@@ -1,4 +1,5 @@
 using Geeratya.Core.Detail;
+using Geeratya.Core.Forms;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
@@ -142,7 +143,8 @@ public class DetailFieldOpeningTests
         var pressed = Keys(Listed(ViewLayout.Columns), ["Space", "i", "p"]);
 
         Assert.Empty(Active(pressed).Detail);
-        Assert.NotNull(Active(pressed).Form);
+        var target = Assert.IsType<EditFormTarget>(Active(pressed).Form!.Target);
+        Assert.Equal(FormFieldIds.Parent, target.OnlyId);
     }
 
     [Fact]
