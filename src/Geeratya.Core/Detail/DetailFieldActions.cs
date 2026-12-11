@@ -13,7 +13,6 @@ namespace Geeratya.Core.Detail;
 /// </summary>
 internal static class DetailFieldActions
 {
-    private const string SubtaskTypeText = "Jira cannot change the type of a sub-task.";
     private const string SubtaskLabelsText = "Open the sub-task (Enter) to edit its labels.";
     private static readonly IReadOnlyList<Effect> _noEffects = [];
 
@@ -25,11 +24,6 @@ internal static class DetailFieldActions
     public static ReduceResult OpenField(AppState state, string fieldId)
     {
         var tab = ActiveTab(state);
-
-        if (fieldId == DetailFieldIds.Type && IssueTargets.Of(state) is { IsSubtask: true })
-        {
-            return Say(state, SubtaskTypeText);
-        }
 
         // A listed sub-task carries no labels, and a form without the current ones would overwrite them.
         if (fieldId == DetailFieldIds.Labels && SubtaskWrites.Applies(state))
@@ -101,11 +95,6 @@ internal static class DetailFieldActions
     // hung: the form hangs under its field in the issue view; without an issue view it is the plain form.
     private static ReduceResult Open(AppState state, string fieldId, bool hung)
     {
-        if (fieldId == DetailFieldIds.Type && ShowsSubtask(state))
-        {
-            return Say(state, SubtaskTypeText);
-        }
-
         if (Refused(state, fieldId))
         {
             return Say(state, $"{Title(fieldId)} cannot be edited on this issue.");
@@ -125,19 +114,6 @@ internal static class DetailFieldActions
             DetailFieldIds.Summary or DetailFieldIds.Description => FormOpener.EditInPane(state, fieldId),
             _ => Say(state, $"{Title(fieldId)} is read-only here."),
         };
-    }
-
-    private static bool ShowsSubtask(AppState state)
-    {
-        if (ActiveTab(state) is not { Detail.Count: > 0 } tab)
-        {
-            return false;
-        }
-
-        var shown = tab.Detail[^1];
-        var type = shown.Issue?.IssueType ?? shown.Row?.IssueType;
-
-        return type is { IsSubtask: true };
     }
 
     // The edit metadata is known and does not list the field: nothing opens. Unknown metadata lets the form decide.

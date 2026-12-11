@@ -172,7 +172,7 @@ public class DetailFieldOpeningTests
     }
 
     [Fact]
-    public void GivenASubtask_WhenTypeCommandRuns_ThenNothingOpensAndItSaysWhy()
+    public void GivenASubtask_WhenTypeCommandRuns_ThenTheTypeDropdownOpens()
     {
         var shown = Press(Listed(), "Enter").State;
         var detail = Active(shown).Detail[0];
@@ -185,8 +185,7 @@ public class DetailFieldOpeningTests
             loaded with { Mode = InputMode.Command, PaletteText = "type" },
             new KeyPressed("Enter"));
 
-        Assert.Null(Active(result.State).Form);
-        Assert.Equal("Jira cannot change the type of a sub-task.", result.State.Message);
+        Assert.NotNull(Active(result.State).Form);
     }
 
     private AppState OnField(AppState state, string field)

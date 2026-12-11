@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Geeratya.Jira.Edit.Models;
 using Geeratya.Jira.Transitions;
 
@@ -30,6 +31,8 @@ internal static class EditMapper
     private const string EnvironmentSystem = "environment";
     private const string TextAreaSuffix = ":textarea";
     private const string AssigneeSystem = "assignee";
+    private const string IdProperty = "id";
+    private const string LevelProperty = "hierarchyLevel";
 
     public static IReadOnlyList<EditField> Map(EditWire.Meta meta)
     {
@@ -56,7 +59,30 @@ internal static class EditMapper
                 OperationsOf(field),
                 TransitionMapper.MapOptions(field.AllowedValues),
                 field.HasDefaultValue ?? false,
-                KindOf(schema)));
+                KindOf(schema))
+            {
+                StandardTypeIds = type == IssueTypeType ? StandardTypesOf(field.AllowedValues) : [],
+            });
+        }
+
+        return result;
+    }
+
+    private static List<string> StandardTypesOf(List<JsonElement>? values)
+    {
+        var result = new List<string>();
+
+        foreach (var value in values ?? [])
+        {
+            if (value.ValueKind == JsonValueKind.Object
+                && value.TryGetProperty(IdProperty, out var id)
+                && id.ValueKind == JsonValueKind.String
+                && value.TryGetProperty(LevelProperty, out var level)
+                && level.ValueKind == JsonValueKind.Number
+                && level.GetInt32() == 0)
+            {
+                result.Add(id.GetString()!);
+            }
         }
 
         return result;

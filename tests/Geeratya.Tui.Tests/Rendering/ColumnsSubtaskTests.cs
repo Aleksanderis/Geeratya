@@ -491,7 +491,7 @@ public class ColumnsSubtaskTests
         Assert.Contains($"<space>i · {listed.Key} (sub-task)", frame, StringComparison.Ordinal);
         Assert.Contains("Change the status of the issue", frame, StringComparison.Ordinal);
         Assert.DoesNotContain("Create a sub-task", frame, StringComparison.Ordinal);
-        Assert.DoesNotContain("Change the issue type", frame, StringComparison.Ordinal);
+        Assert.Contains("Change the issue type", frame, StringComparison.Ordinal);
     }
 
     private static List<StyledLine> Blank()

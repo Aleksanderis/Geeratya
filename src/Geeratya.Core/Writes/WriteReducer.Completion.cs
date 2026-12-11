@@ -117,8 +117,9 @@ public static partial class WriteReducer
         var queued = ClearSelection(QueueRankReload(stale, operation), operation);
         var finished = Finish(queued, operation, true, effects, rows);
         var reloaded = operation.Request.ChangesRows ? ReloadDetails(finished, operation.Keys, effects) : finished;
+        var moved = operation.Request is ConvertSubtaskRequest ? LeftParent(reloaded, operation, effects) : reloaded;
 
-        return new ReduceResult(reloaded with { Message = operation.Request.DoneText }, effects);
+        return new ReduceResult(moved with { Message = operation.Request.DoneText }, effects);
     }
 
     /// <summary>
@@ -139,6 +140,21 @@ public static partial class WriteReducer
         var details = ReloadDetails(MarkStale(reloaded, parents), parents, effects);
 
         return new ReduceResult(details with { Message = operation.Request.DoneText }, effects);
+    }
+
+    // A converted sub-task is no longer listed under its parent: the open parent and the origin view read again.
+    private static AppState LeftParent(AppState state, Operation operation, List<Effect> effects)
+    {
+        var parents = ParentsOf(state, operation.Keys);
+
+        effects.Add(new InvalidateCacheEffect(parents));
+
+        var details = ReloadDetails(MarkStale(state, parents), parents, effects);
+        var origin = ViewReducer.Find(details.Session.Tabs, operation.Origin);
+
+        return origin is { Cold: false, Load: not Loading }
+            ? ViewReducer.StartRefresh(details, origin, false, effects)
+            : details;
     }
 
     // The open issues that list one of the keys as a sub-task.

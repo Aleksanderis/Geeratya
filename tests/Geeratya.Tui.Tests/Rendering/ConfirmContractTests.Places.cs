@@ -67,6 +67,7 @@ public partial class ConfirmContractTests
                     FormFieldKind.Select,
                     FormValue.OfChosen(["10008"]),
                     Display: ["Story"])])),
+            "sub-task conversion" => Write(new ConvertSubtaskRequest("A-1", "10008", "Story", "A-9")),
             _ => throw new ArgumentOutOfRangeException(nameof(place), place, "Unknown place"),
         };
     }

@@ -53,6 +53,7 @@ public class SubtaskWriteTests
     [InlineData("e")]
     [InlineData("p")]
     [InlineData("l")]
+    [InlineData("t")]
     public void GivenTheCursorOnASubtask_WhenPressingAnEditKey_ThenTheSubtaskOpensAndTheFormTargetsIt(string key)
     {
         var state = OnLine(Opened(), "A-2");
@@ -87,7 +88,6 @@ public class SubtaskWriteTests
 
     [Theory]
     [InlineData("create subtask", "A sub-task cannot have sub-tasks")]
-    [InlineData("type", "Jira cannot change the type of a sub-task.")]
     [InlineData("labels", "Open the sub-task (Enter) to edit its labels.")]
     public void GivenTheCursorOnASubtask_WhenRunningACommandThatCannotWork_ThenNothingOpensAndItSaysWhy(
         string command,
@@ -100,6 +100,22 @@ public class SubtaskWriteTests
         Assert.Equal(message, result.State.Message);
         Assert.Null(Active(result.State).Form);
         Assert.Single(Active(result.State).Detail);
+    }
+
+    [Fact]
+    public void GivenASubtaskConverted_WhenJiraConfirms_ThenTheParentAndTheViewReload()
+    {
+        var state = Opened();
+        var request = new ConvertSubtaskRequest("A-2", "10", "Story", "A-1");
+        var asked = _reducer.Reduce(state, new WriteRequested(Active(state).Id, request, _now));
+        var confirmed = Press(asked.State, "y");
+        var operation = Assert.Single(confirmed.State.Session.Operations);
+
+        var done = _reducer.Reduce(confirmed.State, new WriteSucceeded(operation.Id, _now, []));
+
+        Assert.Contains(done.Effects, effect => effect is LoadIssueDetailEffect { Key: "A-1" });
+        Assert.Contains(done.Effects, effect => effect is LoadViewPageEffect);
+        Assert.Equal("Converted A-2 to Story", done.State.Message);
     }
 
     [Fact]

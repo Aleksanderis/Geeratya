@@ -42,6 +42,12 @@ public sealed class EditClientTests
         // Jira lists no operation for the issue type, yet accepts it.
         Assert.True(fields["issuetype"].IsEditable);
         Assert.Contains(fields["issuetype"].AllowedValues, option => option.Label == "Story");
+        var standard = fields["issuetype"].AllowedValues
+            .Where(option => fields["issuetype"].StandardTypeIds.Contains(option.Id))
+            .Select(option => option.Label)
+            .ToList();
+        Assert.Contains("Story", standard);
+        Assert.DoesNotContain("Epic", standard);
         var request = Assert.Single(fixture.Handler.Requests);
         Assert.Equal(HttpMethod.Get, request.Method);
         Assert.Equal(GcmMetaPath, request.PathAndQuery);

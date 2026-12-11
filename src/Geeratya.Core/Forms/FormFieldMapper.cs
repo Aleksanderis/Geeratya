@@ -54,7 +54,7 @@ public static class FormFieldMapper
                 continue;
             }
 
-            var mapped = FormField.Create(field.FieldId, field.Name, kind, field.Required, field.AllowedValues);
+            var mapped = FormField.Create(field.FieldId, field.Name, kind, field.Required, ChoicesOf(field, target));
 
             // The person shown in the issue is an option, so the form can show the name of its id.
             if (target.People?.TryGetValue(field.FieldId, out var person) == true)
@@ -231,5 +231,16 @@ public static class FormFieldMapper
     {
         return field.SchemaSystem is DescriptionSystem or EnvironmentSystem
             || field.SchemaCustom.EndsWith(TextAreaSuffix, StringComparison.Ordinal);
+    }
+
+    // A sub-task can only become a standard type.
+    private static IReadOnlyList<FieldOption> ChoicesOf(EditField field, EditFormTarget target)
+    {
+        if (!target.IsSubtask || field.FieldId != FormFieldIds.IssueType)
+        {
+            return field.AllowedValues;
+        }
+
+        return [.. field.AllowedValues.Where(option => field.StandardTypeIds.Contains(option.Id))];
     }
 }

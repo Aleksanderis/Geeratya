@@ -50,6 +50,11 @@ public sealed partial class WriteHandler
             return await services.Edits.DeleteIssueAsync(delete.Key, delete.DeleteSubtasks, token);
         }
 
+        if (request is ConvertSubtaskRequest convert)
+        {
+            return await services.Edits.ConvertSubtaskAsync(convert.Key, convert.TypeId, token);
+        }
+
         if (request is LinkIssuesRequest link)
         {
             return await services.Links.CreateLinkAsync(link.TypeId, link.OutwardKey, link.InwardKey, token);
