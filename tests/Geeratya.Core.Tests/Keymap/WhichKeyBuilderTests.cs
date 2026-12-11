@@ -59,7 +59,7 @@ public class WhichKeyBuilderTests
     [Theory]
     [InlineData(false, false, "issue.create-subtask", true)]
     [InlineData(true, false, "issue.create-subtask", false)]
-    [InlineData(true, false, "issue.type", false)]
+    [InlineData(true, false, "issue.type", true)]
     [InlineData(true, false, "issue.parent", true)]
     [InlineData(false, false, "issue.unlink", false)]
     [InlineData(false, true, "issue.unlink", true)]

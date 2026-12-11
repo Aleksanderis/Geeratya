@@ -4,6 +4,7 @@ using Geeratya.Core.Keymap;
 using Geeratya.Core.Mouse;
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
+using Geeratya.Jira.Edit.Models;
 using Geeratya.Core.Suggestions;
 using Geeratya.Core.Views;
 using Geeratya.Core.Writes;
@@ -527,6 +528,61 @@ public class FormOpenerTests
     }
 
     [Fact]
+    public void GivenASubtask_WhenAStandardTypeIsPicked_ThenItAsksToConvertAndSendsNothingYet()
+    {
+        var asked = PickStoryType(Subtasks());
+
+        Assert.Equal(InputMode.Confirm, asked.State.Mode);
+        Assert.Contains(
+            "Convert A-1 to Story? It leaves its parent A-9, and Jira may change its status or fields.",
+            asked.State.Confirm!.Message);
+        Assert.True(asked.State.Confirm.Destructive);
+        Assert.Empty(asked.Effects.OfType<ExecuteWriteEffect>());
+    }
+
+    [Fact]
+    public void GivenTheConvertQuestion_WhenAnsweredYes_ThenTheConversionIsSent()
+    {
+        var saved = Press(PickStoryType(Subtasks()).State, "y", _start);
+
+        var request = Assert.IsType<ConvertSubtaskRequest>(
+            Assert.Single(saved.Effects.OfType<ExecuteWriteEffect>()).Request);
+        Assert.Equal(new ConvertSubtaskRequest("A-1", "10008", "Story", "A-9"), request);
+    }
+
+    [Fact]
+    public void GivenTheConvertQuestion_WhenAnsweredNo_ThenNothingIsSent()
+    {
+        var refused = Press(PickStoryType(Subtasks()).State, "n", _start);
+
+        Assert.Empty(refused.Effects.OfType<ExecuteWriteEffect>());
+        Assert.Empty(refused.State.Session.Operations);
+    }
+
+    [Fact]
+    public void GivenASubtask_WhenTheTypeFieldIsMapped_ThenOnlyStandardTypesAreOffered()
+    {
+        var meta = new EditField(
+            FormFieldIds.IssueType,
+            "Issue Type",
+            true,
+            "issuetype",
+            string.Empty,
+            ["set"],
+            [new FieldOption("10000", "Epic"), new FieldOption("10008", "Story")],
+            false,
+            EditFieldKind.Option)
+        {
+            StandardTypeIds = ["10008"],
+        };
+        var target = EditTargetOf(Palette(Subtasks(), "type"));
+
+        var field = Assert.Single(FormFieldMapper.FromEdit([meta], target));
+
+        Assert.Equal("Story", Assert.Single(field.Options).Label);
+    }
+
+    [Fact]
     public void GivenTheIssueChangedMeanwhile_WhenJiraAnswersConflict_ThenTheRowIsRestoredAndTheIssueReloads()
     {
         var opened = WithDetail(Tabbed(), null);
@@ -597,6 +653,25 @@ public class FormOpenerTests
 
     private ReduceResult PickStoryType()
     {
+        return PickStoryType(Tabbed());
+    }
+
+    // The list row is a sub-task of A-9.
+    private AppState Subtasks()
+    {
+        var state = Tabbed();
+        var tab = state.Session.Tabs[0];
+        var row = tab.Rows[0] with
+        {
+            IssueType = new IssueTypeSummary("11", "Sub-task", -1, true),
+            Parent = new IssueParent("A-9", "Parent"),
+        };
+
+        return state with { Session = state.Session with { Tabs = [tab with { Rows = [row] }] } };
+    }
+
+    private ReduceResult PickStoryType(AppState state)
+    {
         var field = FormField.Create(
             FormFieldIds.IssueType,
             "Issue Type",
@@ -604,7 +679,7 @@ public class FormOpenerTests
             true,
             [new FieldOption("10008", "Story"), new FieldOption("10010", "Task")])
             .WithInitial(FormValue.OfChosen(["10010"]));
-        var loaded = LoadedForm(Palette(Tabbed(), "type"), field);
+        var loaded = LoadedForm(Palette(state, "type"), field);
 
         return Press(Press(loaded, "Down").State, "Enter", _start);
     }

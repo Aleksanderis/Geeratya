@@ -212,7 +212,8 @@ public static class FormOpener
             onlyId,
             lossy,
             ParentLevel: subject.ParentLevel,
-            People: people);
+            People: people,
+            IsSubtask: subject.IsSubtask);
 
         return FormReducer.Open(state, subject.Tab.Id, target);
     }
@@ -268,7 +269,8 @@ public static class FormOpener
         DateOnly? DueDate = null,
         bool DueKnown = false,
         string TypeName = "",
-        bool LabelsKnown = true)
+        bool LabelsKnown = true,
+        bool IsSubtask = false)
     {
         public static Subject? Of(AppState state)
         {
@@ -311,7 +313,8 @@ public static class FormOpener
                     issue.Reporter,
                     issue.DueDate,
                     true,
-                    issue.IssueType.Name);
+                    issue.IssueType.Name,
+                    IsSubtask: issue.IssueType.IsSubtask);
             }
 
             return shown.Row is { } row ? OfRow(tab, row) : null;
@@ -331,7 +334,8 @@ public static class FormOpener
                 false,
                 null,
                 TypeName: row.IssueType.Name,
-                LabelsKnown: !row.IsListed);
+                LabelsKnown: !row.IsListed,
+                IsSubtask: row.IssueType.IsSubtask);
         }
     }
 }

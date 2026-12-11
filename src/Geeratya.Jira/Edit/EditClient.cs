@@ -13,7 +13,7 @@ namespace Geeratya.Jira.Edit;
 /// and drop the cache of the issue and of the views that may show it after a success and after an unknown
 /// outcome (the client keeps no cache). Works the same for company-managed and team-managed projects.
 /// </summary>
-public sealed class EditClient(JiraTransport transport)
+public sealed partial class EditClient(JiraTransport transport)
 {
     private const string IssuePath = "/rest/api/3/issue";
     private const string EditMetaPart = "editmeta";

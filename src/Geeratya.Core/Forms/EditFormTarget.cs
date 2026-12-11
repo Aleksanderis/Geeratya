@@ -29,7 +29,8 @@ public sealed record EditFormTarget(
     bool EstimateOnly = false,
     string? EstimateFieldId = null,
     int? ParentLevel = null,
-    IReadOnlyDictionary<string, FieldOption>? People = null) : FormTarget
+    IReadOnlyDictionary<string, FieldOption>? People = null,
+    bool IsSubtask = false) : FormTarget
 {
     public override string Title => $"Edit {Key}";
 
@@ -41,6 +42,15 @@ public sealed record EditFormTarget(
 
     public override WriteRequest Request(IReadOnlyList<FieldChange> changes)
     {
+        // Jira's edit call refuses the type of a sub-task; becoming a standard type is a move of its own.
+        if (IsSubtask && changes is [{ FieldId: FormFieldIds.IssueType, Value.Chosen: [var type], Display: [var name] }])
+        {
+            return new ConvertSubtaskRequest(Key, type, name, ParentKey);
+        }
+
         return new EditRequest(Key, changes, EstimateOnly);
     }
+
+    private string? ParentKey =>
+        Known.TryGetValue(FormFieldIds.Parent, out var parent) && parent.Chosen is [var key] ? key : null;
 }

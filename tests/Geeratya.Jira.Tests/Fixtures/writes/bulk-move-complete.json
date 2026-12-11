@@ -1,0 +1,17 @@
+{
+  "taskId": "11094",
+  "status": "COMPLETE",
+  "progressPercent": 100,
+  "totalIssueCount": 1,
+  "processedAccessibleIssues": [
+    10202
+  ],
+  "invalidOrInaccessibleIssueCount": 0,
+  "failedAccessibleIssues": {},
+  "submittedBy": {
+    "accountId": "fake-account-1"
+  },
+  "created": 1796988507181,
+  "started": 1796988507743,
+  "updated": 1796988508647
+}

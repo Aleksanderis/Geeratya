@@ -26,6 +26,12 @@ public sealed record EditField(
     bool HasDefaultValue,
     EditFieldKind Kind)
 {
+    /// <summary>
+    /// For the issue type field: the choices that are standard types (hierarchy level 0, no sub-task), which are what
+    /// a sub-task can be converted to. Empty for every other field.
+    /// </summary>
+    public IReadOnlyList<string> StandardTypeIds { get; init; } = [];
+
     /// <summary>True when the app can write the field and Jira allows at least one operation on it.</summary>
     public bool IsEditable => Kind != EditFieldKind.Unsupported && Operations.Count > 0;
 }

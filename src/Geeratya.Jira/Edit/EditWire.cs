@@ -7,6 +7,13 @@ internal static class EditWire
 {
     internal sealed record Meta(Dictionary<string, Field?>? Fields);
 
+    internal sealed record MoveStarted(string? TaskId);
+
+    internal sealed record MoveTask(
+        string? Status,
+        Dictionary<string, JsonElement>? FailedAccessibleIssues,
+        int? InvalidOrInaccessibleIssueCount);
+
     internal sealed record Field(
         string? Key,
         string? Name,
