@@ -23,9 +23,12 @@ public sealed record IssueKeyScope(IssueTarget? Target)
         ActionIds.IssueUnlink,
     ];
 
+    /// <summary>Rows are marked: no one target, but an issue can still be created next to the cursor row.</summary>
+    public bool RowsMarked { get; init; }
+
     public bool Allows(string action)
     {
-        if (!_needIssue.Contains(action))
+        if (!_needIssue.Contains(action) || (RowsMarked && action == ActionIds.IssueCreate))
         {
             return true;
         }

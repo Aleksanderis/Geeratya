@@ -1,5 +1,6 @@
 using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
+using Geeratya.Core.Selection;
 using Geeratya.Core.State;
 using Geeratya.Core.Text;
 
@@ -89,7 +90,9 @@ public static class WhichKeyOverlay
     {
         var room = height - 2;
         var target = IssueTargets.Of(state);
-        var context = ActionContext.Of(state) with { Issues = new IssueKeyScope(target) };
+        var tab = state.Session.Tabs.FirstOrDefault(candidate => candidate.Id == state.Session.Active);
+        var marked = tab is { Detail.Count: 0 } && RowSelection.HoldsASet(tab);
+        var context = ActionContext.Of(state) with { Issues = new IssueKeyScope(target) { RowsMarked = marked } };
         var everyRow = Lines(state.PendingKeys, keymap, int.MaxValue, state.Settings.CommandLevel, context);
         var columns = everyRow.Count > room ? Columns(everyRow, room, width - ChromeColumns) : null;
         var rows = columns ?? Lines(state.PendingKeys, keymap, room, state.Settings.CommandLevel, context);

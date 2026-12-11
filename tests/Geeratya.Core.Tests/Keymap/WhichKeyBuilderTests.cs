@@ -46,6 +46,16 @@ public class WhichKeyBuilderTests
         Assert.Empty(keys);
     }
 
+    [Fact]
+    public void GivenMarkedRows_WhenBuildingTheIssueGroup_ThenOnlyCreateIsListed()
+    {
+        var context = ActionContext.Everything with { Issues = new IssueKeyScope(null) { RowsMarked = true } };
+
+        var keys = _keymap.NextKeys(InputMode.Normal, "Space i", CommandLevel.Advanced, context);
+
+        Assert.Equal("issue.create", Assert.Single(keys).Action);
+    }
+
     [Theory]
     [InlineData(false, false, "issue.create-subtask", true)]
     [InlineData(true, false, "issue.create-subtask", false)]
