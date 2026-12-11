@@ -2,13 +2,9 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   <space>il  Link the issue to another issue                                ▲│           │
-│           │   All actions │   <space>iu  Remove the link under the cursor (asks first; Jira cannot undo  │           │
-│           │   Commands    │              it)                                                             │           │
-│           │               │   <space>g   Jump to an issue by key                                         │           │
-│           │               │   <space>sm  Move the selected issues to a sprint                            │           │
-│           │               │   <space>sb  Move the selected issues to the backlog                         │           │
-│           │               │                                                                              │           │
+│           │   Global      │   <space>sm  Move the selected issues to a sprint                           ▲│           │
+│           │   All actions │   <space>sb  Move the selected issues to the backlog                         │           │
+│           │   Commands    │                                                                              │           │
 │           │               │ Comment                                                                      │           │
 │           │               │   <space>ma  Add a comment to the issue                                      │           │
 │           │               │   <space>me  Edit the comment under the cursor                               │           │
@@ -28,7 +24,11 @@
 │           │               │              issue)                                                          │           │
 │           │               │   Alt-m      Mark or unmark the selected row and move down                   │           │
 │           │               │                                                                              │           │
-│           │               │ View                                                                        ▼│           │
+│           │               │ View                                                                         │           │
+│           │               │   <space>A   Open the actions menu of the tab and the view                   │           │
+│           │               │   <space>r   Refresh the view (also retries after an error)                  │           │
+│           │               │   <space>l   Switch between list and columns                                 │           │
+│           │               │   <space>vf  Cycle the quick filter of the board (off, then each filter in  ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

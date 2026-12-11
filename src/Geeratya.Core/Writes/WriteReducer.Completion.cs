@@ -122,20 +122,37 @@ public static partial class WriteReducer
     }
 
     /// <summary>
-    /// Jira deleted the issues: their rows and open details go from every tab, the caches are dropped, and the
-    /// origin tab reloads (membership changed; the server is the truth, <c>docs/internal/architecture.md</c>).
+    /// Jira deleted the issues: their rows and open details go from every tab, the caches are dropped, the
+    /// origin tab reloads (membership changed; the server is the truth, <c>docs/internal/architecture.md</c>) and
+    /// so does every open issue that listed one of them as a sub-task.
     /// </summary>
     private static ReduceResult CompleteRemoval(AppState state, Operation operation)
     {
-        var effects = new List<Effect> { new InvalidateCacheEffect(operation.Keys) };
         var removed = WriteRemoval.Apply(state, operation.Keys);
+        var parents = ParentsOf(removed, operation.Keys);
+        var effects = new List<Effect> { new InvalidateCacheEffect([.. operation.Keys, .. parents]) };
         var finished = Finish(removed, operation, false, effects);
         var origin = ViewReducer.Find(finished.Session.Tabs, operation.Origin);
         var reloaded = origin is { Cold: false, Load: not Loading }
             ? ViewReducer.StartRefresh(finished, origin, false, effects)
             : finished;
+        var details = ReloadDetails(MarkStale(reloaded, parents), parents, effects);
 
-        return new ReduceResult(reloaded with { Message = operation.Request.DoneText }, effects);
+        return new ReduceResult(details with { Message = operation.Request.DoneText }, effects);
+    }
+
+    // The open issues that list one of the keys as a sub-task.
+    private static string[] ParentsOf(AppState state, IReadOnlyList<string> keys)
+    {
+        return
+        [
+            .. state.Session.Tabs
+                .SelectMany(tab => tab.Detail)
+                .Where(detail => detail.Issue?.Subtasks.Any(
+                    stub => keys.Contains(stub.Key, StringComparer.OrdinalIgnoreCase)) == true)
+                .Select(detail => detail.Key)
+                .Distinct(StringComparer.OrdinalIgnoreCase),
+        ];
     }
 
     /// <summary>

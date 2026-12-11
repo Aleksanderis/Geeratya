@@ -1,3 +1,4 @@
+using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Lists;
 using Geeratya.Core.State;
@@ -36,6 +37,12 @@ public static class CreateFormReducer
         if (tab is null)
         {
             return FormReducer.Say(state, NoIssueText);
+        }
+
+        // The sub-task under the cursor is the one asked about, not the issue that lists it.
+        if (subtask && IssueTargets.Of(state) is { IsSubtask: true })
+        {
+            return FormReducer.Say(state, SubtaskOfSubtaskText);
         }
 
         if (ContextOf(tab) is not { } context)

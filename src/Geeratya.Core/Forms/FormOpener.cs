@@ -41,7 +41,7 @@ public static class FormOpener
 
         if (tab.Detail.Count > 0)
         {
-            return EditInPane(state, FormFieldIds.Summary);
+            return IssueTargets.OnSubtask(state, opened => EditInPane(opened, FormFieldIds.Summary));
         }
 
         var effects = new List<Effect>();
@@ -146,6 +146,11 @@ public static class FormOpener
     /// <summary><c>issue.assign-me</c>: assigns the shown or selected issue to the account of the profile.</summary>
     public static ReduceResult AssignMe(AppState state, DateTimeOffset at)
     {
+        if (SubtaskWrites.Applies(state))
+        {
+            return SubtaskWrites.AssignMe(state, at);
+        }
+
         if (Subject.Of(state) is not { } subject)
         {
             return Say(state, NoIssueText);
@@ -164,8 +169,12 @@ public static class FormOpener
         var known = new Dictionary<string, FormValue>
         {
             [FormFieldIds.Summary] = FormValue.OfText(subject.Summary),
-            [FormFieldIds.Labels] = FormValue.OfChosen(subject.Labels),
         };
+
+        if (subject.LabelsKnown)
+        {
+            known[FormFieldIds.Labels] = FormValue.OfChosen(subject.Labels);
+        }
 
         if (subject.PriorityName is { } priority)
         {
@@ -258,7 +267,8 @@ public static class FormOpener
         IssueAssignee? Reporter = null,
         DateOnly? DueDate = null,
         bool DueKnown = false,
-        string TypeName = "")
+        string TypeName = "",
+        bool LabelsKnown = true)
     {
         public static Subject? Of(AppState state)
         {
@@ -274,8 +284,11 @@ public static class FormOpener
                 return OfDetail(tab, tab.Detail[^1]);
             }
 
+            // A sub-task listed under a board card is not one of the tab's rows.
             var key = BrowserReducer.SelectedKey(state);
-            var row = tab.Rows.FirstOrDefault(candidate => string.Equals(candidate.Key, key, StringComparison.Ordinal));
+            var row = tab.Definition.Layout == ViewLayout.Columns
+                ? ColumnsNavigation.SelectedIssue(tab)
+                : tab.Rows.FirstOrDefault(candidate => string.Equals(candidate.Key, key, StringComparison.Ordinal));
 
             return row is null ? null : OfRow(tab, row);
         }
@@ -317,7 +330,8 @@ public static class FormOpener
                 ParentLevels.Accepted(row.IssueType.HierarchyLevel, row.IssueType.IsSubtask),
                 false,
                 null,
-                TypeName: row.IssueType.Name);
+                TypeName: row.IssueType.Name,
+                LabelsKnown: !row.IsListed);
         }
     }
 }

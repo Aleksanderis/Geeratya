@@ -255,8 +255,8 @@ internal static partial class DetailReducer
     }
 
     /// <summary>
-    /// The sub-task the cursor rests on in the main column of <paramref name="detail"/> (the <c>&lt;space&gt;t</c> keys
-    /// act on it, #994), null on any other line.
+    /// The sub-task the cursor rests on in the main column of <paramref name="detail"/> (the issue keys
+    /// act on it, #1102), null on any other line.
     /// </summary>
     public static IssueStub? SubtaskUnderCursor(DetailState detail)
     {

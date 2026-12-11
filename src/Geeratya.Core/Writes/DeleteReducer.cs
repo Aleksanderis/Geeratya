@@ -1,3 +1,4 @@
+using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
@@ -6,7 +7,7 @@ using Geeratya.Jira.Search.Models;
 namespace Geeratya.Core.Writes;
 
 /// <summary>
-/// The delete flow up to the confirm: the key counts the sub-tasks of the shown or selected issue (a read, because
+/// The delete flow up to the confirm: the key counts the sub-tasks of the issue under the cursor (a read, because
 /// the answer decides what the confirm says and whether <c>deleteSubtasks</c> is sent), then opens Confirm mode with
 /// the write ready to run on <c>y</c>. Nothing is written here. Pure: no clock, no I/O.
 /// </summary>
@@ -14,7 +15,9 @@ public static class DeleteReducer
 {
     private static readonly IReadOnlyList<Effect> _noEffects = [];
 
-    /// <summary><c>issue.delete</c>: the issue shown in the detail, else the selected row of the active tab.</summary>
+    /// <summary>
+    /// <c>issue.delete</c>: the sub-task under the cursor, else the shown issue, else the selected row.
+    /// </summary>
     public static ReduceResult Start(AppState state)
     {
         var session = state.Session;
@@ -112,6 +115,11 @@ public static class DeleteReducer
         if (tab.Detail.Count > 0)
         {
             var shown = tab.Detail[^1];
+
+            if (DetailReducer.SubtaskUnderCursor(shown) is { } subtask)
+            {
+                return new DeleteTarget(subtask.Key, subtask.Summary);
+            }
 
             return new DeleteTarget(shown.Key, shown.Issue?.Summary ?? shown.Row?.Summary ?? string.Empty);
         }

@@ -1,3 +1,4 @@
+using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
 
 namespace Geeratya.Core.Tests.Keymap;
@@ -36,13 +37,41 @@ public class WhichKeyBuilderTests
     }
 
     [Fact]
-    public void GivenSpace_WhenBuildingRows_ThenTheSubtaskGroupIsNamedSubTaskNotIssue()
+    public void GivenNoIssue_WhenBuildingTheIssueGroup_ThenNothingIsListed()
     {
-        var rows = WhichKeyBuilder.Build(_keymap, InputMode.Normal, "Space");
-        var subtaskCount = _keymap.NextKeys(InputMode.Normal, "Space").First(next => next.Key == "t").Count;
+        var context = ActionContext.Everything with { Issues = new IssueKeyScope(null) };
 
-        Assert.Contains(rows, row => row.Key == "t" && row.Label == $"+sub-task ({subtaskCount})");
-        Assert.Single(rows, row => row.Label.StartsWith("+issue (", StringComparison.Ordinal));
+        var keys = _keymap.NextKeys(InputMode.Normal, "Space i", CommandLevel.Advanced, context);
+
+        Assert.Empty(keys);
+    }
+
+    [Fact]
+    public void GivenMarkedRows_WhenBuildingTheIssueGroup_ThenOnlyCreateIsListed()
+    {
+        var context = ActionContext.Everything with { Issues = new IssueKeyScope(null) { RowsMarked = true } };
+
+        var keys = _keymap.NextKeys(InputMode.Normal, "Space i", CommandLevel.Advanced, context);
+
+        Assert.Equal("issue.create", Assert.Single(keys).Action);
+    }
+
+    [Theory]
+    [InlineData(false, false, "issue.create-subtask", true)]
+    [InlineData(true, false, "issue.create-subtask", false)]
+    [InlineData(true, false, "issue.type", false)]
+    [InlineData(true, false, "issue.parent", true)]
+    [InlineData(false, false, "issue.unlink", false)]
+    [InlineData(false, true, "issue.unlink", true)]
+    public void GivenATarget_WhenAskingWhatWorksOnIt_ThenOnlyThoseActionsAreAllowed(
+        bool isSubtask,
+        bool onLink,
+        string action,
+        bool allowed)
+    {
+        var scope = new IssueKeyScope(new IssueTarget("A-1", isSubtask, onLink));
+
+        Assert.Equal(allowed, scope.Allows(action));
     }
 
     [Fact]

@@ -13,6 +13,9 @@ public sealed record ActionContext(ActionScope? Layout, bool Sprints)
 {
     private const string SprintPrefix = "sprint.";
 
+    /// <summary>Set by the which-key popup to leave out issue actions that cannot work on the cursor's issue.</summary>
+    public IssueKeyScope? Issues { get; init; }
+
     /// <summary>No narrowing: every action applies.</summary>
     public static ActionContext Everything { get; } = new(null, true);
 
@@ -74,6 +77,11 @@ public sealed record ActionContext(ActionScope? Layout, bool Sprints)
     /// </summary>
     public bool Applies(string action)
     {
+        if (Issues?.Allows(action) == false)
+        {
+            return false;
+        }
+
         if (IsSprintAction(action) && !Sprints)
         {
             return false;

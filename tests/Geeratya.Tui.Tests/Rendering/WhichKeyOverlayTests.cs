@@ -1,7 +1,10 @@
 using Geeratya.Core.Keymap;
+using Geeratya.Core.Profiles;
 using Geeratya.Core.Settings;
 using Geeratya.Core.State;
 using Geeratya.Core.Text;
+using Geeratya.Core.Views;
+using Geeratya.Jira.Search.Models;
 using Geeratya.Tui.Rendering;
 
 namespace Geeratya.Tui.Tests.Rendering;
@@ -16,7 +19,7 @@ public class WhichKeyOverlayTests
     {
         var text = string.Join('\n', Build(Pending("Space"), 100, 40));
 
-        foreach (var next in _keymap.NextKeys(InputMode.Normal, "Space").Where(next => next.Action is not null))
+        foreach (var next in ListKeys())
         {
             var title = ActionCatalog.FindTitle(next.Action!)!;
 
@@ -55,7 +58,7 @@ public class WhichKeyOverlayTests
         Assert.Contains("more", string.Join('\n', WhichKeyOverlay.Rows("Space", _keymap, 5)));
         Assert.DoesNotContain("more", text);
 
-        foreach (var next in _keymap.NextKeys(InputMode.Normal, "Space").Where(next => next.Action is not null))
+        foreach (var next in ListKeys())
         {
             Assert.Contains($"{next.Key,-10}{ActionCatalog.FindTitle(next.Action!)![..4]}", text);
         }
@@ -166,12 +169,39 @@ public class WhichKeyOverlayTests
         Assert.Equal(120, top.Length);
     }
 
-    /// <summary>A state with <paramref name="keys"/> pending and the popup open (the delay has passed).</summary>
+    /// <summary>
+    /// A list with one issue selected, <paramref name="keys"/> pending and the popup open (the delay has passed).
+    /// </summary>
     public static AppState Opened(string keys)
     {
         var since = DateTimeOffset.UnixEpoch;
 
-        return AppState.Initial with { PendingKeys = keys, PendingSince = since, WhichKeyOpenFor = since };
+        return Listed() with { PendingKeys = keys, PendingSince = since, WhichKeyOpenFor = since };
+    }
+
+    // The leaf keys of the leader that work in the list the popup opens over.
+    private static IEnumerable<NextKey> ListKeys()
+    {
+        var context = ActionContext.Of(Listed());
+
+        return _keymap.NextKeys(InputMode.Normal, "Space", context: context).Where(next => next.Action is not null);
+    }
+
+    private static AppState Listed()
+    {
+        var work = new Profile("work", "https://work.atlassian.net", "me@work.test");
+        var profiles = ProfileCatalog.Empty.With(work);
+        var start = AppState.Initial with { Profiles = profiles, Session = SiteSession.Empty(profiles.Active) };
+        var reducer = new AppReducer(_keymap);
+        var definition = new ViewDefinition(ViewSourceKind.Jql, "project = A", ViewLayout.List, "project = A");
+        var opened = reducer.Reduce(start, new ViewOpenRequested(definition)).State;
+        var tab = opened.Session.Tabs.Single();
+        var status = new IssueStatus("1", "To Do", "new");
+        var story = new IssueTypeSummary("10", "Story", 0, false);
+        var row = new IssueSummary("1", "A-1", "Issue 1", status, story, null, null, [], null, null, "A");
+        var page = new IssuePage([row], null, null);
+
+        return reducer.Reduce(opened, new ViewPageLoaded(tab.Id, tab.RequestId, page, DateTimeOffset.UnixEpoch)).State;
     }
 
     private static AppState Pending(string keys)

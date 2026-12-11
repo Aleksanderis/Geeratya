@@ -182,7 +182,6 @@ public static class DefaultMouseMap
         const string paneClick = "a click inside a pane focuses it; the click rows come with the pane screens (#702, #703)";
         const string tabClick = "a click on tab N (Tabs row)";
         const string fieldClick = "a double click on the field in Details opens it (item.open, the same handler as Enter)";
-        const string subtaskClick = "a double click on the sub-task row opens it, where the status badge and the assignee click do the same";
 
         var exclusions = new Dictionary<string, string>
         {
@@ -216,9 +215,6 @@ public static class DefaultMouseMap
             [ActionIds.HelpFilter] = "the filter is typed text; the section names are the mouse path",
             [ActionIds.IssueParent] = fieldClick,
             [ActionIds.IssueType] = fieldClick,
-            [ActionIds.IssueSubtaskTransition] = subtaskClick,
-            [ActionIds.IssueSubtaskAssign] = subtaskClick,
-            [ActionIds.IssueSubtaskAssignMe] = subtaskClick,
             [ActionIds.PickerOpenNewTab] = "the sprint picker only: a click on a row opens it like Enter, the key adds the new tab",
             [ActionIds.ViewCycleCommandLevel] = "its palette row (click the status line, then the row) runs it",
             [ActionIds.PaneFocusLeft] = paneClick,

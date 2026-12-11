@@ -1,3 +1,4 @@
+using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Links;
 using Geeratya.Core.State;
@@ -126,6 +127,11 @@ public static partial class FormReducer
     }
 
     private static ReduceResult OpenLink(AppState state)
+    {
+        return IssueTargets.OnSubtask(state, OpenLinkOfShown);
+    }
+
+    private static ReduceResult OpenLinkOfShown(AppState state)
     {
         var tab = ActiveTab(state);
         var key = tab is null ? null : TargetKey(state, tab);

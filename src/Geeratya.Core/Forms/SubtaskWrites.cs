@@ -8,24 +8,20 @@ using Geeratya.Jira.Search.Models;
 namespace Geeratya.Core.Forms;
 
 /// <summary>
-/// The <c>&lt;space&gt;t</c> keys of an opened issue: status and assignee of the sub-task under the cursor (in the
-/// columns layout also a sub-task listed under an expanded card, #1054), while
-/// <c>&lt;space&gt;i…</c> always acts on the shown issue (#994). Pickers and the status line name the sub-task by key
-/// and summary. Pure.
+/// Status and assignee of the sub-task under the cursor: a row of the opened issue, or one listed under an expanded
+/// board card (#1054). The issue keys come here when there is one (#1102). Pickers and the status line name the
+/// sub-task by key and summary. Pure.
 /// </summary>
 public static class SubtaskWrites
 {
-    /// <summary>The status line text when the cursor is not on a sub-task row.</summary>
-    public const string NoSubtaskText = "No sub-task under the cursor";
-
     private static readonly IReadOnlyList<Effect> _noEffects = [];
 
-    /// <summary><c>issue.subtask-transition</c>: the status picker of the sub-task.</summary>
+    /// <summary><c>issue.transition</c>: the status picker of the sub-task; nothing without one.</summary>
     public static ReduceResult Transition(AppState state)
     {
         if (Find(state) is not { } found)
         {
-            return Say(state, NoSubtaskText);
+            return new ReduceResult(state, _noEffects);
         }
 
         var target = new TransitionPickTarget(found.Key, [], null, [], found.Summary);
@@ -33,12 +29,12 @@ public static class SubtaskWrites
         return FormReducer.Reduce(state, new OpenFormRequested(found.Tab.Id, target));
     }
 
-    /// <summary><c>issue.subtask-assign</c>: the people picker for the sub-task.</summary>
+    /// <summary><c>issue.assign</c>: the people picker for the sub-task.</summary>
     public static ReduceResult Assign(AppState state)
     {
         if (Find(state) is not { } found)
         {
-            return Say(state, NoSubtaskText);
+            return new ReduceResult(state, _noEffects);
         }
 
         var target = new AssignFormTarget(found.Key, found.Assignee, found.Summary);
@@ -46,15 +42,21 @@ public static class SubtaskWrites
         return FormReducer.OpenAssign(state, found.Tab.Id, target);
     }
 
-    /// <summary><c>issue.subtask-assign-me</c>: assigns the sub-task to the account of the profile.</summary>
+    /// <summary><c>issue.assign-me</c>: assigns the sub-task to the account of the profile.</summary>
     public static ReduceResult AssignMe(AppState state, DateTimeOffset at)
     {
         if (Find(state) is not { } found)
         {
-            return Say(state, NoSubtaskText);
+            return new ReduceResult(state, _noEffects);
         }
 
         return WriteReducer.Reduce(state, new AssignToMeRequested(found.Tab.Id, found.Key, at, found.Summary));
+    }
+
+    /// <summary>True when the cursor is on a sub-task.</summary>
+    public static bool Applies(AppState state)
+    {
+        return Find(state) is not null;
     }
 
     private static Found? Find(AppState state)
@@ -88,11 +90,6 @@ public static class SubtaskWrites
             ?.Assignee;
 
         return new Found(tab, subtask.Key, subtask.Summary, current);
-    }
-
-    private static ReduceResult Say(AppState state, string message)
-    {
-        return new ReduceResult(state with { Message = message }, _noEffects);
     }
 
     private sealed record Found(TabState Tab, string Key, string Summary, IssueAssignee? Assignee);

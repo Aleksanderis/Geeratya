@@ -2,12 +2,9 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   <space>se  Edit the sprint (name, goal, dates)                            ▲│           │
-│           │   All actions │   <space>ss  Start the sprint (confirms dates and issue count)               │           │
-│           │   Commands    │   <space>sc  Complete the sprint (confirms where the open issues go)         │           │
-│           │               │   <space>sg  Show the full goal of the sprint                                │           │
-│           │               │                                                                              │           │
-│           │               │ Tabs                                                                         │           │
+│           │   Global      │   <space>sg  Show the full goal of the sprint                               ▲│           │
+│           │   All actions │                                                                              │           │
+│           │   Commands    │ Tabs                                                                         │           │
 │           │               │   Tab        Next tab  (gt, L)                                               │           │
 │           │               │   Shift-Tab  Previous tab  (gT, H)                                           │           │
 │           │               │   Ctrl-^     Previously active tab  (<space><Tab>)                           │           │
@@ -28,7 +25,10 @@
 │           │               │ Navigate                                                                     │           │
 │           │               │   j          Move down  (Down)                                               │           │
 │           │               │   k          Move up  (Up)                                                   │           │
-│           │               │   h          Move left  (Left)                                              ▼│           │
+│           │               │   h          Move left  (Left)                                               │           │
+│           │               │   l          Move right  (Right)                                             │           │
+│           │               │   gg         Go to the top  (Home)                                           │           │
+│           │               │   G          Go to the bottom  (End)                                        ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

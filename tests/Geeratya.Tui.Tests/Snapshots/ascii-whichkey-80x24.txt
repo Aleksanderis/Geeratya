@@ -1,11 +1,11 @@
-                                                                    [: commands]
+[1 JQL project = A x] [+]                           [: commands] [<space>g jump]
                                                                                 
-+- G+- <space> ----------------------------------------------------------------+
-|   | x         Dismiss the status message                                     |
++- project = A ------------------------------------------------------ 1 issue -+
+|  K+- <space> ----------------------------------------------------------------+
+|  A| x         Dismiss the status message                                     |
 |   | n         Show the message history                                       |
 |   | g         Jump to an issue by key                                        |
 |   | o         Open the issue in the browser                                  |
-|   | p         Open the parent issue                                          |
 |   | a         Open the actions menu of the selected issue                    |
 |   | A         Open the actions menu of the tab and the view                  |
 |   | Tab       Previously active tab                                          |
@@ -15,10 +15,10 @@
 |   | *         Switch the command level for the session                       |
 |   | j         Jump to a visible row (type text, press the letter on the row) |
 |   | ,         Open or close the settings screen                              |
-|   | z         Zoom the focused pane, or leave the zoom                       |
-|   | m         +comment (4)                                                   |
 |   | i         +issue (8)                                                     |
-|   | t         +sub-task (3)                                                  |
-|   | . 2 more                                                                 |
+|   | v         +saved (2)                                                     |
+|   | y         +yank (3)                                                      |
+|   +--------------------------------------------------------------------------+
+|   | Esc cancel                                                               |
 +---+--------------------------------------------------------------------------+
 [NORMAL] <space>                                                      Esc cancel
