@@ -103,7 +103,7 @@ public sealed partial class EditClient
         var message = $"Jira could not convert {key}. {reason}";
 
         return WriteResults.Failure<WriteAccepted>(
-            new WriteError(WriteErrorKind.Validation, null, message, [], [message]));
+            new WriteError(WriteErrorKind.Validation, null, message, [], [reason]));
     }
 
     // Jira reports the failed issues as {"<issue id>": ["<reason>", ...]}.

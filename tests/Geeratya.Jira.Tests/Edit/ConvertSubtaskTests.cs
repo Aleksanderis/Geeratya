@@ -83,6 +83,20 @@ public sealed class ConvertSubtaskTests
     }
 
     [Theory]
+    [InlineData("FAILED")]
+    [InlineData("CANCELLED")]
+    [InlineData("DEAD")]
+    public async Task GivenATaskThatEndsWithoutCompleting_WhenConverting_ThenItIsAFailure(string status)
+    {
+        using var fixture = Starting();
+        fixture.Handler.Serve(HttpMethod.Get, TaskPath, FakeResponse.Ok($$"""{"status":"{{status}}"}"""));
+
+        var result = await Client(fixture).ConvertSubtaskAsync("GTM-54", "10013", CancellationToken.None);
+
+        Assert.Equal(WriteErrorKind.Validation, result.Error.Kind);
+    }
+
+    [Theory]
     [InlineData("not a key", "10013")]
     [InlineData("GTM-54", "Story")]
     public async Task GivenInputThatCannotBeValid_WhenConverting_ThenNothingIsSent(string key, string typeId)
