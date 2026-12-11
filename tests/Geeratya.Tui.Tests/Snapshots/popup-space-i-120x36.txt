@@ -21,16 +21,16 @@
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│                                    ╭─ <space>i ──────────────────────────────────────────────────────────────────────╮
-│                                    │ m         Assign the issue to me                                                │
-│                                    │ a         Assign the issue: search people, or unassign                          │
-│                                    │ t         Change the issue type (asks first)                                    │
-│                                    │ s         Change the status of the issue                                        │
-│                                    │ C         Create a sub-task of the selected issue                               │
-│                                    │ c         Create an issue (type picker, then the form)                          │
-│                                    │ e         Edit the issue title in place (opens the detail from a list or board) │
-│                                    │ p         Move the issue to another parent or epic                              │
-│                                    ├─────────────────────────────────────────────────────────────────────────────────┤
-│                                    │ Esc cancel                                                                      │
-╰────────────────────────────────────╰─────────────────────────────────────────────────────────────────────────────────╯
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                             ╭─ <space>i ─────────────────────────────────────────────╮
+│                                                             │ c         Create an issue (type picker, then the form) │
+│                                                             ├────────────────────────────────────────────────────────┤
+│                                                             │ Esc cancel                                             │
+╰─────────────────────────────────────────────────────────────╰────────────────────────────────────────────────────────╯
  NORMAL  <space>i                                                                                             Esc cancel

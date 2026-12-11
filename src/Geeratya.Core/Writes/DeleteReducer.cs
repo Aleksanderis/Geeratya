@@ -1,3 +1,4 @@
+using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
@@ -112,6 +113,11 @@ public static class DeleteReducer
         if (tab.Detail.Count > 0)
         {
             var shown = tab.Detail[^1];
+
+            if (DetailReducer.SubtaskUnderCursor(shown) is { } subtask)
+            {
+                return new DeleteTarget(subtask.Key, subtask.Summary);
+            }
 
             return new DeleteTarget(shown.Key, shown.Issue?.Summary ?? shown.Row?.Summary ?? string.Empty);
         }

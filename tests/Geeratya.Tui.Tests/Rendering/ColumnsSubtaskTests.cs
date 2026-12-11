@@ -5,6 +5,7 @@ using Geeratya.Core.Forms;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Selection;
 using Geeratya.Core.State;
+using Geeratya.Core.Text;
 using Geeratya.Core.Views;
 using Geeratya.Core.Writes;
 using Geeratya.Jira.Search.Models;
@@ -411,14 +412,14 @@ public class ColumnsSubtaskTests
     [Theory]
     [InlineData("gcm", "GCM-10")]
     [InlineData("gtm", "GTM-11")]
-    public async Task GivenTheCursorOnAListedSubtask_WhenPressingTheSubtaskStatusKey_ThenThePickerOpensForIt(
+    public async Task GivenTheCursorOnAListedSubtask_WhenPressingTheStatusKey_ThenThePickerOpensForIt(
         string kind,
         string parent)
     {
         var state = Press(await OpenAsync(kind, true, parent), "z", "a", "j");
         var listed = ColumnsNavigation.SelectedIssue(Active(state))!;
 
-        var result = _reducer.Reduce(Press(state, "Space", "t"), new KeyPressed("s"));
+        var result = _reducer.Reduce(Press(state, "Space", "i"), new KeyPressed("s"));
 
         var effect = Assert.IsType<LoadFormMetadataEffect>(Assert.Single(result.Effects));
         Assert.Equal(listed.Key, effect.Target.IssueKey);
@@ -426,12 +427,12 @@ public class ColumnsSubtaskTests
     }
 
     [Fact]
-    public async Task GivenTheCursorOnAListedSubtask_WhenPressingTheSubtaskAssignKey_ThenThePeoplePickerOpensForIt()
+    public async Task GivenTheCursorOnAListedSubtask_WhenPressingTheAssignKey_ThenThePeoplePickerOpensForIt()
     {
         var state = Press(await OpenAsync("gcm", true, "GCM-10"), "z", "a", "j");
         var listed = ColumnsNavigation.SelectedIssue(Active(state))!;
 
-        var result = Press(state, "Space", "t", "a");
+        var result = Press(state, "Space", "i", "a");
 
         Assert.Equal(listed.Key, Active(result).Form!.Target.IssueKey);
     }
@@ -446,7 +447,7 @@ public class ColumnsSubtaskTests
         };
         var listed = ColumnsNavigation.SelectedIssue(Active(state))!;
 
-        var result = _reducer.Reduce(Press(state, "Space", "t"), new KeyPressed("m"));
+        var result = _reducer.Reduce(Press(state, "Space", "i"), new KeyPressed("m"));
 
         var write = Assert.IsType<ExecuteWriteEffect>(
             Assert.Single(result.Effects, effect => effect is ExecuteWriteEffect));
@@ -454,14 +455,48 @@ public class ColumnsSubtaskTests
     }
 
     [Fact]
-    public async Task GivenTheCursorOnTheExpandedParent_WhenPressingASubtaskKey_ThenTheStatusLineSaysThereIsNoSubtask()
+    public async Task GivenTheCursorOnTheExpandedParent_WhenPressingTheStatusKey_ThenThePickerOpensForTheParent()
     {
         var state = Press(await OpenAsync("gcm", true, "GCM-10"), "z", "a");
 
-        var result = _reducer.Reduce(Press(state, "Space", "t"), new KeyPressed("s"));
+        var result = _reducer.Reduce(Press(state, "Space", "i"), new KeyPressed("s"));
 
-        Assert.Equal(SubtaskWrites.NoSubtaskText, result.State.Message);
-        Assert.Empty(result.Effects);
+        var effect = Assert.IsType<LoadFormMetadataEffect>(Assert.Single(result.Effects));
+        Assert.Equal("GCM-10", effect.Target.IssueKey);
+    }
+
+    [Theory]
+    [InlineData("p")]
+    [InlineData("e")]
+    public async Task GivenTheCursorOnAListedSubtask_WhenPressingAnEditKey_ThenTheFormTargetsIt(string key)
+    {
+        var state = Press(await OpenAsync("gcm", true, "GCM-10"), "z", "a", "j");
+        var listed = ColumnsNavigation.SelectedIssue(Active(state))!;
+
+        var result = Press(state, "Space", "i", key);
+
+        Assert.Equal(listed.Key, Active(result).Form!.Target.IssueKey);
+    }
+
+    [Fact]
+    public async Task GivenTheCursorOnAListedSubtask_WhenTheIssueKeysPopUp_ThenItNamesItAndLeavesOutWhatCannotWork()
+    {
+        var state = Press(await OpenAsync("gcm", true, "GCM-10"), "z", "a", "j");
+        var listed = ColumnsNavigation.SelectedIssue(Active(state))!;
+        var pending = Press(state, "Space", "i");
+
+        var frame = string.Join('\n', WhichKeyOverlay.Compose(Blank(), pending, _keymap, Width, Height)
+            .Select(line => line.PlainText));
+
+        Assert.Contains($"<space>i · {listed.Key} (sub-task)", frame, StringComparison.Ordinal);
+        Assert.Contains("Change the status of the issue", frame, StringComparison.Ordinal);
+        Assert.DoesNotContain("Create a sub-task", frame, StringComparison.Ordinal);
+        Assert.DoesNotContain("Change the issue type", frame, StringComparison.Ordinal);
+    }
+
+    private static List<StyledLine> Blank()
+    {
+        return [.. Enumerable.Repeat(StyledLine.Empty, Height)];
     }
 
     private readonly record struct Cell(int Column, int Row);

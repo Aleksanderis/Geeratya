@@ -25,9 +25,15 @@ internal static class DetailFieldActions
     {
         var tab = ActiveTab(state);
 
+        // Status and assignee of a sub-task under the cursor change in place, with its name in the picker.
+        if (fieldId is DetailFieldIds.Status or DetailFieldIds.Assignee && SubtaskWrites.Applies(state))
+        {
+            return fieldId == DetailFieldIds.Status ? SubtaskWrites.Transition(state) : SubtaskWrites.Assign(state);
+        }
+
         if (tab is null || tab.Detail.Count > 0 || state.Session.ProfileName is null)
         {
-            return Open(state, fieldId);
+            return IssueTargets.OnSubtask(state, opened => Open(opened, fieldId));
         }
 
         // A card of the columns layout edits in place: the picker or form opens over the board for the selected card,

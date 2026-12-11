@@ -5,6 +5,6 @@
 | n         Show the message history   |
 | g         Jump to an issue by key    |
 | o         Open the issue in the bro. |
-| . 16 more                            |
+| . 15 more                            |
 +--------------------------------------+
 [NORMAL] <space>              Esc cancel

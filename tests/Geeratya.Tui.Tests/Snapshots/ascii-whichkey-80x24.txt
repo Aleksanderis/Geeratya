@@ -17,8 +17,8 @@
 |   | ,         Open or close the settings screen                              |
 |   | z         Zoom the focused pane, or leave the zoom                       |
 |   | m         +comment (4)                                                   |
-|   | i         +issue (8)                                                     |
-|   | t         +sub-task (3)                                                  |
-|   | . 2 more                                                                 |
+|   | i         +issue (1)                                                     |
+|   | v         +view (6)                                                      |
+|   | y         +yank (3)                                                      |
 +---+--------------------------------------------------------------------------+
 [NORMAL] <space>                                                      Esc cancel

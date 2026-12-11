@@ -16,6 +16,8 @@ namespace Geeratya.Core.Detail;
 /// </summary>
 internal static partial class DetailReducer
 {
+    internal const string TooDeepText = "Too many issues open: press Esc to go back.";
+
     /// <summary>Enter on a list row opens it; Enter inside a detail loads (or retries) the comments.</summary>
     public static AppState OpenSelected(AppState state, List<Effect> effects)
     {
@@ -32,7 +34,7 @@ internal static partial class DetailReducer
             {
                 var pushed = Open(state, tab.Id, target.Value, null, effects);
 
-                return pushed == state ? state with { Message = "Too many issues open: press Esc to go back." } : pushed;
+                return pushed == state ? state with { Message = TooDeepText } : pushed;
             }
 
             return MoreComments(state, tab, effects);

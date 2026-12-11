@@ -345,6 +345,8 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 ## 2026-11-17 (sub-task keys, #994)
 
+*Superseded by 2026-12-11 (one issue key group, #1102).*
+
 **UI:** The status and assignee of a sub-task from its parent's detail (and, #1054, of a sub-task listed under an expanded card of the columns layout) have their own `<space>t` group (`ts`, `ta`, `tm`; actions `issue.subtask-transition`, `issue.subtask-assign`, `issue.subtask-assign-me`); `<space>is`, `<space>ia`, `<space>im` always act on the shown issue (supersedes the retargeting of #990, owner feedback 2026-11-17). `<space>t` no longer opens the new-tab picker; `Ctrl-t` (and `:tab new`) stays. Why: one key, one target; the same key meaning something else under the cursor was confusing. A user row binding exactly `Space t` is skipped by the existing prefix check, see `customising-keys.md`.
 
 ## 2026-11-17 (UI consistency and shared components)
@@ -410,3 +412,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 ## 2026-11-27 (tab keys L / H, #1066)
 
 **UI:** Next and previous tab are `L` / `H` (Shift-l, Shift-h, Normal mode), the same as Gitunia; `Alt-L` / `Alt-H` are removed, and so is the Alt-Shift case rule in `KeyTranslator`. Why: owner: vim keymaps are not blockers by themselves, and `Alt-h` / `Alt-l` clash with the Alt keys of the owner's terminal multiplexer (Herdr). Supersedes the 2026-11-26 entry above; `Alt-h` / `Alt-l` stay the card move. The vim-clash rule gives way here: vim's `H` / `L` (screen top and bottom) are not a Geeratya feature.
+
+## 2026-12-11 (one issue key group, #1102)
+
+**UI:** `<space>t` is gone; the `<space>i` keys act on the sub-task under the cursor when there is one, else on the shown or selected issue, and the which-key popup is titled with that target and lists only what works on it. Supersedes the 2026-11-17 sub-task keys entry (#994). Why: owner: two groups with mostly the same commands confused, and `<space>i` did nothing useful on a sub-task; naming the target is what keeps one key with two targets clear.

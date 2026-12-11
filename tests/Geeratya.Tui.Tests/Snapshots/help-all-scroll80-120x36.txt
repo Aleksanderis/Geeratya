@@ -2,12 +2,9 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   gg         Go to the top  (Home)                                          ▲│           │
-│           │   All actions │   G          Go to the bottom  (End)                                         │           │
-│           │   Commands    │   Ctrl-d     Page down  (PageDown)                                           │           │
-│           │               │   Ctrl-u     Page up  (PageUp)                                               │           │
-│           │               │   q          Quit at the main view, else close one level                     │           │
-│           │               │   Enter      Open the selected item                                          │           │
+│           │   Global      │   Ctrl-u     Page up  (PageUp)                                              ▲│           │
+│           │   All actions │   q          Quit at the main view, else close one level                     │           │
+│           │   Commands    │   Enter      Open the selected item                                          │           │
 │           │               │   0          Go to the first column                                          │           │
 │           │               │   $          Go to the last column                                           │           │
 │           │               │   ]]         Next section of the Scrum backlog, or next swimlane             │           │
@@ -28,7 +25,10 @@
 │           │               │                                                                              │           │
 │           │               │ General                                                                      │           │
 │           │               │   ?          Show or hide help                                               │           │
-│           │               │   Ctrl-c     Quit                                                           ▼│           │
+│           │               │   Ctrl-c     Quit                                                            │           │
+│           │               │   Esc        Cancel or close                                                 │           │
+│           │               │   :          Open the command palette  (Ctrl-p)                              │           │
+│           │               │   <space>a   Open the actions menu of the selected issue                    ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

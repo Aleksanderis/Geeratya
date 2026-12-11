@@ -13,7 +13,7 @@ using Geeratya.Jira.Search.Models;
 namespace Geeratya.Core.Tests.Detail;
 
 /// <summary>
-/// Status and assignee of a sub-task from the parent's detail (#990, own `Space t` keys since #994): the keys act on the sub-task under the cursor, the
+/// Status and assignee of a sub-task from the parent's detail (#990): the issue keys act on the sub-task under the cursor (#1102), the
 /// parent reloads after the write or when it comes back, and the refresh key reads the shown issue again.
 /// </summary>
 [Trait("Os", "Independent")]
@@ -29,101 +29,77 @@ public class SubtaskWriteTests
     private readonly AppReducer _reducer = new(DefaultKeymap.Load());
 
     [Fact]
-    public void GivenTheCursorOnASubtask_WhenPressingTheSubtaskStatusKey_ThenThePickerOpensForTheSubtask()
-    {
-        var state = OnLine(Opened(), "A-2");
-
-        var result = Press(state, "Space", "t", "s");
-
-        var effect = Assert.IsType<LoadFormMetadataEffect>(Assert.Single(result.Effects));
-        Assert.Equal("A-2", effect.Target.IssueKey);
-    }
-
-    [Fact]
-    public void GivenTheCursorOnASubtask_WhenOpeningTheEditForm_ThenItStillTargetsTheShownIssue()
-    {
-        var state = OnLine(Opened(), "A-2");
-
-        var result = Press(state, "Space", "i", "e");
-
-        Assert.Equal("A-1", Active(result.State).Form!.Target.IssueKey);
-    }
-
-    [Fact]
-    public void GivenTheCursorOnASubtask_WhenPressingTheStatusKey_ThenThePickerOpensForTheShownIssue()
+    public void GivenTheCursorOnASubtask_WhenPressingTheStatusKey_ThenThePickerOpensForTheSubtaskAndNamesIt()
     {
         var state = OnLine(Opened(), "A-2");
 
         var result = Press(state, "Space", "i", "s");
 
         var effect = Assert.IsType<LoadFormMetadataEffect>(Assert.Single(result.Effects));
-        Assert.Equal("A-1", effect.Target.IssueKey);
-    }
-
-    [Fact]
-    public void GivenTheCursorOnASubtask_WhenPressingTheSubtaskStatusKey_ThenThePickerTitleNamesTheSubtask()
-    {
-        var state = OnLine(Opened(), "A-2");
-
-        var result = Press(state, "Space", "t", "s");
-
-        var effect = Assert.IsType<LoadFormMetadataEffect>(Assert.Single(result.Effects));
-        Assert.Contains("A-2", effect.Target.Title);
+        Assert.Equal("A-2", effect.Target.IssueKey);
         Assert.Contains("Sub work", effect.Target.Title);
     }
 
     [Fact]
-    public void GivenTheCursorOnTheHeader_WhenPressingASubtaskKey_ThenTheStatusLineSaysThereIsNoSubtask()
+    public void GivenTheCursorOnTheHeader_WhenPressingTheStatusKey_ThenThePickerOpensForTheShownIssue()
     {
-        foreach (var last in new[] { "s", "a", "m" })
-        {
-            var result = Press(Opened(), "Space", "t", last);
+        var result = Press(Opened(), "Space", "i", "s");
 
-            Assert.Equal(SubtaskWrites.NoSubtaskText, result.State.Message);
-            Assert.Empty(result.Effects);
-        }
+        var effect = Assert.IsType<LoadFormMetadataEffect>(Assert.Single(result.Effects));
+        Assert.Equal("A-1", effect.Target.IssueKey);
+    }
+
+    [Theory]
+    [InlineData("e")]
+    [InlineData("p")]
+    [InlineData("l")]
+    public void GivenTheCursorOnASubtask_WhenPressingAnEditKey_ThenTheSubtaskOpensAndTheFormTargetsIt(string key)
+    {
+        var state = OnLine(Opened(), "A-2");
+
+        var result = Press(state, "Space", "i", key);
+
+        Assert.Equal("A-2", Top(result.State).Key);
+        Assert.Equal("A-2", Active(result.State).Form!.Target.IssueKey);
+        Assert.Contains(result.Effects, effect => effect is LoadIssueDetailEffect { Key: "A-2" });
     }
 
     [Fact]
-    public void GivenNoIssueIsOpen_WhenPressingASubtaskKey_ThenTheStatusLineSaysThereIsNoSubtask()
+    public void GivenTheCursorOnASubtask_WhenPressingTheDeleteKey_ThenItAsksAboutTheSubtask()
     {
-        var state = Opened();
-        var closed = Press(state, "Esc").State;
+        var state = OnLine(Opened(), "A-2");
 
-        var result = Press(closed, "Space", "t", "m");
+        var result = Press(state, "Space", "i", "d");
 
-        Assert.Equal(SubtaskWrites.NoSubtaskText, result.State.Message);
+        Assert.Equal("A-2", result.State.Session.PendingDelete!.Key);
     }
 
     [Fact]
-    public void GivenAnOpenedIssue_WhenPressingSpaceT_ThenNoSourcePickerOpens()
+    public void GivenTheCursorOnASubtask_WhenCreatingASubtask_ThenNothingOpensAndItSaysWhy()
     {
-        var result = Press(Opened(), "Space", "t");
+        var state = OnLine(Opened(), "A-2");
+
+        var result = Press(state, "Space", "i", "C");
 
         Assert.Null(Active(result.State).Form);
-        Assert.NotEmpty(result.State.PendingKeys);
+        Assert.Equal("A sub-task cannot have sub-tasks.", result.State.Message);
     }
 
     [Fact]
-    public void GivenTheCursorOnASubtask_WhenPressingTheAssignKeys_ThenTheyStillTargetTheShownIssue()
+    public void GivenTheCursorOnASubtask_WhenAskingForTheTarget_ThenItIsTheSubtask()
+    {
+        var target = IssueTargets.Of(OnLine(Opened(), "A-2"));
+
+        Assert.Equal(new IssueTarget("A-2", true), target);
+        Assert.Equal(new IssueTarget("A-1", false), IssueTargets.Of(Opened()));
+    }
+
+    [Fact]
+    public void GivenTheCursorOnASubtask_WhenPressingTheAssignKey_ThenThePeoplePickerTargetsTheSubtask()
     {
         var state = OnLine(Opened(), "A-2");
 
         var result = Press(state, "Space", "i", "a");
-
-        Assert.Equal("A-1", Active(result.State).Form!.Target.IssueKey);
-
-        var me = Press(state, "Space", "i", "m");
-        var write = Assert.IsType<ExecuteWriteEffect>(Assert.Single(me.Effects, effect => effect is ExecuteWriteEffect));
-        Assert.Equal("A-1", Assert.IsType<AssignRequest>(write.Request).Key);
-    }
-
-    [Fact]
-    public void GivenTheCursorOnASubtask_WhenPressingTheSubtaskAssignKey_ThenThePeoplePickerTargetsTheSubtask()
-    {
-        var state = OnLine(Opened(), "A-2");
-
-        var result = Press(state, "Space", "t", "a");
 
         Assert.Equal("A-2", Active(result.State).Form!.Target.IssueKey);
     }
@@ -133,7 +109,7 @@ public class SubtaskWriteTests
     {
         var state = OnLine(Opened(), "A-2");
 
-        var asked = Press(state, "Space", "t", "m");
+        var asked = Press(state, "Space", "i", "m");
 
         var write = Assert.IsType<ExecuteWriteEffect>(Assert.Single(asked.Effects, effect => effect is ExecuteWriteEffect));
         Assert.Equal("A-2", Assert.IsType<AssignRequest>(write.Request).Key);

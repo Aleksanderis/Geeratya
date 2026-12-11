@@ -1,3 +1,4 @@
+using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.State;
 using Geeratya.Core.Text;
@@ -12,6 +13,8 @@ namespace Geeratya.Tui.Rendering;
 /// </summary>
 public static class WhichKeyOverlay
 {
+    private const string IssueGroupKeys = "Space i";
+
     private const int MaxBoxWidth = 96;
     private const int MinimumBoxWidth = 16;
     private const int MinimumBoxHeight = 3;
@@ -85,7 +88,8 @@ public static class WhichKeyOverlay
         int height)
     {
         var room = height - 2;
-        var context = ActionContext.Of(state);
+        var target = IssueTargets.Of(state);
+        var context = ActionContext.Of(state) with { Issues = new IssueKeyScope(target) };
         var everyRow = Lines(state.PendingKeys, keymap, int.MaxValue, state.Settings.CommandLevel, context);
         var columns = everyRow.Count > room ? Columns(everyRow, room, width - ChromeColumns) : null;
         var rows = columns ?? Lines(state.PendingKeys, keymap, room, state.Settings.CommandLevel, context);
@@ -108,7 +112,7 @@ public static class WhichKeyOverlay
         {
             footer = StyledLine.Empty;
         }
-        var lines = new List<StyledLine> { OverlayBox.Top(boxWidth, KeyNotation.Display(state.PendingKeys)) };
+        var lines = new List<StyledLine> { OverlayBox.Top(boxWidth, Title(state.PendingKeys, target)) };
 
         lines.AddRange(shown.Select(row => OverlayBox.Wall(row, contentWidth)));
 
@@ -186,6 +190,21 @@ public static class WhichKeyOverlay
         }
 
         return result;
+    }
+
+    // The issue group names what its keys act on: the same key changes a sub-task when the cursor is on one.
+    private static string Title(string pending, IssueTarget? target)
+    {
+        var keys = KeyNotation.Display(pending);
+
+        if (pending != IssueGroupKeys || target is null)
+        {
+            return keys;
+        }
+
+        var kind = target.IsSubtask ? " (sub-task)" : string.Empty;
+
+        return $"{keys} · {target.Key}{kind}";
     }
 
     private static StyledLine Footer(KeymapTable keymap)

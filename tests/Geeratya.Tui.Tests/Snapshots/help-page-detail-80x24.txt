@@ -15,8 +15,8 @@
 ╭─│                │   <space>im  Assign the issue to me                     │─╮
 │ │                │   <space>ip  Move the issue to another parent or epic   │ │
 ╰─│                │   <space>it  Change the issue type (asks first)         │─╯
-╭─│                │   <space>ts  Change the status of the sub-task under    │─╮
-│ │                │              the cursor                                ▼│ │
+╭─│                │   <space>is  Change the status of the issue             │─╮
+│ │                │   <space>iC  Create a sub-task of the selected issue   ▼│ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
 │ │ j/k move   Tab page   / filter   J/K scroll   Esc close                  │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │

@@ -35,11 +35,6 @@ public class NextKeysTests
 
         Assert.Null(issue.Action);
         Assert.Equal(issueRows, issue.Count);
-
-        var subtask = Assert.Single(next, entry => entry.Key == "t");
-
-        Assert.Null(subtask.Action);
-        Assert.Equal(3, subtask.Count);
     }
 
     [Fact]

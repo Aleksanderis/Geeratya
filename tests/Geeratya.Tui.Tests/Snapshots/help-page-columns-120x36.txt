@@ -13,10 +13,6 @@
 │           │               │   <space>im  Assign the issue to me                                          │           │
 │           │               │   <space>ip  Move the issue to another parent or epic                        │           │
 │           │               │   <space>it  Change the issue type (asks first)                              │           │
-│           │               │   <space>ts  Change the status of the sub-task under the cursor              │           │
-│           │               │   <space>ta  Assign the sub-task under the cursor: search people, or         │           │
-│           │               │              unassign                                                        │           │
-│           │               │   <space>tm  Assign the sub-task under the cursor to me                      │           │
 │           │               │   <space>is  Change the status of the issue                                  │           │
 │           │               │   Alt-l      Move the card to the next column                                │           │
 │           │               │   Alt-h      Move the card to the previous column                            │           │
@@ -28,7 +24,11 @@
 │           │               │   Alt-k      Rank the issue up (a count moves it that many places)           │           │
 │           │               │   Alt-j      Rank the issue down (a count moves it that many places)         │           │
 │           │               │                                                                              │           │
-│           │               │ Selection                                                                   ▼│           │
+│           │               │ Selection                                                                    │           │
+│           │               │   Alt-m      Mark or unmark the selected row and move down                   │           │
+│           │               │                                                                              │           │
+│           │               │ View                                                                         │           │
+│           │               │   <space>l   Switch between list and columns                                ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

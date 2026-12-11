@@ -16,12 +16,6 @@ public static class WhichKeyBuilder
 
     private static readonly char[] _wordSeparators = ['.', '-'];
 
-    /// <summary>Group nouns whose id word is not how the UI spells it.</summary>
-    private static readonly Dictionary<string, string> _nounText = new(StringComparer.Ordinal)
-    {
-        ["subtask"] = "sub-task",
-    };
-
     private sealed record Part(string Name, List<WhichKeyRow> Rows);
 
     private static readonly IComparer<WhichKeyRow> _rowOrder = Comparer<WhichKeyRow>.Create(CompareRows);
@@ -40,7 +34,9 @@ public static class WhichKeyBuilder
         {
             if (next.Action is null)
             {
-                var noun = Noun(keymap, mode, $"{pending} {next.Key}", level, context);
+                // The group keeps its name when the cursor leaves it one action ("+issue", not "+create").
+                var whole = context is null ? null : context with { Issues = null };
+                var noun = Noun(keymap, mode, $"{pending} {next.Key}", level, whole);
 
                 groups.Add(new WhichKeyRow(KeyNotation.Display(next.Key), $"{GroupMarker}{noun} ({next.Count})"));
             }
@@ -137,10 +133,7 @@ public static class WhichKeyBuilder
         return dot < 0 ? action : action[..dot];
     }
 
-    /// <summary>
-    /// The noun of a group: the last whole word that every action id under it shares (<c>issue.subtask-*</c> gives
-    /// <c>sub-task</c>, so <c>Space t</c> and <c>Space i</c> do not both read "+issue").
-    /// </summary>
+    /// <summary>The noun of a group: the last whole word that every action id under it shares.</summary>
     private static string Noun(
         KeymapTable keymap,
         InputMode mode,
@@ -161,7 +154,7 @@ public static class WhichKeyBuilder
         var start = shared.LastIndexOfAny(_wordSeparators) + 1;
         var noun = shared.Length == 0 ? PrefixOf(actions[0]) : shared[start..];
 
-        return _nounText.GetValueOrDefault(noun, noun);
+        return noun;
     }
 
     private static void CollectActions(
@@ -187,7 +180,7 @@ public static class WhichKeyBuilder
 
     /// <summary>
     /// The longest start that all <paramref name="actions"/> share, cut back to whole words and without the trailing
-    /// separator: <c>issue.subtask-assign</c> and <c>issue.subtask-transition</c> give <c>issue.subtask</c>.
+    /// separator: <c>sprint.move-issues</c> and <c>sprint.move-backlog</c> give <c>sprint.move</c>.
     /// </summary>
     private static string SharedWords(List<string> actions)
     {

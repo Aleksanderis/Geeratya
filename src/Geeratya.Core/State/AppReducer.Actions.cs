@@ -24,6 +24,8 @@ namespace Geeratya.Core.State;
 
 public sealed partial class AppReducer
 {
+    private const string NoNestedSubtaskText = "A sub-task cannot have sub-tasks.";
+
     private ReduceResult Apply(AppState state, string action, DateTimeOffset at)
     {
         // Only the comment editor (with no suggestion popup open) selects here; elsewhere Shift-Down is Down.
@@ -192,9 +194,7 @@ public sealed partial class AppReducer
             ActionIds.TabList => TabListReducer.Open(state),
             ActionIds.IssueDelete => InNormal(state, () => DeleteReducer.Start(state)),
             ActionIds.IssueCreate => InNormal(state, () => FormReducer.Reduce(state, new OpenCreateFormRequested(false))),
-            ActionIds.IssueCreateSubtask => InNormal(
-                state,
-                () => FormReducer.Reduce(state, new OpenCreateFormRequested(true))),
+            ActionIds.IssueCreateSubtask => InNormal(state, () => CreateSubtask(state)),
             ActionIds.IssueUnlink => InNormal(state, () => LinkReducer.Unlink(state, at)),
             ActionIds.IssueLink => InNormal(state, () => FormReducer.Reduce(state, new OpenLinkFormRequested())),
             ActionIds.IssueEdit => InNormal(state, () => FormOpener.Edit(state)),
@@ -202,9 +202,6 @@ public sealed partial class AppReducer
             ActionIds.IssueAssignMe => InNormal(state, () => FormOpener.AssignMe(state, at)),
             ActionIds.IssueParent => InNormal(state, () => DetailFieldActions.OpenField(state, DetailFieldIds.Parent)),
             ActionIds.IssueType => InNormal(state, () => DetailFieldActions.OpenField(state, DetailFieldIds.Type)),
-            ActionIds.IssueSubtaskTransition => InNormal(state, () => SubtaskWrites.Transition(state)),
-            ActionIds.IssueSubtaskAssign => InNormal(state, () => SubtaskWrites.Assign(state)),
-            ActionIds.IssueSubtaskAssignMe => InNormal(state, () => SubtaskWrites.AssignMe(state, at)),
             ActionIds.IssueOpenInBrowser => DetailActions.OpenInBrowser(state) ?? BrowserReducer.OpenIssue(state, null),
             ActionIds.ViewRefresh => ViewReducer.RefreshActive(state),
             _ when TabNumber(action) is { } number => ViewReducer.GoToTab(state, number),
@@ -218,6 +215,16 @@ public sealed partial class AppReducer
     private static ReduceResult OpenItem(AppState state)
     {
         return BacklogActions.Enter(state) ?? DetailActions.EnterBrowserRow(state) ?? ViewReducer.OpenSelected(state);
+    }
+
+    private static ReduceResult CreateSubtask(AppState state)
+    {
+        if (IssueTargets.Of(state) is { IsSubtask: true })
+        {
+            return Result(state with { Message = NoNestedSubtaskText });
+        }
+
+        return FormReducer.Reduce(state, new OpenCreateFormRequested(true));
     }
 
     private static ReduceResult InNormal(AppState state, Func<ReduceResult> action)
