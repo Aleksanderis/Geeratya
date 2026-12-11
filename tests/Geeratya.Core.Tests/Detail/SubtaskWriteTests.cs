@@ -82,7 +82,38 @@ public class SubtaskWriteTests
         var result = Press(state, "Space", "i", "C");
 
         Assert.Null(Active(result.State).Form);
-        Assert.Equal("A sub-task cannot have sub-tasks.", result.State.Message);
+        Assert.Equal("A sub-task cannot have sub-tasks", result.State.Message);
+    }
+
+    [Theory]
+    [InlineData("create subtask", "A sub-task cannot have sub-tasks")]
+    [InlineData("type", "Jira cannot change the type of a sub-task.")]
+    [InlineData("labels", "Open the sub-task (Enter) to edit its labels.")]
+    public void GivenTheCursorOnASubtask_WhenRunningACommandThatCannotWork_ThenNothingOpensAndItSaysWhy(
+        string command,
+        string message)
+    {
+        var state = OnLine(Opened(), "A-2") with { Mode = InputMode.Command, PaletteText = command };
+
+        var result = Press(state, "Enter");
+
+        Assert.Equal(message, result.State.Message);
+        Assert.Null(Active(result.State).Form);
+        Assert.Single(Active(result.State).Detail);
+    }
+
+    [Fact]
+    public void GivenASubtaskDeletedFromItsParent_WhenJiraConfirms_ThenTheParentReloads()
+    {
+        var asked = Press(OnLine(Opened(), "A-2"), "Space", "i", "d");
+        var pending = asked.State.Session.PendingDelete!;
+        var counted = _reducer.Reduce(asked.State, new SubtasksCounted(pending.RequestId, 0, false, _now));
+        var confirmed = Press(counted.State, "y");
+        var operation = Assert.Single(confirmed.State.Session.Operations);
+
+        var done = _reducer.Reduce(confirmed.State, new WriteSucceeded(operation.Id, _now, []));
+
+        Assert.Contains(done.Effects, effect => effect is LoadIssueDetailEffect { Key: "A-1" });
     }
 
     [Fact]

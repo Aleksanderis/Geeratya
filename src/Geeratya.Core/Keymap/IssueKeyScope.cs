@@ -11,6 +11,7 @@ public sealed record IssueKeyScope(IssueTarget? Target)
     private static readonly HashSet<string> _needIssue =
     [
         ActionIds.IssueTransition,
+        ActionIds.IssueCreate,
         ActionIds.IssueEdit,
         ActionIds.IssueAssign,
         ActionIds.IssueAssignMe,

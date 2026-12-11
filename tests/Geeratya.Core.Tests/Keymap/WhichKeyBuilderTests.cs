@@ -37,13 +37,13 @@ public class WhichKeyBuilderTests
     }
 
     [Fact]
-    public void GivenNoIssue_WhenBuildingTheIssueGroup_ThenOnlyTheActionsThatNeedNoneAreListed()
+    public void GivenNoIssue_WhenBuildingTheIssueGroup_ThenNothingIsListed()
     {
         var context = ActionContext.Everything with { Issues = new IssueKeyScope(null) };
 
         var keys = _keymap.NextKeys(InputMode.Normal, "Space i", CommandLevel.Advanced, context);
 
-        Assert.Equal("issue.create", Assert.Single(keys).Action);
+        Assert.Empty(keys);
     }
 
     [Theory]

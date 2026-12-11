@@ -1,3 +1,4 @@
+using Geeratya.Core.Selection;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
 using Geeratya.Jira.Issues.Models;
@@ -26,7 +27,8 @@ public static class IssueTargets
             return OfDetail(shown);
         }
 
-        if (tab.FocusedSprintId is not null)
+        // With rows marked, the single-issue keys refuse: there is no one target.
+        if (tab.FocusedSprintId is not null || RowSelection.HoldsASet(tab))
         {
             return null;
         }

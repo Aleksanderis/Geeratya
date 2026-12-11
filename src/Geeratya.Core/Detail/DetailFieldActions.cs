@@ -14,6 +14,7 @@ namespace Geeratya.Core.Detail;
 internal static class DetailFieldActions
 {
     private const string SubtaskTypeText = "Jira cannot change the type of a sub-task.";
+    private const string SubtaskLabelsText = "Open the sub-task (Enter) to edit its labels.";
     private static readonly IReadOnlyList<Effect> _noEffects = [];
 
     /// <summary>
@@ -24,6 +25,17 @@ internal static class DetailFieldActions
     public static ReduceResult OpenField(AppState state, string fieldId)
     {
         var tab = ActiveTab(state);
+
+        if (fieldId == DetailFieldIds.Type && IssueTargets.Of(state) is { IsSubtask: true })
+        {
+            return Say(state, SubtaskTypeText);
+        }
+
+        // A listed sub-task carries no labels, and a form without the current ones would overwrite them.
+        if (fieldId == DetailFieldIds.Labels && SubtaskWrites.Applies(state))
+        {
+            return Say(state, SubtaskLabelsText);
+        }
 
         // Status and assignee of a sub-task under the cursor change in place, with its name in the picker.
         if (fieldId is DetailFieldIds.Status or DetailFieldIds.Assignee && SubtaskWrites.Applies(state))
@@ -37,7 +49,7 @@ internal static class DetailFieldActions
         }
 
         // A card of the columns layout edits in place: the picker or form opens over the board for the selected card,
-        // the same way the sub-task keys do, and no issue view opens first (#1063).
+        // the same way a listed sub-task does, and no issue view opens first (#1063).
         if (tab.Definition.Layout == ViewLayout.Columns && InPlace(fieldId))
         {
             return Open(state, fieldId, false);

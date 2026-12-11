@@ -1,36 +1,36 @@
-                                                                                                             : commands 
+ 1 JQL project = A x   +                                                                     : commands   <space>g jump 
                                                                                                                         
-╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│                                                                                                                      │
-│                                                                                                                      │
-│                                           ╭─ <space> ────────────────────────────────────────────────────────────────╮
+╭─ project = A ────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
+│  Key T Summary                                                                        Status         Assignee        │
+│  A-1 S Issue 1                            ╭─ <space> ────────────────────────────────────────────────────────────────╮
 │                                           │ Status                                                                   │
 │                                           │ x         Dismiss the status message                                     │
 │                                           │ n         Show the message history                                       │
+│                                           │                                                                          │
 │                                           │ Issue                                                                    │
 │                                           │ g         Jump to an issue by key                                        │
 │                                           │ o         Open the issue in the browser                                  │
-│                                           │ p         Open the parent issue                                          │
+│                                           │                                                                          │
 │                                           │ Menu                                                                     │
 │                                           │ a         Open the actions menu of the selected issue                    │
 │                                           │ A         Open the actions menu of the tab and the view                  │
+│                                           │                                                                          │
 │                                           │ Tab                                                                      │
 │                                           │ Tab       Previously active tab                                          │
 │                                           │ T         Show a list of open tabs                                       │
+│                                           │                                                                          │
 │                                           │ View                                                                     │
 │                                           │ r         Refresh the view (also retries after an error)                 │
 │                                           │ l         Switch between list and columns                                │
 │                                           │ *         Switch the command level for the session                       │
+│                                           │                                                                          │
 │                                           │ Other                                                                    │
 │                                           │ j         Jump to a visible row (type text, press the letter on the row) │
 │                                           │ ,         Open or close the settings screen                              │
-│                                           │ z         Zoom the focused pane, or leave the zoom                       │
+│                                           │                                                                          │
 │                                           │ More                                                                     │
-│                                           │ m         +comment (4)                                                   │
-│                                           │ i         +issue (1)                                                     │
-│                                           │ v         +view (6)                                                      │
+│                                           │ i         +issue (8)                                                     │
+│                                           │ v         +saved (2)                                                     │
 │                                           │ y         +yank (3)                                                      │
-│                                           ├──────────────────────────────────────────────────────────────────────────┤
-│                                           │ Esc cancel                                                               │
 ╰───────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────╯
  NORMAL  <space>                                                                                              Esc cancel

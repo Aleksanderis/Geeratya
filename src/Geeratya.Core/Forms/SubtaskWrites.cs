@@ -14,16 +14,14 @@ namespace Geeratya.Core.Forms;
 /// </summary>
 public static class SubtaskWrites
 {
-    private const string NoSubtaskText = "No sub-task under the cursor";
-
     private static readonly IReadOnlyList<Effect> _noEffects = [];
 
-    /// <summary><c>issue.transition</c>: the status picker of the sub-task.</summary>
+    /// <summary><c>issue.transition</c>: the status picker of the sub-task; nothing without one.</summary>
     public static ReduceResult Transition(AppState state)
     {
         if (Find(state) is not { } found)
         {
-            return Say(state, NoSubtaskText);
+            return new ReduceResult(state, _noEffects);
         }
 
         var target = new TransitionPickTarget(found.Key, [], null, [], found.Summary);
@@ -36,7 +34,7 @@ public static class SubtaskWrites
     {
         if (Find(state) is not { } found)
         {
-            return Say(state, NoSubtaskText);
+            return new ReduceResult(state, _noEffects);
         }
 
         var target = new AssignFormTarget(found.Key, found.Assignee, found.Summary);
@@ -49,7 +47,7 @@ public static class SubtaskWrites
     {
         if (Find(state) is not { } found)
         {
-            return Say(state, NoSubtaskText);
+            return new ReduceResult(state, _noEffects);
         }
 
         return WriteReducer.Reduce(state, new AssignToMeRequested(found.Tab.Id, found.Key, at, found.Summary));
@@ -92,11 +90,6 @@ public static class SubtaskWrites
             ?.Assignee;
 
         return new Found(tab, subtask.Key, subtask.Summary, current);
-    }
-
-    private static ReduceResult Say(AppState state, string message)
-    {
-        return new ReduceResult(state with { Message = message }, _noEffects);
     }
 
     private sealed record Found(TabState Tab, string Key, string Summary, IssueAssignee? Assignee);

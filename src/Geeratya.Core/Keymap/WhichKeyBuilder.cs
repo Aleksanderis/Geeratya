@@ -34,9 +34,7 @@ public static class WhichKeyBuilder
         {
             if (next.Action is null)
             {
-                // The group keeps its name when the cursor leaves it one action ("+issue", not "+create").
-                var whole = context is null ? null : context with { Issues = null };
-                var noun = Noun(keymap, mode, $"{pending} {next.Key}", level, whole);
+                var noun = Noun(keymap, mode, $"{pending} {next.Key}", level, context);
 
                 groups.Add(new WhichKeyRow(KeyNotation.Display(next.Key), $"{GroupMarker}{noun} ({next.Count})"));
             }

@@ -24,8 +24,6 @@ namespace Geeratya.Core.State;
 
 public sealed partial class AppReducer
 {
-    private const string NoNestedSubtaskText = "A sub-task cannot have sub-tasks.";
-
     private ReduceResult Apply(AppState state, string action, DateTimeOffset at)
     {
         // Only the comment editor (with no suggestion popup open) selects here; elsewhere Shift-Down is Down.
@@ -194,7 +192,9 @@ public sealed partial class AppReducer
             ActionIds.TabList => TabListReducer.Open(state),
             ActionIds.IssueDelete => InNormal(state, () => DeleteReducer.Start(state)),
             ActionIds.IssueCreate => InNormal(state, () => FormReducer.Reduce(state, new OpenCreateFormRequested(false))),
-            ActionIds.IssueCreateSubtask => InNormal(state, () => CreateSubtask(state)),
+            ActionIds.IssueCreateSubtask => InNormal(
+                state,
+                () => FormReducer.Reduce(state, new OpenCreateFormRequested(true))),
             ActionIds.IssueUnlink => InNormal(state, () => LinkReducer.Unlink(state, at)),
             ActionIds.IssueLink => InNormal(state, () => FormReducer.Reduce(state, new OpenLinkFormRequested())),
             ActionIds.IssueEdit => InNormal(state, () => FormOpener.Edit(state)),
@@ -215,16 +215,6 @@ public sealed partial class AppReducer
     private static ReduceResult OpenItem(AppState state)
     {
         return BacklogActions.Enter(state) ?? DetailActions.EnterBrowserRow(state) ?? ViewReducer.OpenSelected(state);
-    }
-
-    private static ReduceResult CreateSubtask(AppState state)
-    {
-        if (IssueTargets.Of(state) is { IsSubtask: true })
-        {
-            return Result(state with { Message = NoNestedSubtaskText });
-        }
-
-        return FormReducer.Reduce(state, new OpenCreateFormRequested(true));
     }
 
     private static ReduceResult InNormal(AppState state, Func<ReduceResult> action)
