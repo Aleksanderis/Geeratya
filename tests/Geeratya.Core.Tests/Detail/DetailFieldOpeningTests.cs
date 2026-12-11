@@ -4,8 +4,10 @@ using Geeratya.Core.Keymap;
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
+using Geeratya.Core.Writes;
 using Geeratya.Jira.Issues.Models;
 using Geeratya.Jira.Search.Models;
+using Geeratya.Jira.Transitions.Models;
 
 namespace Geeratya.Core.Tests.Detail;
 
@@ -172,11 +174,15 @@ public class DetailFieldOpeningTests
     }
 
     [Fact]
-    public void GivenASubtask_WhenTypeCommandRuns_ThenTheTypeDropdownOpens()
+    public void GivenASubtask_WhenTypeCommandRuns_ThenPickingATypeAsksAndSendsAConversion()
     {
         var shown = Press(Listed(), "Enter").State;
         var detail = Active(shown).Detail[0];
-        var subtask = Issue() with { IssueType = new IssueTypeSummary("11", "Sub-task", -1, true) };
+        var subtask = Issue() with
+        {
+            IssueType = new IssueTypeSummary("11", "Sub-task", -1, true),
+            Parent = new IssueStub("A-9", "Parent", Issue().Status, Issue().IssueType),
+        };
         var loaded = _reducer.Reduce(
             shown,
             new IssueDetailLoaded(Active(shown).Id, detail.IssueRequest, subtask, _now)).State;
@@ -185,7 +191,22 @@ public class DetailFieldOpeningTests
             loaded with { Mode = InputMode.Command, PaletteText = "type" },
             new KeyPressed("Enter"));
 
-        Assert.NotNull(Active(result.State).Form);
+        var tab = Active(result.State);
+        var field = FormField.Create(
+            FormFieldIds.IssueType,
+            "Issue Type",
+            FormFieldKind.Select,
+            true,
+            [new FieldOption("10008", "Story")]);
+        var listed = _reducer.Reduce(result.State, new FormMetadataLoaded(tab.Id, tab.Form!.RequestId, [field])).State;
+        var asked = Press(listed, "Enter").State;
+
+        var saved = Press(asked, "y");
+
+        var request = Assert.IsType<ConvertSubtaskRequest>(
+            Assert.Single(saved.Effects.OfType<ExecuteWriteEffect>()).Request);
+        Assert.Equal(subtask.Parent?.Key, request.ParentKey);
+        Assert.NotNull(request.ParentKey);
     }
 
     private AppState OnField(AppState state, string field)

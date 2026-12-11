@@ -28,7 +28,8 @@ public sealed record ConvertSubtaskRequest(string Key, string TypeId, string Typ
 
     public override string ActionText => $"convert {Key}";
 
-    public override string? AskText => $"Convert {Key} to {TypeName}? It leaves its parent{ParentText}.";
+    public override string AskText =>
+        $"Convert {Key} to {TypeName}? It leaves its parent{ParentText}, and Jira may change its status or fields.";
 
     public override string AskLabel => "Convert";
 

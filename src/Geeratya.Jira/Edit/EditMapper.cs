@@ -79,7 +79,8 @@ internal static class EditMapper
                 && id.ValueKind == JsonValueKind.String
                 && value.TryGetProperty(LevelProperty, out var level)
                 && level.ValueKind == JsonValueKind.Number
-                && level.GetInt32() == 0)
+                && level.TryGetInt32(out var number)
+                && number == 0)
             {
                 result.Add(id.GetString()!);
             }

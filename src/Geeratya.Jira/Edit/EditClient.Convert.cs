@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Geeratya.Jira.Issues;
 using Geeratya.Jira.Transport;
 using Geeratya.Jira.Writes;
@@ -9,12 +10,11 @@ public sealed partial class EditClient
 {
     private const string BulkMovePath = "/rest/api/3/bulk/issues/move";
     private const string BulkQueuePath = "/rest/api/3/bulk/queue";
-    private const string EnqueuedStatus = "ENQUEUED";
-    private const string RunningStatus = "RUNNING";
     private const string CompleteStatus = "COMPLETE";
     private const int MovePolls = 30;
 
     private static readonly TimeSpan _movePollInterval = TimeSpan.FromSeconds(1);
+    private static readonly string[] _finalStatuses = [CompleteStatus, "FAILED", "CANCELLED", "DEAD"];
 
     /// <summary>The wait between two looks at a running move; tests replace it.</summary>
     public Func<TimeSpan, CancellationToken, Task> Delay { get; init; } = Task.Delay;
@@ -78,7 +78,8 @@ public sealed partial class EditClient
                 return Unknown(key);
             }
 
-            if (read.Value.Status is not (EnqueuedStatus or RunningStatus))
+            // Anything else (queued, running, a cancel on its way, a status this app does not know) is not over.
+            if (_finalStatuses.Contains(read.Value.Status))
             {
                 return Ended(key, read.Value);
             }
@@ -98,10 +99,33 @@ public sealed partial class EditClient
             return WriteResults.Success(new WriteAccepted());
         }
 
-        var message = $"Jira could not convert {key}. Try it in the browser to see why.";
+        var reason = FirstReason(task) ?? "Try it in the browser to see why.";
+        var message = $"Jira could not convert {key}. {reason}";
 
         return WriteResults.Failure<WriteAccepted>(
             new WriteError(WriteErrorKind.Validation, null, message, [], [message]));
+    }
+
+    // Jira reports the failed issues as {"<issue id>": ["<reason>", ...]}.
+    private static string? FirstReason(EditWire.MoveTask task)
+    {
+        foreach (var reasons in task.FailedAccessibleIssues?.Values.AsEnumerable() ?? [])
+        {
+            if (reasons.ValueKind != JsonValueKind.Array)
+            {
+                continue;
+            }
+
+            foreach (var reason in reasons.EnumerateArray())
+            {
+                if (reason.ValueKind == JsonValueKind.String)
+                {
+                    return reason.GetString();
+                }
+            }
+        }
+
+        return null;
     }
 
     private static WriteResult<WriteAccepted> Unknown(string key)

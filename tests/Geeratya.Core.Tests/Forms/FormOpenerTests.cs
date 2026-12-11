@@ -533,7 +533,9 @@ public class FormOpenerTests
         var asked = PickStoryType(Subtasks());
 
         Assert.Equal(InputMode.Confirm, asked.State.Mode);
-        Assert.Contains("Convert A-1 to Story? It leaves its parent A-9.", asked.State.Confirm!.Message);
+        Assert.Contains(
+            "Convert A-1 to Story? It leaves its parent A-9, and Jira may change its status or fields.",
+            asked.State.Confirm!.Message);
         Assert.True(asked.State.Confirm.Destructive);
         Assert.Empty(asked.Effects.OfType<ExecuteWriteEffect>());
     }

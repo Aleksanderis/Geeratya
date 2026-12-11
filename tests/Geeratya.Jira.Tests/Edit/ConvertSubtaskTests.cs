@@ -53,7 +53,7 @@ public sealed class ConvertSubtaskTests
         var result = await Client(fixture).ConvertSubtaskAsync("GTM-54", "10013", CancellationToken.None);
 
         Assert.Equal(WriteErrorKind.Validation, result.Error.Kind);
-        Assert.Contains("GTM-54", result.Error.Message);
+        Assert.Equal("Jira could not convert GTM-54. The issue could not be moved.", result.Error.Message);
     }
 
     [Fact]
@@ -66,6 +66,20 @@ public sealed class ConvertSubtaskTests
 
         Assert.True(result.Error.IsOutcomeUnknown);
         Assert.Single(fixture.Handler.Requests, request => request.Method == HttpMethod.Post);
+    }
+
+    [Theory]
+    [InlineData("""{"status":"CANCEL_REQUESTED"}""")]
+    [InlineData("""{"status":"SOMETHING_NEW"}""")]
+    [InlineData("{}")]
+    public async Task GivenAStatusThatIsNotFinal_WhenConverting_ThenItIsNotReportedAsAFailure(string reply)
+    {
+        using var fixture = Starting();
+        fixture.Handler.Script(HttpMethod.Get, TaskPath, FakeResponse.Ok(reply), Reply(Complete));
+
+        var result = await Client(fixture).ConvertSubtaskAsync("GTM-54", "10013", CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
     }
 
     [Theory]

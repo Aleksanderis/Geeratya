@@ -117,7 +117,12 @@ public static partial class WriteReducer
         var queued = ClearSelection(QueueRankReload(stale, operation), operation);
         var finished = Finish(queued, operation, true, effects, rows);
         var reloaded = operation.Request.ChangesRows ? ReloadDetails(finished, operation.Keys, effects) : finished;
-        var moved = operation.Request is ConvertSubtaskRequest ? LeftParent(reloaded, operation, effects) : reloaded;
+        var moved = reloaded;
+
+        if (operation.Request is ConvertSubtaskRequest convert)
+        {
+            moved = LeftParent(reloaded, operation, convert.ParentKey, effects);
+        }
 
         return new ReduceResult(moved with { Message = operation.Request.DoneText }, effects);
     }
@@ -142,19 +147,21 @@ public static partial class WriteReducer
         return new ReduceResult(details with { Message = operation.Request.DoneText }, effects);
     }
 
-    // A converted sub-task is no longer listed under its parent: the open parent and the origin view read again.
-    private static AppState LeftParent(AppState state, Operation operation, List<Effect> effects)
+    // A converted sub-task is no longer listed under its parent, open or not: the parent's cache is dropped and the
+    // origin view reads again. An open parent that lists it has already been reloaded with the sub-task's key.
+    private static AppState LeftParent(AppState state, Operation operation, string? parentKey, List<Effect> effects)
     {
-        var parents = ParentsOf(state, operation.Keys);
+        string[] known = parentKey is null ? [] : [parentKey];
+        string[] parents = [.. known.Union(ParentsOf(state, operation.Keys), StringComparer.OrdinalIgnoreCase)];
 
         effects.Add(new InvalidateCacheEffect(parents));
 
-        var details = ReloadDetails(MarkStale(state, parents), parents, effects);
-        var origin = ViewReducer.Find(details.Session.Tabs, operation.Origin);
+        var stale = MarkStale(state, parents);
+        var origin = ViewReducer.Find(stale.Session.Tabs, operation.Origin);
 
         return origin is { Cold: false, Load: not Loading }
-            ? ViewReducer.StartRefresh(details, origin, false, effects)
-            : details;
+            ? ViewReducer.StartRefresh(stale, origin, false, effects)
+            : stale;
     }
 
     // The open issues that list one of the keys as a sub-task.

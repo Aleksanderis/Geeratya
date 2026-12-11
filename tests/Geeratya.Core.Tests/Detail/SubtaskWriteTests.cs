@@ -113,9 +113,23 @@ public class SubtaskWriteTests
 
         var done = _reducer.Reduce(confirmed.State, new WriteSucceeded(operation.Id, _now, []));
 
-        Assert.Contains(done.Effects, effect => effect is LoadIssueDetailEffect { Key: "A-1" });
+        Assert.Single(done.Effects, effect => effect is LoadIssueDetailEffect { Key: "A-1" });
         Assert.Contains(done.Effects, effect => effect is LoadViewPageEffect);
         Assert.Equal("Converted A-2 to Story", done.State.Message);
+    }
+
+    [Fact]
+    public void GivenASubtaskConvertedWithItsParentNotOpen_WhenJiraConfirms_ThenTheParentsCacheIsDropped()
+    {
+        var state = Opened();
+        var request = new ConvertSubtaskRequest("B-2", "10", "Story", "B-9");
+        var asked = _reducer.Reduce(state, new WriteRequested(Active(state).Id, request, _now));
+        var confirmed = Press(asked.State, "y");
+        var operation = Assert.Single(confirmed.State.Session.Operations);
+
+        var done = _reducer.Reduce(confirmed.State, new WriteSucceeded(operation.Id, _now, []));
+
+        Assert.Contains(done.Effects.OfType<InvalidateCacheEffect>(), effect => effect.Keys.Contains("B-9"));
     }
 
     [Fact]
