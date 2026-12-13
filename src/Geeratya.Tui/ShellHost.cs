@@ -275,11 +275,6 @@ public sealed partial class ShellHost : ICommandSink, IDisposable
         Post(new LinkChanged(SiteLink.FromRateLimit(until)));
     }
 
-    /// <summary>
-    /// Terminal.Gui sets "cursor needs update" on every focus change and never clears it, so each main-loop iteration
-    /// (25 a second) hid the cursor again and moved it home (<c>ESC[1;1H ESC[?25l</c>): an idle screen was never quiet
-    /// (#744). The shell never shows the hardware cursor (the driver hides it at start), so there is nothing to update.
-    /// </summary>
     private void OnIteration(object? sender, EventArgs<IApplication?> eventArgs)
     {
         _stalls?.Beat();
@@ -287,7 +282,6 @@ public sealed partial class ShellHost : ICommandSink, IDisposable
         // One build per iteration, before the draw pass: the children of the screen are judged for drawing before
         // their parent's own draw step runs, so a build inside it would show the previous state (#933).
         _screen?.BuildFrame();
-        _application?.Driver?.SetCursorNeedsUpdate(false);
     }
 
     private void OnKeyDown(object? sender, Key key)

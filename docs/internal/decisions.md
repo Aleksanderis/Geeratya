@@ -416,3 +416,8 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 ## 2026-12-11 (one issue key group, #1102)
 
 **UI:** `<space>t` is gone; the `<space>i` keys act on the sub-task under the cursor when there is one, else on the shown or selected issue, and the which-key popup is titled with that target and lists only what works on it. Supersedes the 2026-11-17 sub-task keys entry (#994). Why: owner: two groups with mostly the same commands confused, and `<space>i` did nothing useful on a sub-task; naming the target is what keeps one key with two targets clear.
+
+## 2026-12-13 (Terminal.Gui 2.6.0, SDK 10.0.404, #1106, #747)
+
+**Stack:** `NuGetAuditSuppress` for GHSA-p3jp-9v83-76w9 removed (supersedes the 2026-11-04 entry, #719): `global.json` is at SDK 10.0.404, which bundles ILCompiler 10.0.15, so restore, build and test are green without it. The AOT publish could not be run on the agent's machine (no `clang`); CI runs it.
+**Stack:** Terminal.Gui 2.6.0 depends on System.Text.Json 11.0.0, which NU1903 flags (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89; fixed in 11.0.1). `Directory.Packages.props` enables central transitive pinning and pins 11.0.1; drop the pin once Terminal.Gui requires 11.0.1 or later.
