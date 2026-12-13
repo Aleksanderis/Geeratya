@@ -251,7 +251,7 @@ The library accounts for 75 of the 76 expiries a second, so there is nothing che
 
 ## Idle output (#744)
 
-Owner report: Ghostty at about 380 % CPU and Hyprland at 160 % with geeratya idle (Foot calm). Cause: Terminal.Gui 2.5.0 sets "cursor needs update" on every focus change and never clears it, so `ApplicationNavigation.UpdateCursor` hid the cursor and moved it home in every main-loop iteration (`ESC[1;1H ESC[?25l`, 25 a second), although no cell changed. Not a layout or draw loop: `LayoutAndDraw` found nothing dirty and wrote no cells. Fix: `ShellHost.OnIteration` clears the flag on every iteration (the shell never shows the hardware cursor; the driver hides it at start).
+Owner report: Ghostty at about 380 % CPU and Hyprland at 160 % with geeratya idle (Foot calm). Cause: Terminal.Gui 2.5.0 sets "cursor needs update" on every focus change and never clears it, so `ApplicationNavigation.UpdateCursor` hid the cursor and moved it home in every main-loop iteration (`ESC[1;1H ESC[?25l`, 25 a second), although no cell changed. Not a layout or draw loop: `LayoutAndDraw` found nothing dirty and wrote no cells. Fix: `ShellHost.OnIteration` cleared the flag on every iteration (the shell never shows the hardware cursor; the driver hides it at start); removed in #1106, see below.
 
 Measured with `scripts/idle-frames.sh <binary> <fake url> [start|list] [seconds]` (Native AOT binary in a 120x36 pty under `script`, fake Jira with the recorded fixtures, window of 10 s after the screen settled; `MOTION=1` adds 10 pointer-move reports a second over the body):
 
@@ -260,6 +260,15 @@ Measured with `scripts/idle-frames.sh <binary> <fake url> [start|list] [seconds]
 | Start screen, 10 s idle | 2 988 bytes, 248 frames (cursor-home repaints) | 0 bytes, 0 frames |
 | Kanban board GCM loaded (`list` mode: Down, Enter on the start picker; the script checks that issue keys are on screen), 10 s idle | 2 976 bytes, 248 frames | 0 bytes, 0 frames |
 | Same board, 10 s of pointer moves | not measured | 0 bytes, 0 frames |
+
+Terminal.Gui 2.6.0 (#1106): upstream now skips the per-iteration cursor writes when nothing changed (tui-cs/Terminal.Gui#5773), so `OnIteration` no longer clears the flag. Measured at the 2.6.0 branch, non-AOT Release build run as `dotnet geeratya.dll` (the agent machine has no `clang` for Native AOT; the shipped AOT binary was not measured, nor the owner's Ghostty and Hyprland CPU check of #744), fake Jira `--issues 100`, `scripts/idle-frames.sh`, 10 s window:
+
+| Case | 2.5.0 without the workaround (#744 table) | 2.6.0 with the workaround | 2.6.0 without it (as shipped) |
+|---|---|---|---|
+| Start screen | 2 988 bytes, 248 frames | 0 bytes, 0 frames | 0 bytes, 0 frames |
+| Kanban board GCM loaded | 2 976 bytes, 248 frames | 0 bytes, 0 frames | 0 bytes, 0 frames |
+
+The idle loop rate (25 iterations/s, the timer table in "Idle cost (#619)") is unchanged: with no output per iteration the remaining cost is the library's timers, measured at 0.15 to 0.25 % of one core, and #624 (an idle governor) stays as it was.
 
 Mouse mode: Terminal.Gui enables `?1003h` (any-event) itself; its ANSI driver writes the mode set at start, and no setting for `?1002h` was found (not exhaustively checked). Geeratya uses plain moves for the tab hover (`ShellHost.OnHover`, which returns at once below the tab row when no tab is hovered), so `?1003h` is needed; a pointer move costs no output. Ghostty CPU was not measured here (no Ghostty in the agent environment); the owner's Ghostty and Hyprland CPU check after this change is still open (#744 acceptance).
 
