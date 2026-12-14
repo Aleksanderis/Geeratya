@@ -203,7 +203,7 @@ internal static partial class DetailReducer
         return target > cursor ? target : document.StopAfter((document.BlockAt(cursor)?.End ?? cursor + 1) - 1);
     }
 
-    private static DetailState WithCursor(DetailState detail, int target, int viewport)
+    internal static DetailState WithCursor(DetailState detail, int target, int viewport)
     {
         var lines = detail.Document?.Lines.Count ?? 0;
         var cursor = detail.Document?.Snap(Math.Clamp(target, 0, Math.Max(0, lines - 1))) ?? 0;

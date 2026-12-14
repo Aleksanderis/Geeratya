@@ -227,6 +227,35 @@ public class DetailDropdownMouseTests
         Assert.DoesNotContain(frame.Regions, static region => region.Target == MouseTarget.EditorText);
     }
 
+    [Fact]
+    public void GivenANarrowTerminal_WhenPriorityIsOpenedFromAList_ThenTheDropdownAnchorsAtThePriorityField()
+    {
+        const int narrow = 80;
+        var listed = Listed(narrow);
+        var tab = listed.Session.Tabs[0];
+        var opened = _reducer.Reduce(
+            listed with { Mode = InputMode.Command, PaletteText = "priority" },
+            new KeyPressed("Enter")).State;
+        var request = opened.Session.Tabs[0].Detail[0].IssueRequest;
+        var state = _reducer.Reduce(opened, new IssueDetailLoaded(tab.Id, request, Issue(null), _now)).State;
+
+        state = _reducer.Reduce(state, new IssueEditableLoaded(tab.Id, "GCM-12", [DetailFieldIds.Priority])).State;
+
+        var form = state.Session.Tabs[0].Form!;
+        var field = FormField.Create(FormFieldIds.Priority, "Priority", FormFieldKind.Select, false, _priorities)
+            .WithInitial(FormValue.OfChosen(["2"]));
+
+        state = _reducer.Reduce(state, new FormMetadataLoaded(tab.Id, form.RequestId, [field])).State;
+
+        var lines = FrameBuilder.BuildStyled(state, narrow, Height, _keymap)!.PlainLines().ToList();
+        var label = lines.FindIndex(static line => line.StartsWith("│ Priority", StringComparison.Ordinal));
+        var popupTitle = lines.FindIndex(static line => line.Contains("╭─ Priority", StringComparison.Ordinal));
+        var popupEnd = lines.FindIndex(static line => line.StartsWith("│╰", StringComparison.Ordinal));
+
+        Assert.True(label >= 0 && popupTitle >= 0, string.Join('\n', lines));
+        Assert.Equal(label - 1, popupEnd);
+    }
+
     private static string LongText()
     {
         return string.Join('\n', Enumerable.Range(1, 30).Select(static number => $"row{number:00}"));
@@ -303,6 +332,16 @@ public class DetailDropdownMouseTests
 
     private AppState Loaded(AdfDocument? description = null)
     {
+        var listed = Listed();
+        var tab = listed.Session.Tabs[0];
+        var shown = _reducer.Reduce(listed, new KeyPressed("Enter")).State;
+        var detail = shown.Session.Tabs[0].Detail[0];
+
+        return _reducer.Reduce(shown, new IssueDetailLoaded(tab.Id, detail.IssueRequest, Issue(description), _now)).State;
+    }
+
+    private AppState Listed(int width = Width)
+    {
         var state = AppState.Initial with
         {
             Profiles = ProfileCatalog.Empty.With(_profile),
@@ -311,7 +350,7 @@ public class DetailDropdownMouseTests
 
         state = _reducer.Reduce(state, new ViewportChanged(
             Height - 1 - FrameBuilder.HeaderRows - ListLayout.HeaderRows - ListLayout.FooterRows,
-            Width,
+            width,
             FrameBuilder.BodyHeight(Height))).State;
 
         var definition = new ViewDefinition(ViewSourceKind.Jql, "project = GCM", ViewLayout.List, "GCM");
@@ -319,11 +358,8 @@ public class DetailDropdownMouseTests
         var tab = opened.State.Session.Tabs[0];
         var row = new IssueSummary("1", "GCM-12", "Fix login", _status, _type, null, null, [], null, null, "GCM");
         var page = new IssuePage([row], null, null);
-        var listed = _reducer.Reduce(opened.State, new ViewPageLoaded(tab.Id, tab.RequestId, page, _now)).State;
-        var shown = _reducer.Reduce(listed, new KeyPressed("Enter")).State;
-        var detail = shown.Session.Tabs[0].Detail[0];
 
-        return _reducer.Reduce(shown, new IssueDetailLoaded(tab.Id, detail.IssueRequest, Issue(description), _now)).State;
+        return _reducer.Reduce(opened.State, new ViewPageLoaded(tab.Id, tab.RequestId, page, _now)).State;
     }
 
     private static IssueDetail Issue(AdfDocument? description)

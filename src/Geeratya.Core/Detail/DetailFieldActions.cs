@@ -67,18 +67,18 @@ internal static class DetailFieldActions
         return Open(state, fieldId, true);
     }
 
-    // The Type row, and the Epic row of an issue without a parent, exist only once the issue and its edit metadata
-    // are known: a dropdown opened before that (from a list) takes the cursor to the row when it appears.
+    // Any field row exists only once the issue (and for Type or Epic its edit metadata) is known: a dropdown opened
+    // before that (from a list) takes the cursor to the row when it appears, in the sidebar or the main column.
     internal static AppState Reanchored(AppState state, TabId tabId)
     {
         if (ViewReducer.Find(state.Session.Tabs, tabId) is not { Form: { } form } tab
-            || form.Dropdown is not (DetailFieldIds.Type or DetailFieldIds.Parent))
+            || form.Dropdown is null)
         {
             return state;
         }
 
         var row = RowOf(tab.Detail, form.Dropdown);
-        var under = tab with { Form = form with { Dropdown = row }, Detail = AtField(tab.Detail, row) };
+        var under = tab with { Form = form with { Dropdown = row }, Detail = AtField(state, tab, row) };
 
         return ViewReducer.Replace(state, under);
     }
@@ -149,7 +149,7 @@ internal static class DetailFieldActions
         }
 
         var row = RowOf(tab.Detail, fieldId);
-        var under = tab with { Form = form with { Dropdown = row }, Detail = AtField(tab.Detail, row) };
+        var under = tab with { Form = form with { Dropdown = row }, Detail = AtField(opened.State, tab, row) };
 
         return new ReduceResult(ViewReducer.Replace(opened.State, under), opened.Effects);
     }
@@ -170,22 +170,42 @@ internal static class DetailFieldActions
 
     // The dropdown hangs under the cursor field: a field opened by command (:priority, a list key) takes the cursor
     // first, so it opens where the same field opens from Enter on it.
-    private static IReadOnlyList<DetailState> AtField(IReadOnlyList<DetailState> stack, string fieldId)
+    private static IReadOnlyList<DetailState> AtField(AppState state, TabState tab, string fieldId)
     {
-        if (stack.Count == 0 || stack[^1] is not { Document.Side: { } side } top)
+        var stack = tab.Detail;
+
+        if (stack.Count == 0 || stack[^1] is not { Document: { } document } top)
         {
             return stack;
         }
 
-        for (var line = 0; line < side.Targets.Count; line++)
+        if (document.Side is { } side && FieldLine(side, fieldId) is { } sideLine)
         {
-            if (side.Targets[line] is { Kind: DetailTargetKind.Field } target && target.Value == fieldId)
-            {
-                return [.. stack.Take(stack.Count - 1), top with { SideCursor = side.Snap(line) }];
-            }
+            return [.. stack.Take(stack.Count - 1), top with { SideCursor = side.Snap(sideLine) }];
+        }
+
+        // No sidebar (a narrow terminal): the Details pane is part of the main column, so the main cursor moves.
+        if (document.Side is null && FieldLine(document, fieldId) is { } line)
+        {
+            var viewport = DetailLayout.ViewportRows(DetailSize.ListRows(state, tab));
+
+            return [.. stack.Take(stack.Count - 1), DetailReducer.WithCursor(top, line, viewport)];
         }
 
         return stack;
+    }
+
+    private static int? FieldLine(DetailDocument document, string fieldId)
+    {
+        for (var line = 0; line < document.Targets.Count; line++)
+        {
+            if (document.Targets[line] is { Kind: DetailTargetKind.Field } target && target.Value == fieldId)
+            {
+                return line;
+            }
+        }
+
+        return null;
     }
 
     private static TabState? ActiveTab(AppState state)
