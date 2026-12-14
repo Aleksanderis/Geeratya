@@ -228,7 +228,7 @@ public class DetailDropdownMouseTests
     }
 
     [Fact]
-    public void GivenANarrowTerminal_WhenPriorityIsOpenedFromAList_ThenTheDropdownHangsUnderThePriorityField()
+    public void GivenANarrowTerminal_WhenPriorityIsOpenedFromAList_ThenTheDropdownAnchorsAtThePriorityField()
     {
         const int narrow = 80;
         var listed = Listed(narrow);
