@@ -10,7 +10,8 @@
 # "Geeratya.Geeratya ..." (read-only, github.token). If one is open the run ends green with a notice naming it and
 # submits nothing. A manual run (Actions > winget > Run workflow) with the tag of a release and force=true submits
 # anyway; a manual run ignores WINGET_SUBMIT and the pre-release check. If the lookup fails the run goes red and
-# submits nothing. The lookup is scripts/winget-open-pr.sh (test: scripts/test-winget-open-pr.sh).
+# submits nothing. Before the artifact is uploaded, scripts/check-manifest-urls.sh fails the run unless every InstallerUrl
+# resolves and matches its SHA256 (#1110; test: scripts/test-check-manifest-urls.sh). The lookup is scripts/winget-open-pr.sh (test: scripts/test-winget-open-pr.sh).
 name: winget
 
 on:
@@ -71,6 +72,12 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir dl
           scripts/gen-manifests.sh "$version" dl/SHA256SUMS out
           echo "$version" > out/winget/version.txt
+
+      # #1110: the first winget PR named a version that was never released and failed validation with a 404. Fail
+      # here, before anything is uploaded or submitted, unless every InstallerUrl resolves and matches its SHA256.
+      - name: Check that every installer URL resolves
+        if: steps.guard.outputs.skip != 'true'
+        run: scripts/check-manifest-urls.sh out/winget
 
       - uses: actions/upload-artifact@v4
         if: steps.guard.outputs.skip != 'true'

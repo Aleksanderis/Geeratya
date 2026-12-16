@@ -60,6 +60,13 @@ jobs:
         if: runner.os == 'Windows'
         run: dotnet test --configuration Release --no-build --filter "Os!=Independent"
 
+      - name: Packaging script tests (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          scripts/test-gen-manifests.sh
+          scripts/test-winget-open-pr.sh
+          scripts/test-check-manifest-urls.sh
+
       - name: AOT publish
         run: dotnet publish src/Geeratya.Tui -c Release -o out
 

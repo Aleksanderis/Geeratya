@@ -19,4 +19,5 @@ Short procedure for cutting a release. The mechanics of each workflow are in `do
 
 - Homebrew did not run or the tap was unreachable: `gh workflow run homebrew.yml -f version=1.2.3` (the release must be published).
 - winget did not run, was skipped by the guard, or the earlier PR has since been merged: `gh workflow run winget.yml -f tag=v1.2.3` (add `-f force=true` to submit despite an open PR).
+- Before the first winget submission (or any hand submission) run `scripts/check-manifest-urls.sh <dir with the manifests>` on the generated tree: it fails unless every `InstallerUrl` resolves and matches `InstallerSha256` (the 0.1.0 PR failed validation on a 404, #1110). `winget.yml` runs it itself before submitting. Submit only the latest published release.
 - AUR and the first winget submission are manual (owner accounts); the generated files are in the `package-manifests` artifact of the release run.
