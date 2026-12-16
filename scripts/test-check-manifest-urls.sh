@@ -17,6 +17,10 @@ mk missing "file://$tmp/a.zip" "$ha" "file://$tmp/none.zip" "$hb"
 if "$root/scripts/check-manifest-urls.sh" "$tmp/missing" >/dev/null 2>&1; then fail "unresolvable url accepted"; fi
 mk badsha "file://$tmp/a.zip" "$ha" "file://$tmp/b.zip" "$ha"
 if "$root/scripts/check-manifest-urls.sh" "$tmp/badsha" >/dev/null 2>&1; then fail "wrong sha accepted"; fi
+mkdir -p "$tmp/nourl"; printf 'Installers:\n- InstallerSha256: %s\n' "$ha" > "$tmp/nourl/P.installer.yaml"
+if "$root/scripts/check-manifest-urls.sh" "$tmp/nourl" >/dev/null 2>&1; then fail "sha without url accepted"; fi
+mkdir -p "$tmp/quoted"; printf 'Installers:\n- InstallerUrl: "file://%s/a.zip"\n  InstallerSha256: "%s"\n' "$tmp" "$ha" > "$tmp/quoted/P.installer.yaml"
+"$root/scripts/check-manifest-urls.sh" "$tmp/quoted" >/dev/null || fail "quoted values rejected"
 mkdir "$tmp/empty"
 if "$root/scripts/check-manifest-urls.sh" "$tmp/empty" >/dev/null 2>&1; then fail "empty dir accepted"; fi
 echo "ok"

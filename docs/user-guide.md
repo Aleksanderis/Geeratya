@@ -45,7 +45,7 @@ irm https://raw.githubusercontent.com/Aleksanderis/Geeratya/main/scripts/install
 All files are on the [Releases](https://github.com/Aleksanderis/Geeratya/releases) page unless noted.
 
 - Homebrew (macOS and Linux): `brew install aleksanderis/tap/geeratya`.
-- Windows, winget: `winget install Geeratya.Geeratya`. Not available until winget accepts the package; until then use the PowerShell line above or the archive. The first version winget carries can be older than the latest release; the update hint in the status bar tells you, and `winget upgrade Geeratya.Geeratya` follows once a newer one is in winget.
+- Windows, winget: `winget install Geeratya.Geeratya`. Not available until winget accepts the package; until then use the PowerShell line above or the archive. The version winget carries can be older than the latest release; the update hint in the status bar tells you, and `winget upgrade Geeratya.Geeratya` follows once a newer one is in winget.
 - Debian / Ubuntu: `sudo apt install ./geeratya_<version>_amd64.deb` (`_arm64.deb` on arm64).
 - Fedora / RHEL: `sudo dnf install ./geeratya-<version>-1.x86_64.rpm` (`.aarch64.rpm` on arm64).
 - Arch / Omarchy: `sudo pacman -U geeratya-<version>-1-x86_64.pkg.tar.zst` (`aarch64` on arm64). The AUR package `geeratya-bin` is planned, not registered yet.

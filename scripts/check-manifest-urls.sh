@@ -15,9 +15,9 @@ while IFS= read -r f; do
   url=""
   while IFS= read -r line; do
     case $line in
-      *InstallerUrl:*) url=$(printf '%s' "${line#*InstallerUrl:}" | tr -d ' \r') ;;
+      *InstallerUrl:*) url=$(printf '%s' "${line#*InstallerUrl:}" | tr -d ' \r"') ;;
       *InstallerSha256:*)
-        want=$(printf '%s' "${line#*InstallerSha256:}" | tr -d ' \r' | tr 'A-F' 'a-f')
+        want=$(printf '%s' "${line#*InstallerSha256:}" | tr -d ' \r"' | tr 'A-F' 'a-f')
         checked=$((checked + 1))
         if [ -z "$url" ]; then
           echo "FAIL: $f: InstallerSha256 without a preceding InstallerUrl" >&2; bad=$((bad + 1)); continue
