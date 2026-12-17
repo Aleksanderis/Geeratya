@@ -114,6 +114,22 @@ public class BulkWriteMergeTests
     }
 
     [Fact]
+    public void GivenAssignOfAnUnreadSubtaskStub_WhenSettled_ThenTheChipStaysShown()
+    {
+        var eve = new IssueAssignee("acc-eve", "Eve Example");
+        var started = _reducer.Reduce(
+            WithStub(Loaded(5)),
+            new WriteRequested(new TabId(1), new AssignRequest("A-99", eve), _now)).State;
+        var operation = Assert.Single(started.Session.Operations);
+
+        var settled = _reducer.Reduce(started, new WriteSucceeded(operation.Id, _now, [])).State;
+
+        var stub = settled.Session.Tabs[0].Rows[0].Subtasks[0];
+        Assert.Equal(eve, stub.Assignee);
+        Assert.True(stub.AssigneeKnown);
+    }
+
+    [Fact]
     public void GivenParentAndItsStubBothInTheReply_WhenSettled_ThenTheRowAndTheStubAreBothReplaced()
     {
         var state = Start(WithStub(Loaded(5)), ["A-1", "A-99"]);
