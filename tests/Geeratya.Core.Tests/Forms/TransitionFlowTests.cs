@@ -213,6 +213,19 @@ public class TransitionFlowTests
     }
 
     [Fact]
+    public void GivenAScreenWithNothingToFillIn_WhenPicked_ThenItIsSentAtOnceWithNoConfirm()
+    {
+        var comment = new FieldMeta("comment", "Comment", false, "comment", false, []);
+        var opened = Picker(Tabbed(ViewLayout.List), Transition("31", _progress, comment));
+
+        var result = Keys(opened, "Enter");
+
+        Assert.IsType<ExecuteWriteEffect>(Assert.Single(result.Effects));
+        Assert.Null(result.State.Confirm);
+        Assert.Equal("In Progress", result.State.Session.Tabs[0].Rows[0].Status.Name);
+    }
+
+    [Fact]
     public void GivenARequiredFieldTheFormCannotEdit_WhenTheChoiceIsMade_ThenItStillNeedsTheForm()
     {
         var user = new FieldMeta("customfield_1", "Reviewer", true, "user", false, []);
