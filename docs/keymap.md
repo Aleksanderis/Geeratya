@@ -85,6 +85,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `<space>mr` | Reply | `comment.reply` | everyday |
 | `<space>md` | Delete comment | `comment.delete` | advanced |
 | `<space>mo` | Reverse comment order | `comment.order` | everyday |
+| `<space>c` | Change status | `issue.transition` | everyday |
 | `<space>is` | Change status | `issue.transition` | everyday |
 | `Alt-l` | Move to next column | `issue.transition-next` | everyday |
 | `Alt-h` | Move to previous column | `issue.transition-previous` | everyday |
@@ -108,6 +109,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `<space>kk` | Rank: pick up and drop | `rank.to` | advanced |
 | `<space>id` | Delete | `issue.delete` | advanced |
 | `<space>ic` | Create issue | `issue.create` | everyday |
+| `<space>u` | Create sub-task | `issue.create-subtask` | everyday |
 | `<space>iC` | Create sub-task | `issue.create-subtask` | everyday |
 | `<space>il` | Link issue | `issue.link` | advanced |
 | `<space>iu` | Remove link | `issue.unlink` | advanced |
@@ -117,6 +119,8 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `<space>yy` | Copy key | `yank.key` | everyday |
 | `<space>yu` | Copy link | `yank.link` | everyday |
 | `<space>ys` | Copy key and summary | `yank.summary` | everyday |
+| `<space>w` | Assign | `issue.assign` | everyday |
+| `<space>W` | Assign to me | `issue.assign-me` | everyday |
 | `<space>ia` | Assign | `issue.assign` | everyday |
 | `<space>im` | Assign to me | `issue.assign-me` | everyday |
 | `<space>ip` | Change parent | `issue.parent` | everyday |

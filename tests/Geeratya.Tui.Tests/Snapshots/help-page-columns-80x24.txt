@@ -8,14 +8,14 @@
 │ │   Commands    │   <space>yu  Copy link                                   │ │
 │ │               │   <space>ys  Copy key and summary                        │ │
 │ │               │   <space>ie  Edit title                                  │ │
-│ │               │   <space>ia  Assign                                      │ │
-│ │               │   <space>im  Assign to me                                │ │
+│ │               │   <space>w   Assign  (<space>ia)                         │ │
+│ │               │   <space>W   Assign to me  (<space>im)                   │ │
 │ │               │   <space>ip  Change parent                               │ │
 │ │               │   <space>it  Change type                                 │ │
-│ │               │   <space>is  Change status                               │ │
+│ │               │   <space>c   Change status  (<space>is)                  │ │
 │ │               │   Alt-l      Move to next column                         │ │
 │ │               │   Alt-h      Move to previous column                     │ │
-│ │               │   <space>iC  Create sub-task                             │ │
+│ │               │   <space>u   Create sub-task  (<space>iC)                │ │
 │ │               │   <space>sm  Move to sprint                             ▼│ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
 │ │ j/k move   Tab page   / filter   J/K scroll   Esc close                  │ │

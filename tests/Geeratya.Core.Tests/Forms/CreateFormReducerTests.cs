@@ -425,7 +425,7 @@ public partial class CreateFormReducerTests
         var keymap = DefaultKeymap.Load();
 
         Assert.Equal("Space i c", keymap.FindKeys(InputMode.Normal, ActionIds.IssueCreate));
-        Assert.Equal("Space i C", keymap.FindKeys(InputMode.Normal, ActionIds.IssueCreateSubtask));
+        Assert.Equal("Space u", keymap.FindKeys(InputMode.Normal, ActionIds.IssueCreateSubtask));
         Assert.Equal("Ctrl-g", keymap.FindKeys(InputMode.Insert, ActionIds.FormOpenAfter));
         Assert.NotNull(ActionCatalog.FindTitle(ActionIds.IssueCreate));
         Assert.NotNull(ActionCatalog.FindTitle(ActionIds.IssueCreateSubtask));

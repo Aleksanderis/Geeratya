@@ -1,10 +1,10 @@
 [1 JQL project = A] [+]  [<space>g jump]
                                         
 +- proje+- <space> --------------------+
-|  Key T| g         Jump to issue      |
-|  A-1 S| o         Open in browser    |
+|  Key T| u         Create sub-task    |
+|  A-1 S| g         Jump to issue      |
+|       | o         Open in browser    |
 |       | a         Issue actions menu |
-|       | A         Tab and view menu  |
-|       | . 12 more                    |
+|       | . 16 more                    |
 +-------+------------------------------+
 [NORMAL] <space>              Esc cancel
