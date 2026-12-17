@@ -22,11 +22,11 @@
 │           │               │   gg         Scroll to the top                                               │           │
 │           │               │   G          Scroll to the bottom                                            │           │
 │           │               │   Enter      Run the command  (Ctrl-l)                                       │           │
-│           │               │   Backspace  Delete the character before the caret                           │           │
+│           │               │   Backspace  Delete backwards                                                │           │
 │           │               │   y          Confirm                                                         │           │
 │           │               │   n          Decline  (Esc, q)                                               │           │
-│           │               │   Enter      Accept, next field  (Ctrl-l)                                    │           │
-│           │               │   Backspace  Delete the character before the caret                           │           │
+│           │               │   Enter      Accept field  (Ctrl-l)                                          │           │
+│           │               │   Backspace  Delete backwards                                                │           │
 │           │               │   Ctrl-a     Add profile                                                     │           │
 │           │               │   Ctrl-e     Edit profile                                                   ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │

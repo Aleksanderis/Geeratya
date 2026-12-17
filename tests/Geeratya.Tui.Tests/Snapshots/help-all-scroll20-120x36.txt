@@ -21,11 +21,11 @@
 │           │               │   <space>r   Refresh                                                         │           │
 │           │               │   <space>l   Toggle list or columns                                          │           │
 │           │               │   <space>vf  Cycle quick filter                                              │           │
-│           │               │   <space>vs  Group into lanes                                                │           │
-│           │               │   <space>vl  Stack or single lane                                            │           │
+│           │               │   <space>vs  Group by lane                                                   │           │
+│           │               │   <space>vl  Stack lanes                                                     │           │
 │           │               │   zc         Fold lane                                                       │           │
 │           │               │   zo         Unfold next lane                                                │           │
-│           │               │   <space>vd  Done issues cutoff                                              │           │
+│           │               │   <space>vd  Done cutoff                                                     │           │
 │           │               │   /          Search issues                                                   │           │
 │           │               │   <space>vv  Open saved view                                                 │           │
 │           │               │   <space>vw  Save view                                                      ▼│           │

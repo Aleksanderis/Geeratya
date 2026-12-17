@@ -14,7 +14,7 @@
 │           │               │   Ctrl-d     Page down  (PageDown)                                           │           │
 │           │               │   Ctrl-u     Page up  (PageUp)                                               │           │
 │           │               │   q          Close one level, or quit                                        │           │
-│           │               │   Enter      Open                                                            │           │
+│           │               │   Enter      Open issue                                                      │           │
 │           │               │   0          Go to the first column                                          │           │
 │           │               │   $          Go to the last column                                           │           │
 │           │               │   ]]         Next section or swimlane                                        │           │
@@ -26,7 +26,7 @@
 │           │               │   Ctrl-l     Focus right pane  (Ctrl-w l)                                    │           │
 │           │               │   <space>z   Zoom pane                                                       │           │
 │           │               │   i          Edit in place                                                   │           │
-│           │               │   y          Copy                                                            │           │
+│           │               │   y          Copy selection                                                  │           │
 │           │               │   <space>j   Jump to row                                                     │           │
 │           │               │                                                                             ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │

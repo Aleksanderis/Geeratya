@@ -28,7 +28,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `q` | Close one level, or quit | `nav.close` | everyday |
 | `Esc` | Cancel or close | `mode.cancel` | everyday |
 | `Ctrl-c` | Quit | `app.quit` | everyday |
-| `Enter` | Open | `item.open` | everyday |
+| `Enter` | Open issue | `item.open` | everyday |
 | `0` | Go to the first column | `nav.first-column` | everyday |
 | `$` | Go to the last column | `nav.last-column` | everyday |
 | `]]` | Next section or swimlane | `detail.section-next` | everyday |
@@ -70,9 +70,9 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `<space>r` | Refresh | `view.refresh` | everyday |
 | `<space>l` | Toggle list or columns | `view.layout-toggle` | everyday |
 | `<space>vf` | Cycle quick filter | `view.quick-filter` | everyday |
-| `<space>vs` | Group into lanes | `view.swimlane` | everyday |
-| `<space>vl` | Stack or single lane | `view.swimlane-stack` | everyday |
-| `<space>vd` | Done issues cutoff | `view.done-cutoff` | everyday |
+| `<space>vs` | Group by lane | `view.swimlane` | everyday |
+| `<space>vl` | Stack lanes | `view.swimlane-stack` | everyday |
+| `<space>vd` | Done cutoff | `view.done-cutoff` | everyday |
 | `<space>o` | Open in browser | `issue.open-in-browser` | everyday |
 | `<space>p` | Open parent | `issue.open-parent` | everyday |
 | `<space>a` | Issue actions menu | `menu.context` | everyday |
@@ -104,15 +104,15 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `<space>sg` | Show goal | `sprint.goal` | everyday |
 | `<space>kt` | Rank to top | `rank.top` | advanced |
 | `<space>kb` | Rank to bottom | `rank.bottom` | advanced |
-| `<space>kk` | Pick up, then drop | `rank.to` | advanced |
+| `<space>kk` | Rank: pick up and drop | `rank.to` | advanced |
 | `<space>id` | Delete | `issue.delete` | advanced |
 | `<space>ic` | Create issue | `issue.create` | everyday |
 | `<space>iC` | Create sub-task | `issue.create-subtask` | everyday |
-| `<space>il` | Link | `issue.link` | advanced |
+| `<space>il` | Link issue | `issue.link` | advanced |
 | `<space>iu` | Remove link | `issue.unlink` | advanced |
 | `<space>ie` | Edit title | `issue.edit` | everyday |
 | `i` | Edit in place | `detail.edit` | everyday |
-| `y` | Copy | `detail.yank` | everyday |
+| `y` | Copy selection | `detail.yank` | everyday |
 | `<space>yy` | Copy key | `yank.key` | everyday |
 | `<space>yu` | Copy link | `yank.link` | everyday |
 | `<space>ys` | Copy key and summary | `yank.summary` | everyday |
@@ -156,35 +156,35 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | Keys | Action | Id | Level |
 |---|---|---|---|
 | `Enter` | Run the command | `palette.submit` | everyday |
-| `Backspace` | Delete the character before the caret | `palette.backspace` | everyday |
-| `Up` | Previous row in the picker | `picker.previous` | everyday |
-| `Ctrl-p` | Previous row in the picker | `picker.previous` | everyday |
-| `Down` | Next row in the picker | `picker.next` | everyday |
-| `Ctrl-n` | Next row in the picker | `picker.next` | everyday |
-| `Ctrl-j` | Next row in the picker | `picker.next` | everyday |
-| `Ctrl-k` | Previous row in the picker | `picker.previous` | everyday |
+| `Backspace` | Delete backwards | `palette.backspace` | everyday |
+| `Up` | Previous row | `picker.previous` | everyday |
+| `Ctrl-p` | Previous row | `picker.previous` | everyday |
+| `Down` | Next row | `picker.next` | everyday |
+| `Ctrl-n` | Next row | `picker.next` | everyday |
+| `Ctrl-j` | Next row | `picker.next` | everyday |
+| `Ctrl-k` | Previous row | `picker.previous` | everyday |
 | `Ctrl-l` | Run the command | `palette.submit` | everyday |
 | `Esc` | Cancel or close | `mode.cancel` | everyday |
 | `Ctrl-c` | Quit | `app.quit` | everyday |
-| `Alt-Left` | Move the cursor to the start of the word | `editor.word-left` | everyday |
-| `Alt-Right` | Move the cursor to the end of the word | `editor.word-right` | everyday |
-| `Alt-b` | Move the cursor to the start of the word | `editor.word-left` | everyday |
-| `Alt-f` | Move the cursor to the end of the word | `editor.word-right` | everyday |
-| `Ctrl-w` | Delete the word before the cursor | `editor.delete-word-before` | everyday |
-| `Ctrl-Backspace` | Delete the word before the cursor | `editor.delete-word-before` | everyday |
-| `Alt-Backspace` | Delete the word before the cursor | `editor.delete-word-before` | everyday |
-| `Alt-d` | Delete the word after the cursor | `editor.delete-word-after` | everyday |
-| `Ctrl-Delete` | Delete the word after the cursor | `editor.delete-word-after` | everyday |
-| `Ctrl-u` | Delete from the cursor to the start of the line | `editor.delete-to-start` | everyday |
-| `Left` | Move the cursor left | `editor.left` | everyday |
-| `Right` | Move the cursor right | `editor.right` | everyday |
-| `Home` | Move the cursor to the start of the row | `editor.row-start` | everyday |
-| `End` | Move the cursor to the end of the row | `editor.row-end` | everyday |
-| `Ctrl-a` | Move the cursor to the start of the row | `editor.row-start` | everyday |
-| `Ctrl-e` | Move the cursor to the end of the row | `editor.row-end` | everyday |
-| `Delete` | Delete the character under the cursor | `editor.delete` | everyday |
-| `Ctrl-Left` | Move the cursor to the start of the word | `editor.word-left` | everyday |
-| `Ctrl-Right` | Move the cursor to the end of the word | `editor.word-right` | everyday |
+| `Alt-Left` | Cursor to word start | `editor.word-left` | everyday |
+| `Alt-Right` | Cursor to word end | `editor.word-right` | everyday |
+| `Alt-b` | Cursor to word start | `editor.word-left` | everyday |
+| `Alt-f` | Cursor to word end | `editor.word-right` | everyday |
+| `Ctrl-w` | Delete word before | `editor.delete-word-before` | everyday |
+| `Ctrl-Backspace` | Delete word before | `editor.delete-word-before` | everyday |
+| `Alt-Backspace` | Delete word before | `editor.delete-word-before` | everyday |
+| `Alt-d` | Delete word after | `editor.delete-word-after` | everyday |
+| `Ctrl-Delete` | Delete word after | `editor.delete-word-after` | everyday |
+| `Ctrl-u` | Delete to line start | `editor.delete-to-start` | everyday |
+| `Left` | Cursor left | `editor.left` | everyday |
+| `Right` | Cursor right | `editor.right` | everyday |
+| `Home` | Cursor to row start | `editor.row-start` | everyday |
+| `End` | Cursor to row end | `editor.row-end` | everyday |
+| `Ctrl-a` | Cursor to row start | `editor.row-start` | everyday |
+| `Ctrl-e` | Cursor to row end | `editor.row-end` | everyday |
+| `Delete` | Delete forwards | `editor.delete` | everyday |
+| `Ctrl-Left` | Cursor to word start | `editor.word-left` | everyday |
+| `Ctrl-Right` | Cursor to word end | `editor.word-right` | everyday |
 
 ## Confirm mode
 
@@ -200,62 +200,62 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 
 | Keys | Action | Id | Level |
 |---|---|---|---|
-| `Enter` | Accept, next field | `form.next` | everyday |
-| `Backspace` | Delete the character before the caret | `form.backspace` | everyday |
+| `Enter` | Accept field | `form.next` | everyday |
+| `Backspace` | Delete backwards | `form.backspace` | everyday |
 | `Esc` | Cancel or close | `mode.cancel` | everyday |
 | `Ctrl-c` | Cancel or close | `mode.cancel` | everyday |
-| `Up` | Previous row in the picker | `picker.previous` | everyday |
-| `Ctrl-p` | Previous row in the picker | `picker.previous` | everyday |
-| `Down` | Next row in the picker | `picker.next` | everyday |
-| `Ctrl-n` | Next row in the picker | `picker.next` | everyday |
+| `Up` | Previous row | `picker.previous` | everyday |
+| `Ctrl-p` | Previous row | `picker.previous` | everyday |
+| `Down` | Next row | `picker.next` | everyday |
+| `Ctrl-n` | Next row | `picker.next` | everyday |
 | `Ctrl-t` | Open in new tab | `picker.open-new-tab` | everyday |
-| `Ctrl-j` | Next row in the picker | `picker.next` | everyday |
-| `Ctrl-k` | Previous row in the picker | `picker.previous` | everyday |
-| `Ctrl-l` | Accept, next field | `form.next` | everyday |
+| `Ctrl-j` | Next row | `picker.next` | everyday |
+| `Ctrl-k` | Previous row | `picker.previous` | everyday |
+| `Ctrl-l` | Accept field | `form.next` | everyday |
 | `Ctrl-x` | Remove profile | `profile.remove` | everyday |
 | `Ctrl-a` | Add profile | `profile.add` | everyday |
 | `Ctrl-e` | Edit profile | `profile.edit` | everyday |
 | `Alt-t` | Test connection | `profile.test` | everyday |
-| `Tab` | Next field of the form | `form.field-next` | everyday |
-| `Shift-Tab` | Previous field of the form | `form.field-previous` | everyday |
-| `Ctrl-s` | Save the form | `form.submit` | everyday |
+| `Tab` | Next field | `form.field-next` | everyday |
+| `Shift-Tab` | Previous field | `form.field-previous` | everyday |
+| `Ctrl-s` | Save | `form.submit` | everyday |
 | `Ctrl-g` | Open after create | `form.open-after` | everyday |
 | `Ctrl-f` | Toggle optional fields | `form.more-fields` | everyday |
-| `Alt-Enter` | Save the form | `form.submit` | everyday |
-| `Left` | Move the cursor left | `editor.left` | everyday |
-| `Right` | Move the cursor right | `editor.right` | everyday |
-| `Home` | Move the cursor to the start of the row | `editor.row-start` | everyday |
-| `End` | Move the cursor to the end of the row | `editor.row-end` | everyday |
-| `Delete` | Delete the character under the cursor | `editor.delete` | everyday |
-| `PageUp` | Move the cursor up half a screen | `editor.page-up` | everyday |
-| `PageDown` | Move the cursor down half a screen | `editor.page-down` | everyday |
-| `Ctrl-Left` | Move the cursor to the start of the word | `editor.word-left` | everyday |
-| `Ctrl-Right` | Move the cursor to the end of the word | `editor.word-right` | everyday |
-| `Ctrl-o` | Open in browser | `form.open-browser` | everyday |
-| `Alt-Left` | Move the cursor to the start of the word | `editor.word-left` | everyday |
-| `Alt-Right` | Move the cursor to the end of the word | `editor.word-right` | everyday |
-| `Alt-b` | Move the cursor to the start of the word | `editor.word-left` | everyday |
-| `Alt-f` | Move the cursor to the end of the word | `editor.word-right` | everyday |
-| `Ctrl-w` | Delete the word before the cursor | `editor.delete-word-before` | everyday |
-| `Ctrl-Backspace` | Delete the word before the cursor | `editor.delete-word-before` | everyday |
-| `Alt-Backspace` | Delete the word before the cursor | `editor.delete-word-before` | everyday |
-| `Alt-d` | Delete the word after the cursor | `editor.delete-word-after` | everyday |
-| `Ctrl-Delete` | Delete the word after the cursor | `editor.delete-word-after` | everyday |
-| `Ctrl-u` | Delete from the cursor to the start of the line | `editor.delete-to-start` | everyday |
+| `Alt-Enter` | Save | `form.submit` | everyday |
+| `Left` | Cursor left | `editor.left` | everyday |
+| `Right` | Cursor right | `editor.right` | everyday |
+| `Home` | Cursor to row start | `editor.row-start` | everyday |
+| `End` | Cursor to row end | `editor.row-end` | everyday |
+| `Delete` | Delete forwards | `editor.delete` | everyday |
+| `PageUp` | Half page up | `editor.page-up` | everyday |
+| `PageDown` | Half page down | `editor.page-down` | everyday |
+| `Ctrl-Left` | Cursor to word start | `editor.word-left` | everyday |
+| `Ctrl-Right` | Cursor to word end | `editor.word-right` | everyday |
+| `Ctrl-o` | Open created issue in browser | `form.open-browser` | everyday |
+| `Alt-Left` | Cursor to word start | `editor.word-left` | everyday |
+| `Alt-Right` | Cursor to word end | `editor.word-right` | everyday |
+| `Alt-b` | Cursor to word start | `editor.word-left` | everyday |
+| `Alt-f` | Cursor to word end | `editor.word-right` | everyday |
+| `Ctrl-w` | Delete word before | `editor.delete-word-before` | everyday |
+| `Ctrl-Backspace` | Delete word before | `editor.delete-word-before` | everyday |
+| `Alt-Backspace` | Delete word before | `editor.delete-word-before` | everyday |
+| `Alt-d` | Delete word after | `editor.delete-word-after` | everyday |
+| `Ctrl-Delete` | Delete word after | `editor.delete-word-after` | everyday |
+| `Ctrl-u` | Delete to line start | `editor.delete-to-start` | everyday |
 | `Alt-e` | Edit in external editor | `editor.external` | everyday |
-| `Shift-Left` | Select one character to the left of the cursor | `editor.select-left` | everyday |
-| `Shift-Right` | Select one character to the right of the cursor | `editor.select-right` | everyday |
-| `Shift-Up` | Extend the selection one row up | `editor.select-up` | everyday |
-| `Shift-Down` | Extend the selection one row down | `editor.select-down` | everyday |
-| `Shift-Home` | Select to the start of the row | `editor.select-row-start` | everyday |
-| `Shift-End` | Select to the end of the row | `editor.select-row-end` | everyday |
-| `Ctrl-Shift-Left` | Select to the start of the word | `editor.select-word-left` | everyday |
-| `Ctrl-Shift-Right` | Select to the end of the word | `editor.select-word-right` | everyday |
-| `Alt-a` | Select all the text | `editor.select-all` | everyday |
-| `Alt-w` | Copy the selected text to the clipboard | `editor.copy` | everyday |
-| `Alt-x` | Cut the selected text to the clipboard | `editor.cut` | everyday |
-| `Ctrl-z` | Undo the last edit of the text | `editor.undo` | everyday |
-| `Ctrl-y` | Redo the edit that was undone | `editor.redo` | everyday |
+| `Shift-Left` | Select left | `editor.select-left` | everyday |
+| `Shift-Right` | Select right | `editor.select-right` | everyday |
+| `Shift-Up` | Select up | `editor.select-up` | everyday |
+| `Shift-Down` | Select down | `editor.select-down` | everyday |
+| `Shift-Home` | Select to row start | `editor.select-row-start` | everyday |
+| `Shift-End` | Select to row end | `editor.select-row-end` | everyday |
+| `Ctrl-Shift-Left` | Select to word start | `editor.select-word-left` | everyday |
+| `Ctrl-Shift-Right` | Select to word end | `editor.select-word-right` | everyday |
+| `Alt-a` | Select all | `editor.select-all` | everyday |
+| `Alt-w` | Copy selection | `editor.copy` | everyday |
+| `Alt-x` | Cut selection | `editor.cut` | everyday |
+| `Ctrl-z` | Undo | `editor.undo` | everyday |
+| `Ctrl-y` | Redo | `editor.redo` | everyday |
 
 ## Palette commands
 

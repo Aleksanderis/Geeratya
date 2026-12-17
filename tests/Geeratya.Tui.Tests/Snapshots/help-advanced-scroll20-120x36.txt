@@ -17,7 +17,7 @@
 │           │               │   Alt-j      Rank down                                                       │           │
 │           │               │   <space>kt  Rank to top                                                     │           │
 │           │               │   <space>kb  Rank to bottom                                                  │           │
-│           │               │   <space>kk  Pick up, then drop                                              │           │
+│           │               │   <space>kk  Rank: pick up and drop                                          │           │
 │           │               │                                                                              │           │
 │           │               │ Selection                                                                    │           │
 │           │               │   v          Visual mode                                                     │           │
@@ -28,7 +28,7 @@
 │           │               │   <space>r   Refresh                                                         │           │
 │           │               │   <space>l   Toggle list or columns                                          │           │
 │           │               │   <space>vf  Cycle quick filter                                              │           │
-│           │               │   <space>vs  Group into lanes                                               ▼│           │
+│           │               │   <space>vs  Group by lane                                                  ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

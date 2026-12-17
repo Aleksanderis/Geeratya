@@ -19,7 +19,7 @@
 │           │               │   <space>id  Delete                                                          │           │
 │           │               │   <space>ic  Create issue                                                    │           │
 │           │               │   <space>iC  Create sub-task                                                 │           │
-│           │               │   <space>il  Link                                                            │           │
+│           │               │   <space>il  Link issue                                                      │           │
 │           │               │   <space>iu  Remove link                                                     │           │
 │           │               │   <space>g   Jump to issue                                                   │           │
 │           │               │   <space>sm  Move to sprint                                                  │           │

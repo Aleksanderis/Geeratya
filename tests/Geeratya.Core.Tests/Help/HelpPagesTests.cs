@@ -35,7 +35,7 @@ public class HelpPagesTests
 
         Assert.Equal("List", HelpPages.Names(state, _keymap)[0]);
         Assert.Contains(lines, line => line.Contains("Move down"));
-        Assert.Contains(lines, line => line.EndsWith("  Open", StringComparison.Ordinal));
+        Assert.Contains(lines, line => line.EndsWith("  Open issue", StringComparison.Ordinal));
         Assert.DoesNotContain(lines, line => line.Contains("Move left"));
         Assert.DoesNotContain(lines, line => line.Contains("Next tab"));
     }

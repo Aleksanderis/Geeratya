@@ -10,7 +10,7 @@
 │ │   Rank down                                                        Alt-j │ │
 │ │   Rank to top                                                  <space>kt │ │
 │ │   Rank to bottom                                               <space>kb │ │
-│ │   Pick up, then drop                                           <space>kk │ │
+│ │   Rank: pick up and drop                                       <space>kk │ │
 │ │                                                                          │ │
 │ │                                                                          │ │
 │ │                                                                          │ │

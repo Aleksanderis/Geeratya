@@ -207,10 +207,10 @@ Mockups below show the box on a few rows of the muted view.
 │ GCM-10 │ : rank_                                                    │        │
 │ GCM-11 ├────────────────────────────────────────────────────────────┤        │
 │ GCM-12 │ Issue                                                      │        │
-│ GCM-13 │ > Rank the issue up (a count moves it that far)      Alt-k │        │
-│ GCM-14 │   Rank the issue down                                Alt-j │        │
+│ GCM-13 │ > Rank up                                            Alt-k │        │
+│ GCM-14 │   Rank down                                          Alt-j │        │
 │ GCM-15 │ Backlog                                                    │        │
-│ GCM-16 │   Rank the issue to the top of the backlog                 │        │
+│ GCM-16 │   Rank to top                                              │        │
 │ GCM-17 ├────────────────────────────────────────────────────────────┤        │
 │ GCM-18 │ Up/Down move   Enter run   Esc close                        │        │
 │ GCM-19 ╰────────────────────────────────────────────────────────────╯        │
