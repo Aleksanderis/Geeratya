@@ -2,8 +2,6 @@ using Geeratya.Core.Keymap;
 using Geeratya.Core.Mouse;
 using Geeratya.Core.State;
 using Geeratya.Core.Text;
-using Geeratya.Core.Writes;
-using Geeratya.Jira.Search.Models;
 using Geeratya.Tui.Rendering;
 
 namespace Geeratya.Tui.Tests.Rendering;
@@ -94,16 +92,6 @@ public class OverlayPolishTests
     }
 
     [Fact]
-    public void GivenATransition_WhenAskingBeforeItRuns_ThenTheConfirmNamesTheIssue()
-    {
-        var target = new IssueStatus("10005", "Done", "done");
-        var choice = new TransitionChoice("41", "Done", target, false, false, []);
-        var request = new TransitionRequest("GCM-8", choice, [], true);
-
-        Assert.Equal("Move GCM-8", request.AskHeading);
-    }
-
-    [Fact]
     public void GivenALongAndAShortQuestion_WhenLayingOutTheDialog_ThenTheBoxShrinksToContentUpToTheMaximum()
     {
         var shortOne = ConfirmDialog.Layout(new ConfirmRequest("Quit?", "x", Label: "Quit"), 120, 36)!;
@@ -117,11 +105,11 @@ public class OverlayPolishTests
     [Fact]
     public void GivenAHeadingAndSeverity_WhenDrawingTheDialog_ThenTheChipNamesTheTargetAndTheFrameIsBad()
     {
-        var request = new ConfirmRequest("Move GCM-8 to Done?", "x", Heading: "Move GCM-8", Destructive: true);
+        var request = new ConfirmRequest("Delete GCM-8?", "x", Heading: "Delete GCM-8", Destructive: true);
 
         var layout = ConfirmDialog.Layout(request, 80, 24)!;
 
-        Assert.Equal("Move GCM-8", layout.Title);
+        Assert.Equal("Delete GCM-8", layout.Title);
         Assert.Equal(OverlayKind.Destructive, ConfirmOverlay.KindOf(request));
     }
 }

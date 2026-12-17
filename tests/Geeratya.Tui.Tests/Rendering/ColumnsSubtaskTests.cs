@@ -227,9 +227,8 @@ public class ColumnsSubtaskTests
         var target = new IssueStatus("999", "Zebra", StatusCategoryKeys.Done);
         var request = new TransitionRequest(
             subtask.Key,
-            new TransitionChoice("1", "Zebra", target, false, false, []),
-            [],
-            false);
+            new TransitionChoice("1", "Zebra", target, false, []),
+            []);
 
         var started = _reducer.Reduce(state, new WriteRequested(Active(state).Id, request, DateTimeOffset.UnixEpoch));
 
@@ -248,9 +247,8 @@ public class ColumnsSubtaskTests
         var target = new IssueStatus("999", "Zebra", StatusCategoryKeys.Done);
         var request = new TransitionRequest(
             subtask.Key,
-            new TransitionChoice("1", "Zebra", target, false, false, []),
-            [],
-            false);
+            new TransitionChoice("1", "Zebra", target, false, []),
+            []);
         var started = _reducer.Reduce(state, new WriteRequested(Active(state).Id, request, DateTimeOffset.UnixEpoch));
         var operation = Assert.Single(started.State.Session.Operations);
         var error = new WriteError(WriteErrorKind.Permission, null, "No", [], ["No"]);

@@ -24,7 +24,7 @@ public sealed class TransitionHandlerTests
     private static readonly TabId _tab = new(1);
 
     [Fact]
-    public async Task GivenTheRecordedTransitions_WhenThePickerLoads_ThenEveryTransitionIsAChoiceAndDoneAsksFirst()
+    public async Task GivenTheRecordedTransitions_WhenThePickerLoads_ThenEveryTransitionIsAChoice()
     {
         var recorded = RecordedFixtures.Read("transitions/transitions-gcm-1.json");
         using var fixture = await ConnectedAsync(h => h.Reply(HttpStatusCode.OK, recorded));
@@ -36,7 +36,6 @@ public sealed class TransitionHandlerTests
         var refined = Assert.IsType<TransitionPickTarget>(loaded.Target);
         Assert.Equal(["Backlog", "To Do", "In Progress", "Done"], loaded.Fields[0].Options.Select(o => o.Label));
         Assert.Equal(["11", "21", "31", "41"], refined.Choices.Select(choice => choice.Id));
-        Assert.Equal([false, false, false, true], refined.Choices.Select(choice => choice.AsksFirst));
         Assert.EndsWith("/rest/api/3/issue/GCM-1/transitions", fixture.Http.Requests.Single().AbsolutePath);
     }
 
@@ -97,7 +96,7 @@ public sealed class TransitionHandlerTests
         using var fixture = await ConnectedAsync(h => h
             .Reply(HttpStatusCode.NoContent, string.Empty)
             .Reply(HttpStatusCode.OK, Moved));
-        var request = new TransitionRequest("A-1", Choice("31", "3", "In Progress"), [], false);
+        var request = new TransitionRequest("A-1", Choice("31", "3", "In Progress"), []);
 
         await fixture.Writes.StartAsync(new ExecuteWriteEffect(5, request));
 
@@ -115,7 +114,7 @@ public sealed class TransitionHandlerTests
             .Reply(HttpStatusCode.NoContent, string.Empty)
             .Reply(HttpStatusCode.OK, """{"issues":[],"isLast":true}"""));
         var change = new FieldChange("resolution", FormFieldKind.Select, FormValue.OfChosen(["10000"]));
-        var request = new TransitionRequest("A-1", Choice("41", "10005", "Done"), [change], false);
+        var request = new TransitionRequest("A-1", Choice("41", "10005", "Done"), [change]);
 
         await fixture.Writes.StartAsync(new ExecuteWriteEffect(5, request));
 
@@ -129,7 +128,7 @@ public sealed class TransitionHandlerTests
     {
         var refusal = RecordedFixtures.Read("writes/synthetic-transition-400-required-field.json");
         using var fixture = await ConnectedAsync(h => h.Reply(HttpStatusCode.BadRequest, refusal));
-        var request = new TransitionRequest("A-1", Choice("41", "10005", "Done"), [], false);
+        var request = new TransitionRequest("A-1", Choice("41", "10005", "Done"), []);
 
         await fixture.Writes.StartAsync(new ExecuteWriteEffect(5, request));
 
@@ -142,7 +141,7 @@ public sealed class TransitionHandlerTests
     {
         const string forbidden = """{"errorMessages":["No"]}""";
         using var fixture = await ConnectedAsync(h => h.Reply(HttpStatusCode.Forbidden, forbidden));
-        var request = new TransitionRequest("A-1", Choice("31", "3", "In Progress"), [], false);
+        var request = new TransitionRequest("A-1", Choice("31", "3", "In Progress"), []);
 
         await fixture.Writes.StartAsync(new ExecuteWriteEffect(5, request));
 
@@ -164,7 +163,7 @@ public sealed class TransitionHandlerTests
 
     private static TransitionChoice Choice(string id, string statusId, string name)
     {
-        return new TransitionChoice(id, name, new(statusId, name, "indeterminate"), false, false, []);
+        return new TransitionChoice(id, name, new(statusId, name, "indeterminate"), false, []);
     }
 
     private static async Task<Fixture> ConnectedAsync(Action<ScriptedJiraHandler> script)

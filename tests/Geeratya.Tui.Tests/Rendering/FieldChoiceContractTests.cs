@@ -477,7 +477,7 @@ public class FieldChoiceContractTests
 
     private static TransitionChoice Choice()
     {
-        return new TransitionChoice("41", "Done", new IssueStatus("3", "Done", "done"), true, true, []);
+        return new TransitionChoice("41", "Done", new IssueStatus("3", "Done", "done"), true, []);
     }
 
     private static FormTarget NavigableTarget(string presentation)

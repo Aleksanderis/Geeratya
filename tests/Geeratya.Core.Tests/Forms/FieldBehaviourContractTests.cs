@@ -977,14 +977,14 @@ public class FieldBehaviourContractTests
 
         return
         [
-            new TransitionChoice("11", "To Do", todo, false, false, []),
-            new TransitionChoice("21", "In Progress", started, false, false, []),
+            new TransitionChoice("11", "To Do", todo, false, []),
+            new TransitionChoice("21", "In Progress", started, false, []),
         ];
     }
 
     private static TransitionChoice Transition()
     {
-        return new TransitionChoice("41", "Done", new IssueStatus("3", "Done", "done"), true, true, []);
+        return new TransitionChoice("41", "Done", new IssueStatus("3", "Done", "done"), true, []);
     }
 
     private ReduceResult Press(AppState state, string key)

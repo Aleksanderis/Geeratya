@@ -25,6 +25,6 @@ public sealed record TransitionFormTarget(string Key, TransitionChoice Choice, s
 
     public override WriteRequest Request(IReadOnlyList<FieldChange> changes)
     {
-        return new TransitionRequest(Key, Choice, changes, false, Summary);
+        return new TransitionRequest(Key, Choice, changes, Summary);
     }
 }

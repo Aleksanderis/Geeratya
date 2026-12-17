@@ -38,7 +38,6 @@ public partial class ConfirmContractTests
             "delete issue" => DeleteIssue(),
             "delete comment" => Press(OnComment(Detail()), "Space", "m", "d"),
             "unlink" => Press(OnLink(Detail(), "2"), "Space", "i", "u"),
-            "status" => Write(new TransitionRequest("A-1", Choice(), [], true)),
             "rank across sections" => Write(new RankMoveRequest(
                 ["A-1", "A-3"],
                 "A-2",
@@ -142,17 +141,6 @@ public partial class ConfirmContractTests
         var tab = Active(state);
 
         return _reducer.Reduce(state, new WriteRequested(tab.Id, request, _now)).State;
-    }
-
-    private static TransitionChoice Choice()
-    {
-        return new TransitionChoice(
-            "31",
-            "Start progress",
-            new IssueStatus("3", "In Progress", "indeterminate"),
-            false,
-            true,
-            []);
     }
 
     private static Sprint Sprint(SprintState state)

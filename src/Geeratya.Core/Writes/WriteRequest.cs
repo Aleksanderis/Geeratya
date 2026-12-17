@@ -73,7 +73,7 @@ public abstract record WriteRequest
     public virtual string AskLabel => "Confirm";
 
     /// <summary>
-    /// The title chip of the Confirm dialog: the action and its target ("Move GCM-8"), or null for "Confirm".
+    /// The title chip of the Confirm dialog: the action and its target ("Delete GCM-8"), or null for "Confirm".
     /// </summary>
     public virtual string? AskHeading => null;
 

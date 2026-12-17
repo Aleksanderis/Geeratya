@@ -185,7 +185,7 @@ public class OverlayLookTests
             "issue.delete",
             Label: "Delete issue",
             Destructive: true);
-        var plain = new ConfirmRequest("Move PROJ-1 to Done?", "write.confirm", Label: "Move issue");
+        var plain = new ConfirmRequest("Discard the draft?", "write.confirm", Label: "Discard");
         var notice = new ConfirmRequest("Some text", "x", Title: "Goal");
 
         Assert.Equal(TextRole.OverlayFrameBad, FrameRoleOf(ConfirmOverlayTests.Open(destructive)));
