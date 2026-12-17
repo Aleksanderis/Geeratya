@@ -29,7 +29,7 @@ public sealed record AssignRequest(string Key, IssueAssignee? Assignee, string? 
     // ReSharper disable once ReturnTypeCanBeNotNullable (the base says null for writes that are not optimistic)
     public override RowChange? Plan(IssueSummary row)
     {
-        return new AssigneeRowChange(Key, row.Assignee, Assignee);
+        return new AssigneeRowChange(Key, row.Assignee, Assignee, row.AssigneeLoaded);
     }
 
     public override bool IsShownBy(IssueSummary row)
