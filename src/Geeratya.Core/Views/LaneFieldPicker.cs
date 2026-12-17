@@ -67,7 +67,10 @@ public static class LaneFieldPicker
         return new ReduceResult(opened with { Message = QueriesText }, _noEffects);
     }
 
-    /// <summary>The picker rows for the palette (empty unless the active tab is a board in the columns layout).</summary>
+    /// <summary>
+    /// The picker rows for the palette (empty unless the active tab is a board in the columns layout). A field row
+    /// carries the field id, so two fields of one name stay apart.
+    /// </summary>
     public static IReadOnlyList<PaletteRow> Rows(AppState state)
     {
         if (BoardTab(state) is not { } tab)
@@ -88,7 +91,7 @@ public static class LaneFieldPicker
         {
             var isCurrent = tab.Swimlane == SwimlaneKind.Field && tab.SwimlaneField?.Id == field.Id;
 
-            rows.Add(Row(field.Name, $"{field.Name}{(isCurrent ? " (current)" : string.Empty)}"));
+            rows.Add(Row(field.Id, $"{field.Name}{(isCurrent ? " (current)" : string.Empty)}"));
         }
 
         return rows;
@@ -110,6 +113,14 @@ public static class LaneFieldPicker
             var label = Swimlanes.Label(tab.Swimlane, tab.SwimlaneField?.Name);
 
             return Refused(state, $"Lanes by {label}. {Usage} {QueriesText}");
+        }
+
+        // A field id (what the picker rows carry) wins, so a field named like a grouping stays reachable.
+        var byId = tab.LaneFields.FirstOrDefault(candidate => Same(candidate.Id, argument));
+
+        if (byId is not null)
+        {
+            return BoardViewOptions.Group(state, tab, SwimlaneKind.Field, byId);
         }
 
         if (_builtIn.FirstOrDefault(choice => Same(choice.Word, argument)) is { } builtIn)
@@ -147,7 +158,10 @@ public static class LaneFieldPicker
 
         var stored = ViewReducer.Replace(state, tab with { LaneFields = loaded.Fields, LaneFieldsKnown = true });
 
-        return loaded.Apply && state.Session.Active == tab.Id ? Open(stored).State : stored;
+        // A late reply never replaces a prompt or dialog the user has opened meanwhile.
+        var opens = loaded.Apply && state.Session.Active == tab.Id && state.Mode == InputMode.Normal;
+
+        return opens ? Open(stored).State : stored;
     }
 
     private static ReduceResult Load(AppState state, TabState tab, bool apply, string text)

@@ -19,7 +19,7 @@ public static class Swimlanes
     /// <summary>The name of the lane of issues without a label.</summary>
     public const string NoLabelName = "No label";
 
-    /// <summary>The name of the lane of issues that are neither a sub-task nor the parent of a loaded sub-task.</summary>
+    /// <summary>The name of the lane of issues that are no sub-task and no parent of a loaded sub-task.</summary>
     public const string NoParentName = "No parent";
 
     /// <summary>The name of the lane of issues without a component.</summary>

@@ -306,7 +306,8 @@ public class LaneRegionsTests
         var parent = _reducer.Reduce(labels.State, new ActionRequested(ActionIds.ViewSwimlane));
         var components = _reducer.Reduce(parent.State, new ActionRequested(ActionIds.ViewSwimlane));
         var versions = _reducer.Reduce(components.State, new ActionRequested(ActionIds.ViewSwimlane));
-        var none = _reducer.Reduce(versions.State, new ActionRequested(ActionIds.ViewSwimlane)).State.Session.Tabs.Single();
+        var off = _reducer.Reduce(versions.State, new ActionRequested(ActionIds.ViewSwimlane));
+        var none = off.State.Session.Tabs.Single();
 
         Assert.False(none.StackLanes);
         Assert.Empty(none.LaneCursors);

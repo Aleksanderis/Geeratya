@@ -38,7 +38,8 @@ public class LaneFieldPickerTests
 
         var result = Run(state, "lanes components");
 
-        var load = Assert.IsType<LoadViewPageEffect>(Assert.Single(result.Effects, effect => effect is LoadViewPageEffect));
+        var load = Assert.IsType<LoadViewPageEffect>(
+            Assert.Single(result.Effects, effect => effect is LoadViewPageEffect));
         Assert.Equal("components", load.GroupFieldId);
         Assert.Equal(SwimlaneKind.Components, Tab(result.State).Swimlane);
         Assert.Empty(Tab(result.State).Rows);
@@ -101,7 +102,44 @@ public class LaneFieldPickerTests
                 "Lanes by: Capitalisable",
             ],
             rows.Select(row => row.Title));
-        Assert.Equal("lanes Capitalisable", rows[^1].Id);
+        Assert.Equal("lanes customfield_10050", rows[^1].Id);
+    }
+
+    [Fact]
+    public void GivenTwoFieldsOfOneName_WhenChoosingByTheRowId_ThenEachIsReachable()
+    {
+        var twin = new GroupField("customfield_20001", "Agent");
+        var state = Loaded();
+        var known = _reducer.Reduce(state, new LaneFieldsLoaded(Tab(state).Id, [_agent, twin], false)).State;
+
+        var second = Run(known, "lanes customfield_20001");
+
+        Assert.Equal(twin, Tab(second.State).SwimlaneField);
+    }
+
+    [Fact]
+    public void GivenAFieldNamedLikeAGrouping_WhenChoosingByTheRowId_ThenTheFieldIsGroupedBy()
+    {
+        var shadow = new GroupField("customfield_20002", "Components");
+        var state = Loaded();
+        var known = _reducer.Reduce(state, new LaneFieldsLoaded(Tab(state).Id, [shadow], false)).State;
+
+        var result = Run(known, "lanes customfield_20002");
+
+        Assert.Equal(SwimlaneKind.Field, Tab(result.State).Swimlane);
+        Assert.Equal(shadow, Tab(result.State).SwimlaneField);
+    }
+
+    [Fact]
+    public void GivenAnEditorOpenedMeanwhile_WhenTheFieldsArrive_ThenThePaletteDoesNotReplaceIt()
+    {
+        var asked = PressKeys(Loaded(), "Space", "v", "g");
+        var editing = asked.State with { Mode = InputMode.Insert };
+
+        var arrived = _reducer.Reduce(editing, new LaneFieldsLoaded(Tab(editing).Id, [_agent], true));
+
+        Assert.Equal(InputMode.Insert, arrived.State.Mode);
+        Assert.Equal([_agent], Tab(arrived.State).LaneFields);
     }
 
     [Fact]

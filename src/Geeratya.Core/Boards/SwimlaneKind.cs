@@ -15,7 +15,9 @@ public enum SwimlaneKind
     /// <summary>One lane per label (a card with several labels is in each), then No label (#892).</summary>
     Labels,
 
-    /// <summary>One lane per parent of a sub-task (the parent's own card is in its lane), then No parent (#1115).</summary>
+    /// <summary>
+    /// One lane per parent of a sub-task (the parent's own card is in its lane), then No parent (#1115).
+    /// </summary>
     Parent,
 
     /// <summary>One lane per component (a card with several is in each), then No components (#1115).</summary>
@@ -24,6 +26,8 @@ public enum SwimlaneKind
     /// <summary>One lane per fix version (a card with several is in each), then No fix versions (#1115).</summary>
     FixVersions,
 
-    /// <summary>One lane per value of a chosen custom select-type field (<c>TabState.SwimlaneField</c>, #1115).</summary>
+    /// <summary>
+    /// One lane per value of a chosen custom select-type field (<c>TabState.SwimlaneField</c>, #1115).
+    /// </summary>
     Field,
 }

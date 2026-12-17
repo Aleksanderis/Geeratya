@@ -56,7 +56,8 @@ public static class PaletteCommands
         new(
             Lanes,
             "lanes [none|assignee|epic|labels|parent|components|versions|<field>]",
-            "Group the board columns into lanes by assignee, epic, labels, sub-task parent, components, fix versions or a custom select field"),
+            "Group the board columns into lanes by assignee, epic, labels, sub-task parent, components, fix versions "
+            + "or a custom select field"),
         new(Edit, "edit", "Edit the fields of the selected or shown issue (field form)"),
         new(Status, "status [next|prev]", "Change the status of the selected or shown issue; next or prev moves the card a column"),
         new(Labels, "labels", "Edit the labels of the selected or shown issue (field form)"),

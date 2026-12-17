@@ -395,7 +395,8 @@ public sealed class ViewLoadHandlerBoardTests
     public async Task GivenTheFieldPicker_WhenItOpens_ThenTheSiteFieldsAreReadOnceAndOffered()
     {
         const string fields = """
-            [{"id":"customfield_10042","name":"Agent","schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:select"}},
+            [{"id":"customfield_10042","name":"Agent",
+              "schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:select"}},
              {"id":"summary","name":"Summary","schema":{"type":"string"}}]
             """;
         using var fixture = await ConnectedAsync(

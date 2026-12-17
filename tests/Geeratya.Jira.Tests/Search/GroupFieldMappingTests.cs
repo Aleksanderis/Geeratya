@@ -28,7 +28,8 @@ public sealed class GroupFieldMappingTests
         Assert.Equal(["Web", "API"], result.Value.Items[0].GroupValues);
         Assert.Empty(result.Value.Items[1].GroupValues);
         Assert.Empty(result.Value.Items[2].GroupValues);
-        Assert.Contains("components", Assert.Single(fixture.Handler.Requests).PathAndQuery, StringComparison.Ordinal);
+        var path = Assert.Single(fixture.Handler.Requests).PathAndQuery;
+        Assert.Contains("components", path, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -38,7 +39,8 @@ public sealed class GroupFieldMappingTests
             {"issues":[
               {"id":"1","key":"X-1","fields":{"customfield_10042":{"self":"u","value":"Alpha","id":"10"}}},
               {"id":"2","key":"X-2","fields":{"customfield_10042":null}},
-              {"id":"3","key":"X-3","fields":{"customfield_10042":[{"value":"One","id":"1"},{"value":"Two","id":"2"}]}}],
+              {"id":"3","key":"X-3","fields":{"customfield_10042":[
+                {"value":"One","id":"1"},{"value":"Two","id":"2"}]}}],
              "isLast":true}
             """;
         using var fixture = new TransportFixture();
@@ -55,7 +57,9 @@ public sealed class GroupFieldMappingTests
     [Fact]
     public async Task GivenNoGroupFieldAsked_WhenSearching_ThenTheFieldIsNeitherRequestedNorKept()
     {
-        const string body = """{"issues":[{"id":"1","key":"X-1","fields":{"components":[{"name":"Web"}]}}],"isLast":true}""";
+        const string body = """
+            {"issues":[{"id":"1","key":"X-1","fields":{"components":[{"name":"Web"}]}}],"isLast":true}
+            """;
         using var fixture = new TransportFixture();
         fixture.Handler.Serve(HttpMethod.Get, SearchPath, FakeResponse.Ok(body));
         var query = new IssueSearchQuery("project = X");
@@ -63,17 +67,22 @@ public sealed class GroupFieldMappingTests
         var result = await new JiraSearchClient(fixture.Transport).SearchAsync(query, null, CancellationToken.None);
 
         Assert.Empty(result.Value.Items[0].GroupValues);
-        Assert.DoesNotContain("components", Assert.Single(fixture.Handler.Requests).PathAndQuery, StringComparison.Ordinal);
+        var path = Assert.Single(fixture.Handler.Requests).PathAndQuery;
+        Assert.DoesNotContain("components", path, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task GivenTheSiteFieldList_WhenReading_ThenOnlySelectTypeCustomFieldsAreOffered()
     {
         const string json = """
-            [{"id":"customfield_10042","name":"Agent","schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:select"}},
-             {"id":"customfield_10043","name":" Teams ","schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:multiselect"}},
-             {"id":"customfield_10044","name":"Notes","schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:textarea"}},
-             {"id":"customfield_10045","schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:select"}},
+            [{"id":"customfield_10042","name":"Agent",
+              "schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:select"}},
+             {"id":"customfield_10043","name":" Teams ",
+               "schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:multiselect"}},
+             {"id":"customfield_10044","name":"Notes",
+               "schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:textarea"}},
+             {"id":"customfield_10045",
+               "schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:select"}},
              {"id":"components","name":"Components","schema":{"type":"array"}}]
             """;
         using var fixture = new TransportFixture();
