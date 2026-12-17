@@ -134,7 +134,7 @@ public static partial class WriteReducer
             null,
             again,
             label,
-            Destructive: true,
+            Destructive: requested.Request.AskDestructive,
             Heading: requested.Request.AskHeading);
         var asking = state with
         {

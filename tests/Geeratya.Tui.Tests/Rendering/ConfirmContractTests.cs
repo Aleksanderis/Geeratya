@@ -41,9 +41,6 @@ public partial class ConfirmContractTests
         [
             "delete issue",
             "delete comment",
-            "unlink",
-            "rank across sections",
-            "sprint move",
             "complete sprint",
             "start sprint",
             "type change",
@@ -53,7 +50,7 @@ public partial class ConfirmContractTests
 
     public static TheoryData<string, int, int> Questions()
     {
-        return Matrix(["quit", "switch profile"]);
+        return Matrix(["quit", "switch profile", "unlink", "rank across sections", "sprint move"]);
     }
 
     public static TheoryData<string, int, int> RemoveProfile()
@@ -114,7 +111,7 @@ public partial class ConfirmContractTests
 
     [Theory]
     [MemberData(nameof(Questions))]
-    public void GivenAQuestionThatLosesNothingInJira_WhenDrawn_ThenItIsYellowWithNoWarningAndNoUndoClaim(
+    public void GivenAQuestionThatMovingBackUndoes_WhenDrawn_ThenItIsYellowWithNoWarningAndNoUndoClaim(
         string place,
         int width,
         int height)
@@ -211,7 +208,7 @@ public partial class ConfirmContractTests
             .Select(row => BoxOf(Asked((string)row[0]), width, height).WarningCells)
             .ToList();
 
-        Assert.Equal(9, rows.Count);
+        Assert.Equal(6, rows.Count);
         Assert.All(rows, row => Assert.Equal(rows[0], row));
     }
 

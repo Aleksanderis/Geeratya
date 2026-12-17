@@ -49,6 +49,8 @@ public sealed record RankBlockRequest(
         ? $"Rank {Count} issues ({string.Join(", ", Keys)}) {Place}, as one block in this order?"
         : null;
 
+    public override bool AskDestructive => false;
+
     public override string AskLabel => "Rank issues";
 
     /// <summary>One change for the whole block, carried by its first issue.</summary>

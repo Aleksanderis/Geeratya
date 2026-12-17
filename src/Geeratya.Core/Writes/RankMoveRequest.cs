@@ -63,6 +63,8 @@ public sealed record RankMoveRequest(
           "It takes two calls."
         : null;
 
+    public override bool AskDestructive => false;
+
     public override string AskLabel => "Move and rank issues";
 
     /// <summary>One sprint change per issue; the first one also carries the move of the whole block.</summary>

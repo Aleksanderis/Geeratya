@@ -251,7 +251,7 @@ The existing `ConfirmRequested(ConfirmRequest)` is reused with its behaviour unc
 | Bulk edit, bulk transition, assignee or sprint change for several issues | always | the count and the first three keys, the field and the new value |
 | Any single transition (also into a done status, #1120), rank, assign, edit, comment add, create | never | Reversible by another write (moving back), or invisible to others until saved. A transition that needs input asks through its form. |
 
-The rule for the text: it says what changes (key, field, old to new, or the count), that Jira cannot undo it, and for several issues what happens on partial failure. A bulk operation is one `Operation` with all keys, run one issue at a time; the failure text says how many were done and lists the keys that were not: `3 of 5 changed; not changed: GCM-4, GCM-7`. Plural forms are handled in the text builder.
+The rule for the text: it says what changes (key, field, old to new, or the count), that Jira cannot undo it (only for writes that really cannot be undone: `WriteRequest.AskDestructive`), and for several issues what happens on partial failure. A bulk operation is one `Operation` with all keys, run one issue at a time; the failure text says how many were done and lists the keys that were not: `3 of 5 changed; not changed: GCM-4, GCM-7`. Plural forms are handled in the text builder.
 
 ### Where form state lives
 

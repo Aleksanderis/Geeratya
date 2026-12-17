@@ -43,8 +43,7 @@ public static class LinkReducer
             ActionIds.IssueUnlink,
             shown.Key,
             new WriteRequested(tab.Id, request, at),
-            "Remove link",
-            Destructive: true);
+            "Remove link");
 
         return new ReduceResult(
             state with { Mode = InputMode.Confirm, Confirm = confirm, PendingKeys = string.Empty, Message = null },

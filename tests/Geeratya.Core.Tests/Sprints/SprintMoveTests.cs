@@ -318,21 +318,15 @@ public class SprintMoveTests
     }
 
     [Fact]
-    public void GivenARowDraggedOntoAnotherSectionHeader_WhenDropped_ThenItAsksBeforeMovingThatRowOnly()
+    public void GivenARowDraggedOntoAnotherSectionHeader_WhenDropped_ThenThatRowAloneMovesAtOnceWithoutAsking()
     {
         var state = WithSprints(Marked(Loaded(), "A-5"));
 
         var result = Drag(state, "A-3", SectionLine(state, BacklogFixtures.EmptyFutureId));
 
-        Assert.Equal(InputMode.Confirm, result.State.Mode);
-        Assert.Empty(result.Effects);
-        Assert.Contains(
-            "Move A-3 from sprint \"Sprint 1\" to sprint \"Sprint 3\"?",
-            result.State.Confirm!.Message,
-            StringComparison.Ordinal);
-        var yes = Press(result.State, "y");
-        Assert.Equal(["A-3"], Request(yes).Keys);
-        Assert.Equal(BacklogFixtures.EmptyFutureId, Request(yes).Target!.Id);
+        Assert.NotEqual(InputMode.Confirm, result.State.Mode);
+        Assert.Equal(["A-3"], Request(result).Keys);
+        Assert.Equal(BacklogFixtures.EmptyFutureId, Request(result).Target!.Id);
     }
 
     [Fact]
@@ -468,16 +462,15 @@ public class SprintMoveTests
     }
 
     [Fact]
-    public void GivenMarksSpanningTheTargetSection_WhenDropped_ThenIssuesAlreadyThereAreLeftOutOfTheQuestionAndRequest()
+    public void GivenMarksSpanningTheTargetSection_WhenDropped_ThenIssuesAlreadyThereAreLeftOutAndTheRestMovesAtOnce()
     {
         var state = WithSprints(Marked(Loaded(), "A-2", "A-3"));
         var home = Tab(state).Rows.Single(row => row.Key == "A-3").CurrentSprint!.Id;
 
         var result = Drag(state, "A-2", SectionLine(state, home));
 
-        Assert.Equal(InputMode.Confirm, result.State.Mode);
-        Assert.Contains("Move A-2 from", result.State.Confirm!.Message, StringComparison.Ordinal);
-        Assert.Equal(["A-2"], Request(Press(result.State, "y")).Keys);
+        Assert.NotEqual(InputMode.Confirm, result.State.Mode);
+        Assert.Equal(["A-2"], Request(result).Keys);
     }
 
     [Fact]
