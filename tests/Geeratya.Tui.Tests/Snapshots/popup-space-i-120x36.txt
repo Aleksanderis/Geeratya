@@ -14,22 +14,22 @@
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
 │                                                                                          ╭─ <space>i · A-1 ──────────╮
-│                                                                                          │ a         Assign          │
-│                                                                                          │ m         Assign to me    │
-│                                                                                          │ p         Change parent   │
-│                                                                                          │ s         Change status   │
-│                                                                                          │ t         Change type     │
+│                                                                                          │ Create                    │
 │                                                                                          │ c         Create issue    │
 │                                                                                          │ C         Create sub-task │
+│                                                                                          │                           │
+│                                                                                          │ Edit                      │
+│                                                                                          │ p         Change parent   │
+│                                                                                          │ t         Change type     │
 │                                                                                          │ e         Edit title      │
+│                                                                                          │                           │
+│                                                                                          │ People                    │
+│                                                                                          │ a         Assign          │
+│                                                                                          │ m         Assign to me    │
+│                                                                                          │                           │
+│                                                                                          │ Status                    │
+│                                                                                          │ s         Change status   │
 │                                                                                          ├───────────────────────────┤
 │                                                                                          │ Esc cancel                │
 ╰──────────────────────────────────────────────────────────────────────────────────────────╰───────────────────────────╯

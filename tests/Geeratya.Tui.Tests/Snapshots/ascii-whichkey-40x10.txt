@@ -1,8 +1,8 @@
 [1 JQL project = A] [+]  [<space>g jump]
                                         
 +- proje+- <space> --------------------+
-|  Key T| x         Dismiss message    |
-|  A-1 S| n         Message history    |
+|  Key T| g         Jump to issue      |
+|  A-1 S| o         Open in browser    |
 |       | a         Issue actions menu |
 |       | A         Tab and view menu  |
 |       | . 12 more                    |
