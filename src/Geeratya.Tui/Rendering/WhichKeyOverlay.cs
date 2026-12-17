@@ -21,6 +21,9 @@ public static class WhichKeyOverlay
     private const int MinimumBoxHeight = 3;
     private const int KeyColumn = 10;
     private const int ChromeColumns = 4;
+
+    // Corner, rule, two spaces round the title and at least one rule cell before the other corner.
+    private const int TitleChrome = 6;
     private const int ColumnGap = 3;
     private const int FooterRows = 2;
 
@@ -96,7 +99,10 @@ public static class WhichKeyOverlay
         var everyRow = Lines(state.PendingKeys, keymap, int.MaxValue, state.Settings.CommandLevel, context);
         var columns = everyRow.Count > room ? Columns(everyRow, room, width - ChromeColumns) : null;
         var rows = columns ?? Lines(state.PendingKeys, keymap, room, state.Settings.CommandLevel, context);
+        var title = Title(state.PendingKeys, target);
         var wanted = rows.Count == 0 ? 0 : rows.Max(row => TextWidth.Of(row.PlainText)) + ChromeColumns;
+
+        wanted = Math.Max(wanted, TextWidth.Of(title) + TitleChrome);
         var cap = columns is null ? MaxBoxWidth : width;
         var boxWidth = Math.Min(width, Math.Min(cap, wanted));
 
@@ -115,7 +121,7 @@ public static class WhichKeyOverlay
         {
             footer = StyledLine.Empty;
         }
-        var lines = new List<StyledLine> { OverlayBox.Top(boxWidth, Title(state.PendingKeys, target)) };
+        var lines = new List<StyledLine> { OverlayBox.Top(boxWidth, title) };
 
         lines.AddRange(shown.Select(row => OverlayBox.Wall(row, contentWidth)));
 

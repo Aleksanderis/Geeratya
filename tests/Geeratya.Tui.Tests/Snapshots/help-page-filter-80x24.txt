@@ -3,20 +3,20 @@
 ╭─ Sample ─────────────────────────────────────────────────────────── 1 issue ─╮
 │ ╭─ Help  / tab ────────────────────────────────────────────────────────────╮ │
 │ │   List        │ View                                                     │ │
-│ │   Global      │   <space>A   Open the actions menu of the tab and the    │ │
-│ │   All actions │              view                                        │ │
-│ │   Commands    │   /          Search issues by words or JQL (new tab; on  │ │
-│ │               │              a search tab, edit its query)               │ │
-│ │               │   <space>vv  Open a saved view in a new tab              │ │
-│ │               │                                                          │ │
-│ │               │ Tabs                                                     │ │
+│ │   Global      │   <space>A   Tab and view menu                           │ │
+│ │   All actions │                                                          │ │
+│ │   Commands    │ Tabs                                                     │ │
 │ │               │   Tab        Next tab  (gt, L)                           │ │
 │ │               │   Shift-Tab  Previous tab  (gT, H)                       │ │
 │ │               │   Ctrl-^     Previously active tab  (<space><Tab>)       │ │
 │ │               │   Alt-1      Go to tab 1                                 │ │
 │ │               │   Alt-2      Go to tab 2                                 │ │
 │ │               │   Alt-3      Go to tab 3                                 │ │
-│ │               │   Alt-4      Go to tab 4                                ▼│ │
+│ │               │   Alt-4      Go to tab 4                                 │ │
+│ │               │   Alt-5      Go to tab 5                                 │ │
+│ │               │   Alt-6      Go to tab 6                                 │ │
+│ │               │   Alt-7      Go to tab 7                                 │ │
+│ │               │   Alt-8      Go to tab 8                                ▼│ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
 │ │ j/k move   Tab page   / filter   J/K scroll   Esc close                  │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │

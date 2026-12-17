@@ -6,17 +6,17 @@
 │ project = A       │ :                                                                            │                   │
 │                   ├──────────────────────────────────────────────────────────────────────────────┤                   │
 │                   │ Issue                                                                        │                   │
-│                   │   Jump to an issue by key                                           <space>g │                   │
-│                   │   Open the issue in the browser                                     <space>o │                   │
-│                   │   Open the parent issue                                             <space>p │                   │
-│                   │   Copy the key of the issue under the cursor                       <space>yy │                   │
-│                   │   Copy the issue link                                              <space>yu │                   │
-│                   │   Copy the issue key and summary                                   <space>ys │                   │
-│                   │   Edit the issue title in place (opens the detail from a list or…  <space>ie │                   │
-│                   │   Assign the issue: search people, or unassign                     <space>ia │                   │
-│                   │   Assign the issue to me                                           <space>im │                   │
-│                   │   Move the issue to another parent or epic                         <space>ip │                   │
-│                   │   Change the issue type (asks first)                               <space>it▼│                   │
+│                   │   Jump to issue                                                     <space>g │                   │
+│                   │   Open in browser                                                   <space>o │                   │
+│                   │   Open parent                                                       <space>p │                   │
+│                   │   Copy key                                                         <space>yy │                   │
+│                   │   Copy link                                                        <space>yu │                   │
+│                   │   Copy key and summary                                             <space>ys │                   │
+│                   │   Edit title                                                       <space>ie │                   │
+│                   │   Assign                                                           <space>ia │                   │
+│                   │   Assign to me                                                     <space>im │                   │
+│                   │   Change parent                                                    <space>ip │                   │
+│                   │   Change type                                                      <space>it▼│                   │
 │                   ├──────────────────────────────────────────────────────────────────────────────┤                   │
 │                   │ Up/Down move   Enter run   Esc close                                         │                   │
 │                   ╰──────────────────────────────────────────────────────────────────────────────╯                   │

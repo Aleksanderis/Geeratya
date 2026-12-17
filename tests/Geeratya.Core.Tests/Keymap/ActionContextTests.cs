@@ -72,7 +72,7 @@ public class ActionContextTests
 
         var lines = HelpPages.Lines(state, _keymap);
 
-        Assert.Contains(lines, line => line.Contains("Move the selected issues to a sprint"));
+        Assert.Contains(lines, line => line.Contains("Move to sprint"));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class ActionContextTests
 
         var lines = HelpPages.Lines(state with { HelpPage = 2 }, _keymap);
 
-        Assert.Contains(lines, line => line.Contains("Move the selected issues to a sprint"));
+        Assert.Contains(lines, line => line.Contains("Move to sprint"));
     }
 
     private AppState StateOf(ViewSourceKind source, ViewLayout layout, bool kanban)

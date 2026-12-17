@@ -67,10 +67,10 @@ public class HelpPageSnapshotTests
     [Fact]
     public void GivenALongRow_WhenShowingAPageAt80Columns_ThenItWrapsAndNothingIsCut()
     {
-        var lines = FrameBuilder.Build(StateFor("list"), 80, 30, _keymap);
+        var lines = FrameBuilder.Build(StateFor("list") with { HelpPage = 3, HelpFilter = "profile" }, 80, 30, _keymap);
 
-        Assert.Contains(lines, line => line.Contains("list or board)"));
-        Assert.Contains(lines, line => line.Contains("unassign"));
+        Assert.Contains(lines, line => line.Contains("a profile"));
+        Assert.Contains(lines, line => line.Contains("check"));
     }
 
     [Fact]

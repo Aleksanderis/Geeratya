@@ -4,7 +4,7 @@
 │ ╭─ Help ───────────────────────────╮ │
 │ │   Columns     │ Issue            │ │
 │ │   Global      │   <space>o       │ │
-│ │   All actions │         Open    ▼│ │
+│ │   All actions │         Open in ▼│ │
 │ ╰──────────────────────────────────╯ │
 ╰──────────────────────────────────────╯
  HELP      j/k move  Tab page  Esc close

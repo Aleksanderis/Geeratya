@@ -3,20 +3,20 @@
 +- Geeratya -------------------------------------------------------------------+
 | +- Help -------------------------------------------------------------------+ |
 | |   Global      | Issue                                                    | |
-| |   All actions |   <space>ic  Create an issue (type picker, then the      | |
-| |   Commands    |              form)                                       | |
-| |               |   <space>g   Jump to an issue by key                     | |
+| |   All actions |   <space>ic  Create issue                                | |
+| |   Commands    |   <space>g   Jump to issue                               | |
 | |               |                                                          | |
 | |               | View                                                     | |
-| |               |   <space>A   Open the actions menu of the tab and the    | |
-| |               |              view                                        | |
-| |               |   <space>r   Refresh the view (also retries after an     | |
-| |               |              error)                                      | |
-| |               |   /          Search issues by words or JQL (new tab; on  | |
-| |               |              a search tab, edit its query)               | |
-| |               |   <space>vv  Open a saved view in a new tab              | |
-| |               |   <space>vw  Save this view under a name (opens :view    | |
-| |               |              save)                                      v| |
+| |               |   <space>A   Tab and view menu                           | |
+| |               |   <space>r   Refresh                                     | |
+| |               |   /          Search issues                               | |
+| |               |   <space>vv  Open saved view                             | |
+| |               |   <space>vw  Save view                                   | |
+| |               |   <space>*   Switch command level                        | |
+| |               |                                                          | |
+| |               | Tabs                                                     | |
+| |               |   Tab        Next tab  (gt, L)                           | |
+| |               |   Shift-Tab  Previous tab  (gT, H)                      v| |
 | +--------------------------------------------------------------------------+ |
 | | j/k move   Tab page   / filter   J/K scroll   Esc close                  | |
 | +--------------------------------------------------------------------------+ |

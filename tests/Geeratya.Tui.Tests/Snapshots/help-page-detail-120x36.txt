@@ -3,32 +3,32 @@
 ╭─ Sample ─────────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
 │  Key T Sum╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮nee        │
 │  A-1 T Sum│   Issue detail │ Issue                                                                       │igned      │
-│           │   Global       │   <space>o   Open the issue in the browser                                  │           │
-│ ╭─────────│   All actions  │   <space>p   Open the parent issue                                          │─────────╮ │
-│ │ ╭─ A-1 ·│   Commands     │   <space>yy  Copy the key of the issue under the cursor                     │───────╮ │ │
-│ │ │ Summar│                │   <space>yu  Copy the issue link                                            │ition  │ │ │
-│ │ ╰───────│                │   <space>ys  Copy the issue key and summary                                 │       │ │ │
-│ │ ╭─ Descr│                │   <space>ie  Edit the issue title in place (opens the detail from a list    │       │ │ │
-│ │ │ Loadin│                │              or board)                                                      │       │ │ │
-│ │ │       │                │   <space>ia  Assign the issue: search people, or unassign                   │       │ │ │
-│ │ │       │                │   <space>im  Assign the issue to me                                         │       │ │ │
-│ │ │       │                │   <space>ip  Move the issue to another parent or epic                       │       │ │ │
-│ │ │       │                │   <space>it  Change the issue type (asks first)                             │       │ │ │
-│ │ │       │                │   <space>is  Change the status of the issue                                 │       │ │ │
-│ │ │       │                │   <space>iC  Create a sub-task of the selected issue                        │       │ │ │
+│           │   Global       │   <space>o   Open in browser                                                │           │
+│ ╭─────────│   All actions  │   <space>p   Open parent                                                    │─────────╮ │
+│ │ ╭─ A-1 ·│   Commands     │   <space>yy  Copy key                                                       │───────╮ │ │
+│ │ │ Summar│                │   <space>yu  Copy link                                                      │ition  │ │ │
+│ │ ╰───────│                │   <space>ys  Copy key and summary                                           │       │ │ │
+│ │ ╭─ Descr│                │   <space>ie  Edit title                                                     │       │ │ │
+│ │ │ Loadin│                │   <space>ia  Assign                                                         │       │ │ │
+│ │ │       │                │   <space>im  Assign to me                                                   │       │ │ │
+│ │ │       │                │   <space>ip  Change parent                                                  │       │ │ │
+│ │ │       │                │   <space>it  Change type                                                    │       │ │ │
+│ │ │       │                │   <space>is  Change status                                                  │       │ │ │
+│ │ │       │                │   <space>iC  Create sub-task                                                │       │ │ │
 │ │ │       │                │                                                                             │       │ │ │
-│ │ ╰───────│                │ Comment                                                                     │       │ │ │
-│ │ ╭─ Remot│                │   <space>ma  Add a comment to the issue                                     │       │ │ │
-│ │ │ Loadin│                │   <space>me  Edit the comment under the cursor                              │       │ │ │
-│ │ ╰───────│                │   <space>mr  Reply to the comment under the cursor                          │       │ │ │
-│ │ ╭─ Comme│                │   <space>mo  Reverse the order of the comments: oldest first or newest      │       │ │ │
-│ │ │ Loadin│                │              first                                                          │       │ │ │
+│ │ │       │                │ Comment                                                                     │       │ │ │
+│ │ ╰───────│                │   <space>ma  Add comment                                                    │       │ │ │
+│ │ ╭─ Remot│                │   <space>me  Edit comment                                                   │       │ │ │
+│ │ │ Loadin│                │   <space>mr  Reply                                                          │       │ │ │
+│ │ ╰───────│                │   <space>mo  Reverse comment order                                          │       │ │ │
+│ │ ╭─ Comme│                │                                                                             │       │ │ │
+│ │ │ Loadin│                │ Selection                                                                   │       │ │ │
+│ │ │       │                │   v          Visual mode                                                    │       │ │ │
 │ │ │       │                │                                                                             │       │ │ │
-│ │ │       │                │ Selection                                                                   │       │ │ │
-│ │ │       │                │   v          Start or end Visual mode (a range of rows, or of lines in an   │       │ │ │
-│ │ ╰───────│                │              issue)                                                         │       │ │ │
-│ │         │                │                                                                             │       │ │ │
-│ │         │                │ Navigate                                                                   ▼│       │ │ │
+│ │ │       │                │ Navigate                                                                    │       │ │ │
+│ │ ╰───────│                │   j          Move down  (Down)                                              │       │ │ │
+│ │         │                │   k          Move up  (Up)                                                  │       │ │ │
+│ │         │                │   gg         Go to the top  (Home)                                         ▼│       │ │ │
 │ │         ├──────────────────────────────────────────────────────────────────────────────────────────────┤       │ │ │
 │ │         │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │───────╯ │ │
 │ ╰─────────╰──────────────────────────────────────────────────────────────────────────────────────────────╯─────────╯ │

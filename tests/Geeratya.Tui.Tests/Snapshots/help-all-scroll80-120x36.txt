@@ -3,32 +3,32 @@
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
 │           │   Global      │   Ctrl-u     Page up  (PageUp)                                              ▲│           │
-│           │   All actions │   q          Quit at the main view, else close one level                     │           │
-│           │   Commands    │   Enter      Open the selected item                                          │           │
+│           │   All actions │   q          Close one level, or quit                                        │           │
+│           │   Commands    │   Enter      Open                                                            │           │
 │           │               │   0          Go to the first column                                          │           │
 │           │               │   $          Go to the last column                                           │           │
-│           │               │   ]]         Next section of the Scrum backlog, or next swimlane             │           │
-│           │               │   [[         Previous section of the Scrum backlog, or previous swimlane     │           │
-│           │               │   za         Expand or collapse sub-tasks of a card, a cut text or a         │           │
-│           │               │              backlog section                                                 │           │
-│           │               │   Ctrl-h     Focus the pane to the left (zoomed: the previous section)       │           │
-│           │               │              (Ctrl-Backspace, Ctrl-w h)                                      │           │
-│           │               │   Ctrl-j     Focus the pane below  (Ctrl-w j)                                │           │
-│           │               │   Ctrl-k     Focus the pane above  (Ctrl-w k)                                │           │
-│           │               │   Ctrl-l     Focus the pane to the right (zoomed: the next section)          │           │
-│           │               │              (Ctrl-w l)                                                      │           │
-│           │               │   <space>z   Zoom the focused pane, or leave the zoom                        │           │
-│           │               │   i          Edit the title or the Description in place                      │           │
-│           │               │   y          Copy the selection or field under the cursor (in a list: the    │           │
-│           │               │              issue key)                                                      │           │
-│           │               │   <space>j   Jump to a visible row (type text, press the letter on the row)  │           │
+│           │               │   ]]         Next section or swimlane                                        │           │
+│           │               │   [[         Previous section or swimlane                                    │           │
+│           │               │   za         Expand or collapse sub-tasks                                    │           │
+│           │               │   Ctrl-h     Focus left pane  (Ctrl-Backspace, Ctrl-w h)                     │           │
+│           │               │   Ctrl-j     Focus lower pane  (Ctrl-w j)                                    │           │
+│           │               │   Ctrl-k     Focus upper pane  (Ctrl-w k)                                    │           │
+│           │               │   Ctrl-l     Focus right pane  (Ctrl-w l)                                    │           │
+│           │               │   <space>z   Zoom pane                                                       │           │
+│           │               │   i          Edit in place                                                   │           │
+│           │               │   y          Copy                                                            │           │
+│           │               │   <space>j   Jump to row                                                     │           │
 │           │               │                                                                              │           │
 │           │               │ General                                                                      │           │
-│           │               │   ?          Show or hide help                                               │           │
+│           │               │   ?          Toggle help                                                     │           │
 │           │               │   Ctrl-c     Quit                                                            │           │
 │           │               │   Esc        Cancel or close                                                 │           │
-│           │               │   :          Open the command palette  (Ctrl-p)                              │           │
-│           │               │   <space>a   Open the actions menu of the selected issue                    ▼│           │
+│           │               │   :          Command palette  (Ctrl-p)                                       │           │
+│           │               │   <space>a   Issue actions menu                                              │           │
+│           │               │   <space>n   Message history                                                 │           │
+│           │               │   <space>x   Dismiss message                                                 │           │
+│           │               │   <space>,   Settings                                                        │           │
+│           │               │   Alt-r      Reset to default                                               ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

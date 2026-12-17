@@ -1,10 +1,10 @@
 [1 JQL project = A] [+]  [<space>g jump]
                                         
-+- <space> ----------------------------+
-| x         Dismiss the status message |
-| n         Show the message history   |
-| g         Jump to an issue by key    |
-| o         Open the issue in the bro. |
-| . 12 more                            |
-+--------------------------------------+
++- proje+- <space> --------------------+
+|  Key T| x         Dismiss message    |
+|  A-1 S| n         Message history    |
+|       | a         Issue actions menu |
+|       | A         Tab and view menu  |
+|       | . 12 more                    |
++-------+------------------------------+
 [NORMAL] <space>              Esc cancel

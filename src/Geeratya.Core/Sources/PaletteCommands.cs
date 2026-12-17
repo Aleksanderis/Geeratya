@@ -58,7 +58,7 @@ public static class PaletteCommands
         new(Create, "create [subtask]", "Create an issue, or a sub-task of the selected issue (field form)"),
         new(Priority, "priority", "Change the priority of the selected or shown issue (field form)"),
         new(Parent, "parent", "Move the selected or shown issue to another parent or epic, or clear it (field form)"),
-        new(Type, "type", "Change the issue type (for example to Story) of the selected or shown issue; asks first"),
+        new(Type, "type", "Change the issue type (for example to Story) of the selected or shown issue"),
         new(Estimate, "estimate", "Change the estimate (story points) of the selected or shown issue (field form)"),
         new(Assign, "assign", "Assign the selected or shown issue: search people, or unassign"),
         new(AssignMe, "assign-me", "Assign the selected or shown issue to me"),

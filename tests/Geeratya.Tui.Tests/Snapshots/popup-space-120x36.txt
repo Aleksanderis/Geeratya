@@ -2,35 +2,35 @@
                                                                                                                         
 ╭─ project = A ────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
 │  Key T Summary                                                                        Status         Assignee        │
-│  A-1 S Issue 1                            ╭─ <space> ────────────────────────────────────────────────────────────────╮
-│                                           │ Status                                                                   │
-│                                           │ x         Dismiss the status message                                     │
-│                                           │ n         Show the message history                                       │
-│                                           │                                                                          │
-│                                           │ Issue                                                                    │
-│                                           │ g         Jump to an issue by key                                        │
-│                                           │ o         Open the issue in the browser                                  │
-│                                           │                                                                          │
-│                                           │ Menu                                                                     │
-│                                           │ a         Open the actions menu of the selected issue                    │
-│                                           │ A         Open the actions menu of the tab and the view                  │
-│                                           │                                                                          │
-│                                           │ Tab                                                                      │
-│                                           │ Tab       Previously active tab                                          │
-│                                           │ T         Show a list of open tabs                                       │
-│                                           │                                                                          │
-│                                           │ View                                                                     │
-│                                           │ r         Refresh the view (also retries after an error)                 │
-│                                           │ l         Switch between list and columns                                │
-│                                           │ *         Switch the command level for the session                       │
-│                                           │                                                                          │
-│                                           │ Other                                                                    │
-│                                           │ j         Jump to a visible row (type text, press the letter on the row) │
-│                                           │ ,         Open or close the settings screen                              │
-│                                           │                                                                          │
-│                                           │ More                                                                     │
-│                                           │ i         +issue (8)                                                     │
-│                                           │ v         +saved (2)                                                     │
-│                                           │ y         +yank (3)                                                      │
-╰───────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────╯
+│  A-1 S Issue 1                                                                    ╭─ <space> ────────────────────────╮
+│                                                                                   │ Status                           │
+│                                                                                   │ x         Dismiss message        │
+│                                                                                   │ n         Message history        │
+│                                                                                   │                                  │
+│                                                                                   │ Menu                             │
+│                                                                                   │ a         Issue actions menu     │
+│                                                                                   │ A         Tab and view menu      │
+│                                                                                   │                                  │
+│                                                                                   │ Issue                            │
+│                                                                                   │ g         Jump to issue          │
+│                                                                                   │ o         Open in browser        │
+│                                                                                   │                                  │
+│                                                                                   │ Tab                              │
+│                                                                                   │ T         List tabs              │
+│                                                                                   │ Tab       Previously active tab  │
+│                                                                                   │                                  │
+│                                                                                   │ View                             │
+│                                                                                   │ r         Refresh                │
+│                                                                                   │ *         Switch command level   │
+│                                                                                   │ l         Toggle list or columns │
+│                                                                                   │                                  │
+│                                                                                   │ Other                            │
+│                                                                                   │ j         Jump to row            │
+│                                                                                   │ ,         Settings               │
+│                                                                                   │                                  │
+│                                                                                   │ More                             │
+│                                                                                   │ i         +issue (8)             │
+│                                                                                   │ v         +saved (2)             │
+│                                                                                   │ y         +yank (3)              │
+╰───────────────────────────────────────────────────────────────────────────────────╰──────────────────────────────────╯
  NORMAL  <space>                                                                                              Esc cancel

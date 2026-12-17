@@ -24,8 +24,8 @@ public class KeymapDocumentTests
         var markdown = KeymapDocument.RenderMarkdown(DefaultKeymap.Load());
 
         Assert.Contains("| Keys | Action | Id | Level |", markdown);
-        Assert.Contains("| `<space>id` | Delete the issue (asks first; Jira cannot undo it) | `issue.delete` | advanced |", markdown);
-        Assert.Contains("| `<space>is` | Change the status of the issue | `issue.transition` | everyday |", markdown);
+        Assert.Contains("| `<space>id` | Delete | `issue.delete` | advanced |", markdown);
+        Assert.Contains("| `<space>is` | Change status | `issue.transition` | everyday |", markdown);
     }
 
     [Fact]

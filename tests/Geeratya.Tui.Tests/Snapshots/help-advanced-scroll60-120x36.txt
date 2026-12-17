@@ -2,7 +2,7 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   <space>sg  Show the full goal of the sprint                               ▲│           │
+│           │   Global      │   <space>sg  Show goal                                                      ▲│           │
 │           │   All actions │                                                                              │           │
 │           │   Commands    │ Tabs                                                                         │           │
 │           │               │   Tab        Next tab  (gt, L)                                               │           │
@@ -17,10 +17,10 @@
 │           │               │   Alt-7      Go to tab 7                                                     │           │
 │           │               │   Alt-8      Go to tab 8                                                     │           │
 │           │               │   Alt-9      Go to tab 9                                                     │           │
-│           │               │   Ctrl-t     Open the source picker for a new tab                            │           │
-│           │               │   Ctrl-w c   Close the tab                                                   │           │
-│           │               │   <space>T   Show a list of open tabs                                        │           │
-│           │               │   Ctrl-w r   Rename this tab (an empty name restores the source label)       │           │
+│           │               │   Ctrl-t     New tab                                                         │           │
+│           │               │   Ctrl-w c   Close tab                                                       │           │
+│           │               │   <space>T   List tabs                                                       │           │
+│           │               │   Ctrl-w r   Rename tab                                                      │           │
 │           │               │                                                                              │           │
 │           │               │ Navigate                                                                     │           │
 │           │               │   j          Move down  (Down)                                               │           │

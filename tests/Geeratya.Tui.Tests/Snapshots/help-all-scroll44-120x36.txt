@@ -2,16 +2,15 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   /          Search issues by words or JQL (new tab; on a search tab, edit  ▲│           │
-│           │   All actions │              its query)                                                      │           │
-│           │   Commands    │   <space>vv  Open a saved view in a new tab                                  │           │
-│           │               │   <space>vw  Save this view under a name (opens :view save)                  │           │
-│           │               │   <space>*   Switch the command level for the session                        │           │
-│           │               │   <space>sv  Switch the sprint shown (active, future, closed)                │           │
-│           │               │   <space>sn  Create a sprint (name, goal, dates)                             │           │
-│           │               │   <space>ss  Start the sprint (confirms dates and issue count)               │           │
-│           │               │   <space>sc  Complete the sprint (confirms where the open issues go)         │           │
-│           │               │   <space>sg  Show the full goal of the sprint                                │           │
+│           │   Global      │   /          Search issues                                                  ▲│           │
+│           │   All actions │   <space>vv  Open saved view                                                 │           │
+│           │   Commands    │   <space>vw  Save view                                                       │           │
+│           │               │   <space>*   Switch command level                                            │           │
+│           │               │   <space>sv  Switch sprint                                                   │           │
+│           │               │   <space>sn  Create sprint                                                   │           │
+│           │               │   <space>ss  Start sprint                                                    │           │
+│           │               │   <space>sc  Complete sprint                                                 │           │
+│           │               │   <space>sg  Show goal                                                       │           │
 │           │               │                                                                              │           │
 │           │               │ Tabs                                                                         │           │
 │           │               │   Tab        Next tab  (gt, L)                                               │           │
@@ -26,9 +25,10 @@
 │           │               │   Alt-7      Go to tab 7                                                     │           │
 │           │               │   Alt-8      Go to tab 8                                                     │           │
 │           │               │   Alt-9      Go to tab 9                                                     │           │
-│           │               │   Ctrl-t     Open the source picker for a new tab                            │           │
-│           │               │   Ctrl-w c   Close the tab                                                   │           │
-│           │               │   <space>T   Show a list of open tabs                                       ▼│           │
+│           │               │   Ctrl-t     New tab                                                         │           │
+│           │               │   Ctrl-w c   Close tab                                                       │           │
+│           │               │   <space>T   List tabs                                                       │           │
+│           │               │   Ctrl-w r   Rename tab                                                     ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

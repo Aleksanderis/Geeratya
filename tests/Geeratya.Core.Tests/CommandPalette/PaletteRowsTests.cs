@@ -54,7 +54,7 @@ public class PaletteRowsTests
     [Fact]
     public void GivenEverydayLevelAndAFilter_WhenListing_ThenAdvancedActionsStillMatchSoTheyRunFromThePalette()
     {
-        var rows = PaletteRows.For(Palette("delete the issue"), _keymap);
+        var rows = PaletteRows.For(Palette("delete"), _keymap);
 
         Assert.Contains(rows, row => row.Id == ActionIds.IssueDelete);
         Assert.DoesNotContain(rows, row => row.Kind == PaletteRowKind.Note);
@@ -72,7 +72,7 @@ public class PaletteRowsTests
     [Fact]
     public void GivenAnyLevel_WhenListing_ThenTheLevelNeverMakesAnActionUnavailable()
     {
-        var rows = PaletteRows.For(Palette("rank to the top"), _keymap);
+        var rows = PaletteRows.For(Palette("rank to top"), _keymap);
 
         Assert.True(rows.Single(row => row.Id == ActionIds.RankTop).Enabled);
     }

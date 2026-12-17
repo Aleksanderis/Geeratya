@@ -3,32 +3,32 @@
 ╭─ Sample ─────────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
 │  Key T Sum╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮nee        │
 │  A-1 T Sum│   Backlog     │ Issue                                                                        │igned      │
-│           │   Global      │   <space>o   Open the issue in the browser                                   │           │
-│           │   All actions │   <space>yy  Copy the key of the issue under the cursor                      │           │
-│           │   Commands    │   <space>yu  Copy the issue link                                             │           │
-│           │               │   <space>ys  Copy the issue key and summary                                  │           │
-│           │               │   <space>ie  Edit the issue title in place (opens the detail from a list or  │           │
-│           │               │              board)                                                          │           │
-│           │               │   <space>ia  Assign the issue: search people, or unassign                    │           │
-│           │               │   <space>im  Assign the issue to me                                          │           │
-│           │               │   <space>ip  Move the issue to another parent or epic                        │           │
-│           │               │   <space>it  Change the issue type (asks first)                              │           │
-│           │               │   <space>is  Change the status of the issue                                  │           │
-│           │               │   <space>iC  Create a sub-task of the selected issue                         │           │
+│           │   Global      │   <space>o   Open in browser                                                 │           │
+│           │   All actions │   <space>yy  Copy key                                                        │           │
+│           │   Commands    │   <space>yu  Copy link                                                       │           │
+│           │               │   <space>ys  Copy key and summary                                            │           │
+│           │               │   <space>ie  Edit title                                                      │           │
+│           │               │   <space>ia  Assign                                                          │           │
+│           │               │   <space>im  Assign to me                                                    │           │
+│           │               │   <space>ip  Change parent                                                   │           │
+│           │               │   <space>it  Change type                                                     │           │
+│           │               │   <space>is  Change status                                                   │           │
+│           │               │   <space>iC  Create sub-task                                                 │           │
 │           │               │                                                                              │           │
 │           │               │ Rank                                                                         │           │
-│           │               │   Alt-k      Rank the issue up (a count moves it that many places)           │           │
-│           │               │   Alt-j      Rank the issue down (a count moves it that many places)         │           │
+│           │               │   Alt-k      Rank up                                                         │           │
+│           │               │   Alt-j      Rank down                                                       │           │
 │           │               │                                                                              │           │
 │           │               │ Selection                                                                    │           │
-│           │               │   v          Start or end Visual mode (a range of rows, or of lines in an    │           │
-│           │               │              issue)                                                          │           │
-│           │               │   Alt-m      Mark or unmark the selected row and move down                   │           │
+│           │               │   v          Visual mode                                                     │           │
+│           │               │   Alt-m      Mark row                                                        │           │
 │           │               │                                                                              │           │
 │           │               │ View                                                                         │           │
-│           │               │   <space>l   Switch between list and columns                                 │           │
-│           │               │   <space>vf  Cycle the quick filter of the board (off, then each filter in   │           │
-│           │               │              turn)                                                          ▼│           │
+│           │               │   <space>l   Toggle list or columns                                          │           │
+│           │               │   <space>vf  Cycle quick filter                                              │           │
+│           │               │                                                                              │           │
+│           │               │ Navigate                                                                     │           │
+│           │               │   j          Move down  (Down)                                              ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

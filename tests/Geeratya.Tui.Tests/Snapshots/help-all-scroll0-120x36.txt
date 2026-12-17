@@ -3,32 +3,32 @@
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
 │           │   Global      │ Issue                                                                        │           │
-│           │   All actions │   <space>o   Open the issue in the browser                                   │           │
-│           │   Commands    │   <space>p   Open the parent issue                                           │           │
-│           │               │   <space>yy  Copy the key of the issue under the cursor                      │           │
-│           │               │   <space>yu  Copy the issue link                                             │           │
-│           │               │   <space>ys  Copy the issue key and summary                                  │           │
-│           │               │   <space>ie  Edit the issue title in place (opens the detail from a list or  │           │
-│           │               │              board)                                                          │           │
-│           │               │   <space>ia  Assign the issue: search people, or unassign                    │           │
-│           │               │   <space>im  Assign the issue to me                                          │           │
-│           │               │   <space>ip  Move the issue to another parent or epic                        │           │
-│           │               │   <space>it  Change the issue type (asks first)                              │           │
-│           │               │   <space>is  Change the status of the issue                                  │           │
-│           │               │   Alt-l      Move the card to the next column                                │           │
-│           │               │   Alt-h      Move the card to the previous column                            │           │
-│           │               │   <space>ic  Create an issue (type picker, then the form)                    │           │
-│           │               │   <space>iC  Create a sub-task of the selected issue                         │           │
-│           │               │   <space>g   Jump to an issue by key                                         │           │
-│           │               │   <space>sm  Move the selected issues to a sprint                            │           │
-│           │               │   <space>sb  Move the selected issues to the backlog                         │           │
+│           │   All actions │   <space>o   Open in browser                                                 │           │
+│           │   Commands    │   <space>p   Open parent                                                     │           │
+│           │               │   <space>yy  Copy key                                                        │           │
+│           │               │   <space>yu  Copy link                                                       │           │
+│           │               │   <space>ys  Copy key and summary                                            │           │
+│           │               │   <space>ie  Edit title                                                      │           │
+│           │               │   <space>ia  Assign                                                          │           │
+│           │               │   <space>im  Assign to me                                                    │           │
+│           │               │   <space>ip  Change parent                                                   │           │
+│           │               │   <space>it  Change type                                                     │           │
+│           │               │   <space>is  Change status                                                   │           │
+│           │               │   Alt-l      Move to next column                                             │           │
+│           │               │   Alt-h      Move to previous column                                         │           │
+│           │               │   <space>ic  Create issue                                                    │           │
+│           │               │   <space>iC  Create sub-task                                                 │           │
+│           │               │   <space>g   Jump to issue                                                   │           │
+│           │               │   <space>sm  Move to sprint                                                  │           │
+│           │               │   <space>sb  Move to backlog                                                 │           │
 │           │               │                                                                              │           │
 │           │               │ Comment                                                                      │           │
-│           │               │   <space>ma  Add a comment to the issue                                      │           │
-│           │               │   <space>me  Edit the comment under the cursor                               │           │
-│           │               │   <space>mr  Reply to the comment under the cursor                           │           │
-│           │               │   <space>mo  Reverse the order of the comments: oldest first or newest first │           │
-│           │               │                                                                             ▼│           │
+│           │               │   <space>ma  Add comment                                                     │           │
+│           │               │   <space>me  Edit comment                                                    │           │
+│           │               │   <space>mr  Reply                                                           │           │
+│           │               │   <space>mo  Reverse comment order                                           │           │
+│           │               │                                                                              │           │
+│           │               │ Rank                                                                        ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

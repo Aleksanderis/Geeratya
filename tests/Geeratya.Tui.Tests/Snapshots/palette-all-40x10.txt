@@ -5,6 +5,6 @@
 │ ╭─ Commands ─────────────── 93/93 ─╮ │
 │ │ :                                │ │
 │ ├──────────────────────────────────┤ │
-│ │   Jump to an issue by…  <space>g▲│ │
+│ │   Jump to issue         <space>g▲│ │
 ╰─╰──────────────────────────────────╯─╯
  COMMAND  :      Up/Down move  Esc close
