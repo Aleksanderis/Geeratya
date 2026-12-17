@@ -36,6 +36,7 @@ all_scenarios=(
   "search-edit;120;36;dark;:jql project = GCM|/;Edit search"
   "help-kanban;120;36;dark;:board GCM|?;Help"
   "whichkey-kanban;120;36;dark;:board GCM| ;<space>"
+  "whichkey-issue;120;36;dark;:board GCM| ;<space>i"
   "narrow;64;30;dark;;Connected"
   "light;120;36;light;;Connected as"
   "list;120;36;dark;:jql project = GCM|;issues"

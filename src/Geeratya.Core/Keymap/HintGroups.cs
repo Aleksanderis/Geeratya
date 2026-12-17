@@ -30,6 +30,9 @@ public static class HintGroups
         [ActionIds.SprintMoveToBacklog] = "Move",
     };
 
+    /// <summary>Every action id that has a heading (a test checks they are all in the catalog).</summary>
+    public static IEnumerable<string> Ids => _headings.Keys;
+
     /// <summary>The heading of <paramref name="action"/>, or null when it has none.</summary>
     public static string? Of(string action)
     {

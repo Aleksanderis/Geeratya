@@ -21,13 +21,19 @@ public class WhichKeyBuilderTests
     }
 
     [Fact]
-    public void GivenTheCatalog_WhenLookingUpHintGroups_ThenEveryGroupedActionExists()
+    public void GivenTheHintGroups_WhenComparedWithTheCatalog_ThenEveryGroupedIdExists()
     {
         var ids = ActionCatalog.All.Select(definition => definition.Id).ToHashSet();
-        var grouped = ids.Where(id => HintGroups.Of(id) is not null).ToList();
 
-        Assert.True(grouped.Count >= 15);
-        Assert.Null(HintGroups.Of("no.such-action"));
+        Assert.All(HintGroups.Ids, id => Assert.Contains(id, ids));
+    }
+
+    [Fact]
+    public void GivenTheDefaultKeymap_WhenListingTheIssueGroup_ThenEveryActionHasAHeading()
+    {
+        var actions = _keymap.NextKeys(InputMode.Normal, "Space i").Select(next => next.Action!);
+
+        Assert.All(actions, action => Assert.NotNull(HintGroups.Of(action)));
     }
 
     [Fact]
