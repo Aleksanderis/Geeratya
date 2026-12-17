@@ -48,6 +48,8 @@ public class DetailFieldOpeningTests
 
     [Theory]
     [InlineData("Space i a", DetailFieldIds.Assignee)]
+    [InlineData("Space w", DetailFieldIds.Assignee)]
+    [InlineData("Space c", DetailFieldIds.Status)]
     [InlineData("Space i s", DetailFieldIds.Status)]
     [InlineData("Space i t", DetailFieldIds.Type)]
     public void GivenAListKey_WhenPressed_ThenTheDetailOpensAndTheSameDropdownHangsUnderTheField(

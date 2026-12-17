@@ -13,8 +13,8 @@
 │                   │   Copy link                                                        <space>yu │                   │
 │                   │   Copy key and summary                                             <space>ys │                   │
 │                   │   Edit title                                                       <space>ie │                   │
-│                   │   Assign                                                           <space>ia │                   │
-│                   │   Assign to me                                                     <space>im │                   │
+│                   │   Assign                                                 <space>w, <space>ia │                   │
+│                   │   Assign to me                                           <space>W, <space>im │                   │
 │                   │   Change parent                                                    <space>ip │                   │
 │                   │   Change type                                                      <space>it▼│                   │
 │                   ├──────────────────────────────────────────────────────────────────────────────┤                   │

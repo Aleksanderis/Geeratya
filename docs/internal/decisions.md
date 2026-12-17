@@ -429,3 +429,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 ## 2026-12-17 (plain transitions are not confirmed, #1120)
 
 **UI:** A plain status transition (a card moved between columns, `<space>is` without a form, a drop, also into a done status or over a screen with nothing to fill in) is applied at once with no confirm; the status line says `Moving X to Y` then `Moved X to Y`. Supersedes #159 (`TransitionChoice.AsksFirst`, removed) and the CLAUDE.md wording on transitions that fire workflow side effects. Why: owner: moving back undoes it in most workflows, so the confirm was noise and its `Jira cannot undo this.` was untrue. Still confirmed: a transition with required fields or a screen with fields (submitting its form), deletes, bulk edits and other hard-to-undo writes.
+
+## 2026-12-17 (short keys for the daily issue actions, #1117)
+
+**UI:** `<space>c` change status, `<space>w` assign, `<space>W` assign to me and `<space>u` create sub-task are two-key aliases of `<space>is`, `ia`, `im` and `iC`, listed first so palette, help and hints show them; the `<space>i` group keeps the full set. Why: owner: three keys hid the actions used all day. Alternatives rejected: bare keys (vim clash rule), `<space>t` (case pair with the tab list), `Alt-` chords (terminals without Alt, Herdr clashes). Same alias pattern as Gitunia (`<space>f` and `<space>rf`).

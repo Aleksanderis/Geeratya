@@ -177,7 +177,7 @@ public class SelectionTests
         var state = Loaded(ViewLayout.List, "A-1", "A-2", "A-3");
         var marked = Press(Press(state, "Alt-m").State, "Alt-m").State;
 
-        foreach (var keys in new[] { "Space i d", "Space i a", "Space i s", "Space k t", "Space i e" })
+        foreach (var keys in new[] { "Space i d", "Space i a", "Space i s", "Space c", "Space w", "Space u", "Space k t", "Space i e" })
         {
             var result = Chord(marked, keys);
 

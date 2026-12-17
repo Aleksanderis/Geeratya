@@ -9,12 +9,12 @@
 │ │ │ Summar│                │   <space>yu  Copy link                                                      │ition  │ │ │
 │ │ ╰───────│                │   <space>ys  Copy key and summary                                           │       │ │ │
 │ │ ╭─ Descr│                │   <space>ie  Edit title                                                     │       │ │ │
-│ │ │ Loadin│                │   <space>ia  Assign                                                         │       │ │ │
-│ │ │       │                │   <space>im  Assign to me                                                   │       │ │ │
+│ │ │ Loadin│                │   <space>w   Assign  (<space>ia)                                            │       │ │ │
+│ │ │       │                │   <space>W   Assign to me  (<space>im)                                      │       │ │ │
 │ │ │       │                │   <space>ip  Change parent                                                  │       │ │ │
 │ │ │       │                │   <space>it  Change type                                                    │       │ │ │
-│ │ │       │                │   <space>is  Change status                                                  │       │ │ │
-│ │ │       │                │   <space>iC  Create sub-task                                                │       │ │ │
+│ │ │       │                │   <space>c   Change status  (<space>is)                                     │       │ │ │
+│ │ │       │                │   <space>u   Create sub-task  (<space>iC)                                   │       │ │ │
 │ │ │       │                │                                                                             │       │ │ │
 │ │ │       │                │ Comment                                                                     │       │ │ │
 │ │ ╰───────│                │   <space>ma  Add comment                                                    │       │ │ │

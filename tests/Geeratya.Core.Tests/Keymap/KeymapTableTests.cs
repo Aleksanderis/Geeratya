@@ -14,6 +14,27 @@ public class KeymapTableTests
         Assert.Empty(keymap.FindProblems());
     }
 
+    [Theory]
+    [InlineData(ActionIds.IssueTransition, "Space c", "Space i s")]
+    [InlineData(ActionIds.IssueAssign, "Space w", "Space i a")]
+    [InlineData(ActionIds.IssueAssignMe, "Space W", "Space i m")]
+    [InlineData(ActionIds.IssueCreateSubtask, "Space u", "Space i C")]
+    public void GivenAFrequentIssueAction_WhenLookingUpItsKeys_ThenItHasATwoKeyShortcutAndKeepsTheGroupKey(
+        string action,
+        string shortcut,
+        string groupKey)
+    {
+        var keymap = DefaultKeymap.Load();
+        var keys = keymap.Bindings
+            .Where(binding => binding.Mode == InputMode.Normal && binding.Action == action)
+            .Select(binding => binding.Keys)
+            .ToList();
+
+        Assert.Equal(shortcut, keys[0]);
+        Assert.Contains(groupKey, keys);
+        Assert.Equal(2, shortcut.Split(' ').Length);
+    }
+
     [Fact]
     public void GivenDefaultKeymap_WhenListingCatalogActions_ThenEveryActionIsBound()
     {

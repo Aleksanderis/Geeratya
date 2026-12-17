@@ -2,23 +2,23 @@
                                                                                 
 +- project = A ------------------------------------------------------ 1 issue -+
 |  Key T Summary                                                 Status        |
-|  A-1 S Issue 1                                                 To Do         |
-|                                                                              |
-|                                                                              |
-|         +- <space> ----------------------------------------------------------+
-|         | Issue                             View                             |
-|         | g         Jump to issue           r         Refresh                |
-|         | o         Open in browser         *         Switch command level   |
-|         | Menu                              l         Toggle list or columns |
-|         | a         Issue actions menu      Other                            |
-|         | A         Tab and view menu       j         Jump to row            |
-|         | Status                            ,         Settings               |
-|         | x         Dismiss message         More                             |
-|         | n         Message history         i         +issue (8)             |
-|         | Tab                               v         +saved (2)             |
-|         | T         List tabs               y         +yank (3)              |
-|         | Tab       Previously active tab                                    |
-|         +--------------------------------------------------------------------+
-|         | Esc cancel                                                         |
-+---------+--------------------------------------------------------------------+
+|  A-1 S Issu+- <space> -------------------------------------------------------+
+|            | Create                         Tab                              |
+|            | u         Create sub-task      T         List tabs              |
+|            | Issue                          Tab       Previously active tab  |
+|            | g         Jump to issue        View                             |
+|            | o         Open in browser      r         Refresh                |
+|            | Menu                           *         Switch command level   |
+|            | a         Issue actions menu   l         Toggle list or columns |
+|            | A         Tab and view menu    Other                            |
+|            | People                         j         Jump to row            |
+|            | w         Assign               ,         Settings               |
+|            | W         Assign to me         More                             |
+|            | Status                         i         +issue (8)             |
+|            | c         Change status        v         +saved (2)             |
+|            | x         Dismiss message      y         +yank (3)              |
+|            | n         Message history                                       |
+|            +-----------------------------------------------------------------+
+|            | Esc cancel                                                      |
++------------+-----------------------------------------------------------------+
 [NORMAL] <space>                                                      Esc cancel
