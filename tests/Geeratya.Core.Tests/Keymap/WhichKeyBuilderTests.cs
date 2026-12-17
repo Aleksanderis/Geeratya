@@ -14,10 +14,10 @@ public class WhichKeyBuilderTests
         var rows = WhichKeyBuilder.Build(_keymap, InputMode.Normal, "Space i");
         var headers = rows.Where(row => row.IsHeader).Select(row => row.Label).ToList();
 
-        Assert.Equal(["Create", "Delete", "Edit", "Links", "People", "Status"], headers);
+        Assert.Equal(["Create", "Delete", "Edit", "Links", "People", "Workflow"], headers);
         Assert.Equal(
             ["Change status"],
-            rows.SkipWhile(row => row.Label != "Status").Skip(1).TakeWhile(row => !row.IsBlank).Select(row => row.Label));
+            rows.SkipWhile(row => row.Label != "Workflow").Skip(1).TakeWhile(row => !row.IsBlank).Select(row => row.Label));
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class WhichKeyBuilderTests
         ]);
         var rows = WhichKeyBuilder.Build(keymap, InputMode.Normal, "Space i");
 
-        Assert.Equal(["Z"], rows.SkipWhile(row => row.Label != "Status").Skip(1).Select(row => row.Key));
+        Assert.Equal(["Z"], rows.SkipWhile(row => row.Label != "Workflow").Skip(1).Select(row => row.Key));
     }
 
     [Fact]

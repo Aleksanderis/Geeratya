@@ -1,9 +1,8 @@
  1 JQL project = A x   +                                                                     : commands   <space>g jump 
                                                                                                                         
 ╭─ project = A ────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
-│  Key T Summary                                                                        Status         Assignee        │
-│  A-1 S Issue 1                                                                    ╭─ <space> ────────────────────────╮
-│                                                                                   │ Create                           │
+│  Key T Summary                                                                    ╭─ <space> ────────────────────────╮
+│  A-1 S Issue 1                                                                    │ Create                           │
 │                                                                                   │ u         Create sub-task        │
 │                                                                                   │ Issue                            │
 │                                                                                   │ g         Jump to issue          │
@@ -15,7 +14,6 @@
 │                                                                                   │ w         Assign                 │
 │                                                                                   │ W         Assign to me           │
 │                                                                                   │ Status                           │
-│                                                                                   │ c         Change status          │
 │                                                                                   │ x         Dismiss message        │
 │                                                                                   │ n         Message history        │
 │                                                                                   │ Tab                              │
@@ -25,6 +23,8 @@
 │                                                                                   │ r         Refresh                │
 │                                                                                   │ *         Switch command level   │
 │                                                                                   │ l         Toggle list or columns │
+│                                                                                   │ Workflow                         │
+│                                                                                   │ c         Change status          │
 │                                                                                   │ Other                            │
 │                                                                                   │ j         Jump to row            │
 │                                                                                   │ ,         Settings               │

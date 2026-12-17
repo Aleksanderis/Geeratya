@@ -28,7 +28,7 @@
 │                                                                                          │ a         Assign          │
 │                                                                                          │ m         Assign to me    │
 │                                                                                          │                           │
-│                                                                                          │ Status                    │
+│                                                                                          │ Workflow                  │
 │                                                                                          │ s         Change status   │
 │                                                                                          ├───────────────────────────┤
 │                                                                                          │ Esc cancel                │

@@ -51,6 +51,8 @@ When the file is read, every row is checked. A row that is wrong is skipped, the
 - a dialog-only action (confirm, form, palette submit) bound in Normal mode;
 - an `unbind` row that matches no default.
 
+The defaults have the leaves `<space>c`, `<space>w`, `<space>W` and `<space>u` (since #1117: change status, assign, assign to me, create sub-task). A row of yours that starts a longer sequence with one of them (`<space>u x`) hides it and is skipped; unbind the default first, in the same file.
+
 To see what was applied, open help (`?`) and press `Tab` to the `Custom` page. It appears only when the file changed something and lists each added or changed binding (key, action title and action id, with the mode when it is not Normal) and `Unbound: <keys>` for each removed default. Rows that were skipped are not listed there (the status line names the first problem; the Messages overlay, `<space>n`, keeps every one). The filter (`/`) works on this page too.
 
 A file that is not valid JSON (or has an unknown `mode`) is ignored as a whole and the defaults stay. Geeratya never crashes on this file.
