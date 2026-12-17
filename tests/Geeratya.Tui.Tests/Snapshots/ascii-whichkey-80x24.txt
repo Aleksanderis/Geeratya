@@ -1,24 +1,24 @@
 [1 JQL project = A x] [+]                           [: commands] [<space>g jump]
                                                                                 
 +- project = A ------------------------------------------------------ 1 issue -+
-|  K+- <space> ----------------------------------------------------------------+
-|  A| x         Dismiss the status message                                     |
-|   | n         Show the message history                                       |
-|   | g         Jump to an issue by key                                        |
-|   | o         Open the issue in the browser                                  |
-|   | a         Open the actions menu of the selected issue                    |
-|   | A         Open the actions menu of the tab and the view                  |
-|   | Tab       Previously active tab                                          |
-|   | T         Show a list of open tabs                                       |
-|   | r         Refresh the view (also retries after an error)                 |
-|   | l         Switch between list and columns                                |
-|   | *         Switch the command level for the session                       |
-|   | j         Jump to a visible row (type text, press the letter on the row) |
-|   | ,         Open or close the settings screen                              |
-|   | i         +issue (8)                                                     |
-|   | v         +saved (2)                                                     |
-|   | y         +yank (3)                                                      |
-|   +--------------------------------------------------------------------------+
-|   | Esc cancel                                                               |
-+---+--------------------------------------------------------------------------+
+|  Key T Summary                                                 Status        |
+|  A-1 S Issue 1                                                 To Do         |
+|                                                                              |
+|                                                                              |
+|         +- <space> ----------------------------------------------------------+
+|         | Status                            View                             |
+|         | x         Dismiss message         r         Refresh                |
+|         | n         Message history         *         Switch command level   |
+|         | Menu                              l         Toggle list or columns |
+|         | a         Issue actions menu      Other                            |
+|         | A         Tab and view menu       j         Jump to row            |
+|         | Issue                             ,         Settings               |
+|         | g         Jump to issue           More                             |
+|         | o         Open in browser         i         +issue (8)             |
+|         | Tab                               v         +saved (2)             |
+|         | T         List tabs               y         +yank (3)              |
+|         | Tab       Previously active tab                                    |
+|         +--------------------------------------------------------------------+
+|         | Esc cancel                                                         |
++---------+--------------------------------------------------------------------+
 [NORMAL] <space>                                                      Esc cancel

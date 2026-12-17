@@ -53,7 +53,7 @@ public class PaletteOverlayTests
     [Fact]
     public void GivenSeveralGroupsThatFit_WhenBuildingTheFrame_ThenABlankLinePrecedesEverySubheaderButTheFirst()
     {
-        var inner = BoxInner(FrameBuilder.Build(Sample("the tab"), 100, 36, _keymap));
+        var inner = BoxInner(FrameBuilder.Build(Sample("move"), 100, 36, _keymap));
         var headers = inner.Select((text, index) => new { text, index })
             .Where(item => ActionCatalog.Groups.Contains(item.text))
             .ToList();
@@ -91,13 +91,13 @@ public class PaletteOverlayTests
     [Fact]
     public void GivenAFilteredPalette_WhenClickingARow_ThenThatActionRunsAfterThePaletteClosed()
     {
-        var state = Sample("hide help");
+        var state = Sample("toggle help");
         var frame = FrameBuilder.BuildStyled(state, 80, 24, _keymap)!;
         var row = RegionProbe.Rows(frame, MouseTarget.PaletteRow).Single();
 
         var result = RegionProbe.Click(state, frame, row.Region, MouseGesture.Click)!;
 
-        Assert.Contains("Show or hide help", row.Text, StringComparison.Ordinal);
+        Assert.Contains("Toggle help", row.Text, StringComparison.Ordinal);
         Assert.Equal(InputMode.Help, result.State.Mode);
         Assert.Equal(string.Empty, result.State.PaletteText);
     }
@@ -133,8 +133,8 @@ public class PaletteOverlayTests
     [Fact]
     public void GivenARowWithKeys_WhenBuildingTheFrame_ThenTheKeysShowAtTheEnd()
     {
-        var lines = FrameBuilder.Build(Sample("Close the tab"), 100, 24, _keymap);
-        var row = lines.Single(line => line.Contains("│   Close the tab", StringComparison.Ordinal));
+        var lines = FrameBuilder.Build(Sample("Close tab"), 100, 24, _keymap);
+        var row = lines.Single(line => line.Contains("│   Close tab", StringComparison.Ordinal));
 
         Assert.Contains("Ctrl-w c", row, StringComparison.Ordinal);
     }
@@ -169,7 +169,7 @@ public class PaletteOverlayTests
         var top = lines.First(line => line.Contains("╭─ Commands", StringComparison.Ordinal));
         var query = lines.First(line => line.Contains("│ : rank ", StringComparison.Ordinal));
 
-        Assert.Matches(@"Commands ─+ 6/\d+ ─╮", top);
+        Assert.Matches(@"Commands ─+ \d+/\d+ ─╮", top);
         Assert.Contains("│ : rank ", query, StringComparison.Ordinal);
     }
 

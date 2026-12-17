@@ -35,7 +35,7 @@ public class HelpPagesTests
 
         Assert.Equal("List", HelpPages.Names(state, _keymap)[0]);
         Assert.Contains(lines, line => line.Contains("Move down"));
-        Assert.Contains(lines, line => line.Contains("Open the selected item"));
+        Assert.Contains(lines, line => line.EndsWith("  Open issue", StringComparison.Ordinal));
         Assert.DoesNotContain(lines, line => line.Contains("Move left"));
         Assert.DoesNotContain(lines, line => line.Contains("Next tab"));
     }
@@ -49,7 +49,7 @@ public class HelpPagesTests
 
         Assert.Equal("Columns", HelpPages.Names(state, _keymap)[0]);
         Assert.Contains(lines, line => line.Contains("Move left"));
-        Assert.Contains(lines, line => line.Contains("Move the card to the next column"));
+        Assert.Contains(lines, line => line.Contains("Move to next column"));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class HelpPagesTests
         var lines = HelpPages.Lines(state, _keymap);
 
         Assert.Equal("Backlog", HelpPages.Names(state, _keymap)[0]);
-        Assert.Contains(lines, line => line.Contains("Rank the issue up"));
+        Assert.Contains(lines, line => line.Contains("Rank up"));
     }
 
     [Fact]
@@ -73,9 +73,9 @@ public class HelpPagesTests
         var lines = HelpPages.Lines(state, _keymap);
 
         Assert.Equal("Issue detail", HelpPages.Names(state, _keymap)[0]);
-        Assert.Contains(lines, line => line.Contains("Open the parent issue"));
-        Assert.Contains(lines, line => line.Contains("Focus the pane below"));
-        Assert.DoesNotContain(lines, line => line.Contains("Next section of the"));
+        Assert.Contains(lines, line => line.Contains("Open parent"));
+        Assert.Contains(lines, line => line.Contains("Focus lower pane"));
+        Assert.DoesNotContain(lines, line => line.Contains("Next section or"));
         Assert.DoesNotContain(lines, line => line.Contains("Move left"));
     }
 
@@ -171,7 +171,9 @@ public class HelpPagesTests
     {
         var lines = HelpPages.Lines(HelpAt(1), _keymap);
 
-        Assert.DoesNotContain(lines, line => line.Contains(ActionCatalog.FindTitle(ActionIds.IssueDelete)!));
+        var deleteRow = $"  {ActionCatalog.FindTitle(ActionIds.IssueDelete)}";
+
+        Assert.DoesNotContain(lines, line => line.EndsWith(deleteRow, StringComparison.Ordinal));
         Assert.Contains(lines, line => line.Contains(ActionCatalog.FindTitle(ActionIds.IssueTransition)!));
         Assert.Contains(lines, line => line.Contains("advanced commands hidden; <space>* shows them"));
     }
@@ -206,7 +208,7 @@ public class HelpPagesTests
         var rows = lines.Where(line => line.StartsWith("  ", StringComparison.Ordinal)).ToList();
 
         Assert.NotEmpty(rows);
-        Assert.All(rows, line => Assert.Contains("Quit", line));
+        Assert.All(rows, line => Assert.Contains("quit", line, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

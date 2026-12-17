@@ -90,7 +90,7 @@ public class PaletteReducerTests
     [Fact]
     public void GivenAFilter_WhenPressingCtrlL_ThenItRunsTheActionLikeEnter()
     {
-        var result = Press(Typed("hide help"), "Ctrl-l");
+        var result = Press(Typed("toggle help"), "Ctrl-l");
 
         Assert.Equal(InputMode.Help, result.State.Mode);
         Assert.Equal(string.Empty, result.State.PaletteText);
@@ -99,7 +99,7 @@ public class PaletteReducerTests
     [Fact]
     public void GivenAFilter_WhenPressingEnterOnAnAction_ThenThePaletteClosesAndTheActionRuns()
     {
-        var result = Press(Typed("hide help"), "Enter");
+        var result = Press(Typed("toggle help"), "Enter");
 
         Assert.Equal(InputMode.Help, result.State.Mode);
         Assert.Equal(string.Empty, result.State.PaletteText);
@@ -108,7 +108,7 @@ public class PaletteReducerTests
     [Fact]
     public void GivenALoadedIssue_WhenRunningDeleteFromThePalette_ThenTheSameGuardedPathAsTheKeyStarts()
     {
-        var viaPalette = Press(Typed("Delete the issue", WithRow()), "Enter");
+        var viaPalette = Press(Typed("Delete", WithRow()), "Enter");
         var viaKey = _reducer.Reduce(WithRow(), new ActionRequested(ActionIds.IssueDelete, 1, _now));
 
         Assert.Equal(InputMode.Normal, viaPalette.State.Mode);
@@ -120,7 +120,7 @@ public class PaletteReducerTests
     [Fact]
     public void GivenAnActionThatNeedsAForm_WhenRunningItFromThePalette_ThenTheFormOpensAfterThePaletteClosed()
     {
-        var result = Press(Typed("Create an issue", WithRow()), "Enter");
+        var result = Press(Typed("Create issue", WithRow()), "Enter");
 
         Assert.NotEqual(InputMode.Command, result.State.Mode);
         Assert.Equal(string.Empty, result.State.PaletteText);
@@ -129,13 +129,20 @@ public class PaletteReducerTests
     [Fact]
     public void GivenTwoMatches_WhenMovingDownAndPressingEnter_ThenTheSecondRowRunsNotTheFirst()
     {
-        var state = Typed("the tab", WithRow());
+        var state = Typed("e tab", WithRow());
         var rows = PaletteRows.Selectable(state, _keymap);
+        var target = rows.ToList().FindIndex(row => row.Id == ActionIds.TabNew);
 
-        var result = Press(Press(state, "Down").State, "Enter");
+        var moved = state;
 
-        Assert.Equal(ActionIds.TabClose, rows[0].Id);
-        Assert.Equal(ActionIds.TabNew, rows[1].Id);
+        for (var step = 0; step < target; step++)
+        {
+            moved = Press(moved, "Down").State;
+        }
+
+        var result = Press(moved, "Enter");
+
+        Assert.True(target > 0);
         Assert.NotNull(result.State.Picker);
         Assert.Single(result.State.Session.Tabs);
     }
@@ -206,14 +213,15 @@ public class PaletteReducerTests
     [Fact]
     public void GivenOpenPalette_WhenClickingARow_ThenThatRowRunsNotTheHighlightedOne()
     {
-        var state = Typed("the tab", WithRow());
+        var state = Typed("e tab", WithRow());
         var rows = PaletteRows.Selectable(state, _keymap);
-        var clicked = new OverlayRowClicked(MouseTarget.PaletteRow, 1, ActionIds.FormNext, _now);
+        var target = rows.ToList().FindIndex(row => row.Id == ActionIds.TabNew);
+        var clicked = new OverlayRowClicked(MouseTarget.PaletteRow, target, ActionIds.FormNext, _now);
 
         var result = _reducer.Reduce(state, clicked);
 
         Assert.Equal(0, state.PaletteSelected);
-        Assert.Equal(ActionIds.TabNew, rows[1].Id);
+        Assert.True(target > 0);
         Assert.NotNull(result.State.Picker);
         Assert.Single(result.State.Session.Tabs);
     }

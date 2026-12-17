@@ -2,18 +2,18 @@
                                                                                 
 ╭─ View ──────────────────────────────────────────────────────────── 0 issues ─╮
 │  Key T Summary                                                 Status        │
-│ ╭─ Commands ──────────────────────────────────────────────────────── 6/93 ─╮ │
+│ ╭─ Commands ──────────────────────────────────────────────────────── 5/93 ─╮ │
 │ │ : rank                                                                   │ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
 │ │ Rank                                                                     │ │
-│ │   Rank the issue up (a count moves it that many places)            Alt-k │ │
-│ │   Rank the issue down (a count moves it that many places)          Alt-j │ │
-│ │   Rank the issue to the top of the list or column              <space>kt │ │
-│ │   Rank the issue to the bottom of the list or column           <space>kb │ │
-│ │   Pick up the issue, then drop it at the issue under the cur…  <space>kk │ │
+│ │   Rank up                                                          Alt-k │ │
+│ │   Rank down                                                        Alt-j │ │
+│ │   Rank to top                                                  <space>kt │ │
+│ │   Rank to bottom                                               <space>kb │ │
+│ │   Rank: pick up and drop                                       <space>kk │ │
 │ │                                                                          │ │
-│ │ Issue                                                                    │ │
-│ │   Create an issue (type picker, then the form)                 <space>ic │ │
+│ │                                                                          │ │
+│ │                                                                          │ │
 │ │                                                                          │ │
 │ │                                                                          │ │
 │ │                                                                          │ │
