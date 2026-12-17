@@ -188,11 +188,12 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  # Runs even when a build leg is red, so an optional leg cannot hold back the x64 assets (checklist, step 4).
+  # Runs even when a build leg is red or cancelled (a runner or queue problem), so an optional
+  # leg cannot hold back the x64 assets (checklist, step 4); !cancelled() still stops it on a cancelled run.
   release:
     name: checksums and draft release
     needs: [guard, build]
-    if: ${{ !cancelled() && needs.guard.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'failure') }}
+    if: ${{ !cancelled() && needs.guard.result == 'success' && contains(fromJSON('["success","failure","cancelled"]'), needs.build.result) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
