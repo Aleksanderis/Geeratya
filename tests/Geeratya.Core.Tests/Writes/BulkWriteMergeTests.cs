@@ -87,7 +87,9 @@ public class BulkWriteMergeTests
 
         var started = _reducer.Reduce(state, new WriteRequested(new TabId(1), new AssignRequest("A-99", eve), _now));
 
-        Assert.Equal(eve, started.State.Session.Tabs[0].Rows[0].Subtasks[0].Assignee);
+        var shown = started.State.Session.Tabs[0].Rows[0].Subtasks[0];
+        Assert.Equal(eve, shown.Assignee);
+        Assert.True(shown.AssigneeKnown);
 
         var operation = Assert.Single(started.State.Session.Operations);
         var failure = new WriteError(WriteErrorKind.Validation, 400, "no", [], []);

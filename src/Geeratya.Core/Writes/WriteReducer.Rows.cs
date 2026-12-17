@@ -382,9 +382,9 @@ public static partial class WriteReducer
     }
 
     /// <summary>
-    /// The stub with the status, title and assignee of the mapped row. Whether the assignee is known is left as it
-    /// is: a chip that is shown (known) changes at once and goes back on a refused write, and a stub whose assignee
-    /// was never read stays hidden until the read arrives, so a rollback never shows a wrong "unassigned".
+    /// The stub with the status, title and assignee of the mapped row. When the assignee moved, the stub is known as
+    /// the mapped row says: a written change shows its chip at once, even when the assignee was never read, and a
+    /// rollback hides it again so it never shows a wrong "unassigned" (#1114); a row from the server is always known.
     /// </summary>
     private static IssueSubtask WithMapped(IssueSubtask stub, IssueSummary listed, IssueSummary mapped)
     {
@@ -395,6 +395,7 @@ public static partial class WriteReducer
             Status = mapped.Status,
             Summary = mapped.Summary,
             Assignee = moved ? mapped.Assignee : stub.Assignee,
+            AssigneeKnown = moved ? !mapped.IsListed || mapped.AssigneeLoaded : stub.AssigneeKnown,
         };
     }
 
