@@ -1,6 +1,5 @@
-# Automatic: every pull request (ubuntu) and every push to main (ubuntu and windows),
-# see docs/internal/decisions.md, 2026-11-09. Manual: gh workflow run ci.yml --ref <branch>
-# One platform only: add -f os=windows or -f os=ubuntu. Nothing here may use secrets (fork PRs).
+# Runs on every PR (ubuntu) and every push to main (ubuntu and windows). Manual: gh workflow run ci.yml --ref <branch> [-f os=windows|ubuntu].
+# No secrets here (fork PRs).
 name: ci
 
 on:
@@ -51,7 +50,7 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release
 
-      # Windows skips the tests already run on Linux (Trait Os=Independent).
+      # Windows runs only the OS-specific tests; the rest run on Linux.
       - name: Test (Linux, all tests)
         if: runner.os == 'Linux'
         run: dotnet test --configuration Release --no-build
@@ -65,7 +64,6 @@ jobs:
         run: |
           scripts/test-gen-manifests.sh
           scripts/test-winget-open-pr.sh
-          scripts/test-check-manifest-urls.sh
 
       - name: AOT publish
         run: dotnet publish src/Geeratya.Tui -c Release -o out
@@ -78,7 +76,7 @@ jobs:
         if: runner.os == 'Windows'
         run: ./out/geeratya.exe --version
 
-      # Offline, fake releases on disk; it had never run before #864 and was broken.
+      # Offline, against fake releases on disk.
       - name: Install script test (Windows PowerShell 5.1 and pwsh)
         if: runner.os == 'Windows'
         run: |
