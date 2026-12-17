@@ -100,6 +100,13 @@ internal sealed class FieldsConverter : JsonConverter<SearchWire.Fields>
             return reader.TryGetDouble(out var number) ? new ExtraValue(number, null, null) : null;
         }
 
+        if (reader.TokenType == JsonTokenType.StartObject)
+        {
+            var option = WireObjectReader.ReadOptionText(ref reader);
+
+            return option is null ? null : new ExtraValue(null, null, null, [option]);
+        }
+
         if (reader.TokenType != JsonTokenType.StartArray)
         {
             _ = reader.TrySkip();
@@ -109,6 +116,7 @@ internal sealed class FieldsConverter : JsonConverter<SearchWire.Fields>
 
         List<ExtraSprint>? sprints = null;
         List<ExtraSubtask>? subtasks = null;
+        List<string>? options = null;
 
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {
@@ -119,18 +127,22 @@ internal sealed class FieldsConverter : JsonConverter<SearchWire.Fields>
                 continue;
             }
 
-            ReadEntry(ref reader, ref sprints, ref subtasks);
+            ReadEntry(ref reader, ref sprints, ref subtasks, ref options);
         }
 
-        return sprints is null && subtasks is null ? null : new ExtraValue(null, sprints, subtasks);
+        return sprints is null && subtasks is null && options is null
+            ? null
+            : new ExtraValue(null, sprints, subtasks, options);
     }
 
     private static void ReadEntry(
         ref Utf8JsonReader reader,
         ref List<ExtraSprint>? sprints,
-        ref List<ExtraSubtask>? subtasks)
+        ref List<ExtraSubtask>? subtasks,
+        ref List<string>? options)
     {
         long? id = null;
+        string? option = null;
         string? name = null;
         string? state = null;
         string? key = null;
@@ -143,6 +155,7 @@ internal sealed class FieldsConverter : JsonConverter<SearchWire.Fields>
             var isState = reader.ValueTextEquals(WireNames.State);
             var isKey = reader.ValueTextEquals(WireNames.Key);
             var isFields = reader.ValueTextEquals(IssueFields.FieldsProperty);
+            var isValue = reader.ValueTextEquals(WireNames.Value);
             reader.Read();
 
             if (isId && reader.TokenType == JsonTokenType.Number && reader.TryGetInt64(out var number))
@@ -153,9 +166,10 @@ internal sealed class FieldsConverter : JsonConverter<SearchWire.Fields>
             {
                 fields = WireObjectReader.ReadSubtaskFields(ref reader);
             }
-            else if (isName || isState || isKey)
+            else if (isName || isState || isKey || isValue)
             {
                 var text = WireObjectReader.ReadText(ref reader);
+                option = isValue ? text : option;
                 name = isName ? text : name;
                 state = isState ? text : state;
                 key = isKey ? text : key;
@@ -174,6 +188,13 @@ internal sealed class FieldsConverter : JsonConverter<SearchWire.Fields>
         if (key is { Length: > 0 })
         {
             (subtasks ??= []).Add(new ExtraSubtask(key, fields));
+        }
+
+        var optionText = string.IsNullOrEmpty(option) ? name : option;
+
+        if (id is null && key is null && !string.IsNullOrWhiteSpace(optionText))
+        {
+            (options ??= []).Add(optionText);
         }
     }
 

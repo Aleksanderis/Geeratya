@@ -315,6 +315,10 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 **UI:** `<space>vs` gains a fourth grouping, labels: a card with several labels is in the lane of each of them (counted in each), a card without a label is in `No label` (last). Why: Jira's own "Labels" swimlane does the same and the issue asks for multi-membership; the first label only would hide a card from the lanes the owner filters by. The lane is a view over the same issue, so nothing is copied: the cursor and writes act on the card of the current lane, lane cursors are per lane (`ux-screens.md`, "Columns layout"). Labels are already part of the board fields, so no extra request.
 
+## 2026-12-17 (swimlanes by any Jira group option, #1115)
+
+**UI:** `<space>vs` also cycles sub-task parent, components and fix versions; `<space>vg` / `:lanes` pick any of them or a custom select-type field of the site (single or multiple select, radio buttons, checkboxes). Why: the owner's Jira Group menu offers them and the cycle alone could not hold an unbounded list of site fields. Components, fix versions and the chosen field are read onto the rows only when that grouping is on (the load stamps `GroupFieldId`, one extra field in the same request, never a request per card), so the board loads again on choosing one; the picker's field list is the site's `/field` answer already kept per connection. The cache rows carry no such values, so such a load skips the cache. Lanes by Jira query stay unavailable (private endpoint); the status line says so. Parent lanes group sub-tasks with the parent card; epics are not sub-task parents.
+
 ## 2026-11-09 (landing page is always pushed)
 
 **Process:** Agents commit and push the landing repository (`../Geeratya-landing`) to its `main` after each change, no owner push step; supersedes "the owner pushes it" in the 2026-11-08 entry (#695). Why: a local-only landing commit left the page stale (#901). Other repositories keep the push rule.

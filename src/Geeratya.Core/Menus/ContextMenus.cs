@@ -167,6 +167,7 @@ public static class ContextMenus
         {
             actions.Add(ActionIds.ViewQuickFilter);
             actions.Add(ActionIds.ViewSwimlane);
+            actions.Add(ActionIds.ViewSwimlaneField);
             actions.Add(ActionIds.ViewSwimlaneStack);
             actions.Add(ActionIds.LaneFold);
             actions.Add(ActionIds.LaneUnfold);

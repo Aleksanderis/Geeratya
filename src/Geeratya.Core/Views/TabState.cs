@@ -3,6 +3,7 @@ using Geeratya.Core.Detail;
 using Geeratya.Core.Forms;
 using Geeratya.Core.Panes;
 using Geeratya.Jira.Boards.Models;
+using Geeratya.Jira.Fields;
 using Geeratya.Jira.Paging;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Sprints.Models;
@@ -190,6 +191,21 @@ public sealed record TabState(
 
     /// <summary>How the columns layout groups the cards into lanes (#192); one lane is shown at a time.</summary>
     public SwimlaneKind Swimlane { get; init; }
+
+    /// <summary>
+    /// The custom select-type field the lanes group by while <see cref="Swimlane"/> is <see cref="SwimlaneKind.Field"/>
+    /// (#1115); null for every other grouping. Remembered with the tab.
+    /// </summary>
+    public GroupField? SwimlaneField { get; init; }
+
+    /// <summary>
+    /// The site's custom fields a board can be grouped by, read the first time the field picker opens
+    /// (<c>view.swimlane-field</c>); empty until <see cref="LaneFieldsKnown"/>.
+    /// </summary>
+    public IReadOnlyList<GroupField> LaneFields { get; init; } = [];
+
+    /// <summary>The site's fields were read, so an empty <see cref="LaneFields"/> means the site has none.</summary>
+    public bool LaneFieldsKnown { get; init; }
 
     /// <summary>
     /// The keys of the cards whose sub-task list is expanded in the columns layout (<c>z a</c>, #520); kept per tab.

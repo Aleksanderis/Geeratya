@@ -161,6 +161,7 @@ public sealed partial class AppReducer
             ActionIds.ViewLayoutToggle => ToggleLayout(state),
             ActionIds.ViewQuickFilter => InNormal(state, () => BoardViewOptions.CycleFilter(state)),
             ActionIds.ViewSwimlane => InNormal(state, () => BoardViewOptions.CycleSwimlane(state)),
+            ActionIds.ViewSwimlaneField => InNormal(state, () => LaneFieldPicker.Open(state)),
             ActionIds.ViewSwimlaneStack => InNormal(state, () => BoardViewOptions.ToggleStackedLanes(state)),
             ActionIds.LaneFold => InNormal(state, () => LaneFolds.Fold(state)),
             ActionIds.LaneUnfold => InNormal(state, () => LaneFolds.Unfold(state)),

@@ -10,6 +10,7 @@ internal static class WireNames
 {
     public const string Id = "id";
     public const string Name = "name";
+    public const string Value = "value";
     public const string Key = "key";
     public const string State = "state";
     public const string StatusCategory = "statusCategory";

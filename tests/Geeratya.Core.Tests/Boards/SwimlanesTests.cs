@@ -62,12 +62,16 @@ public class SwimlanesTests
     }
 
     [Fact]
-    public void GivenTheGroupings_WhenCycling_ThenTheyGoNoneAssigneeEpicLabelsNone()
+    public void GivenTheGroupings_WhenCycling_ThenTheyGoThroughEveryKindAndBackToNone()
     {
         Assert.Equal(SwimlaneKind.Assignee, Swimlanes.Next(SwimlaneKind.None));
         Assert.Equal(SwimlaneKind.Epic, Swimlanes.Next(SwimlaneKind.Assignee));
         Assert.Equal(SwimlaneKind.Labels, Swimlanes.Next(SwimlaneKind.Epic));
-        Assert.Equal(SwimlaneKind.None, Swimlanes.Next(SwimlaneKind.Labels));
+        Assert.Equal(SwimlaneKind.Parent, Swimlanes.Next(SwimlaneKind.Labels));
+        Assert.Equal(SwimlaneKind.Components, Swimlanes.Next(SwimlaneKind.Parent));
+        Assert.Equal(SwimlaneKind.FixVersions, Swimlanes.Next(SwimlaneKind.Components));
+        Assert.Equal(SwimlaneKind.None, Swimlanes.Next(SwimlaneKind.FixVersions));
+        Assert.Equal(SwimlaneKind.None, Swimlanes.Next(SwimlaneKind.Field));
     }
 
     [Fact]

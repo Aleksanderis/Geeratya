@@ -102,6 +102,12 @@ public static class PaletteRows
             AddCandidate(candidates, filter, row, ViewGroup, true);
         }
 
+        // The picker rows of the swimlane grouping: found by typing "Lanes by:" (the key opens it so).
+        foreach (var row in filter.Length > 0 ? LaneFieldPicker.Rows(state) : [])
+        {
+            AddCandidate(candidates, filter, row, ViewGroup, true);
+        }
+
         var rows = Arrange(candidates, filter.Length > 0);
 
         if (hidden > 0)

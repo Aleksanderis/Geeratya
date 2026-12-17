@@ -15,6 +15,8 @@ namespace Geeratya.Core.Startup;
 /// <param name="DoneCutoff">The quick choice of the Done cutoff of a Kanban board (<c>view.done-cutoff</c>): days,
 /// 0 for all, or null to follow Jira.</param>
 /// <param name="Stacked">The lanes' columns are open at once, stacked (<c>view.swimlane-stack</c>, #891); null for off.</param>
+/// <param name="LaneField">The id of the custom field the lanes group by (<c>Swimlane</c> is <c>Field</c>), or null (#1115).</param>
+/// <param name="LaneFieldName">The name of that field, shown while the site's fields are not read yet.</param>
 public sealed record RememberedTab(
     string Source,
     string SourceValue,
@@ -25,4 +27,6 @@ public sealed record RememberedTab(
     string? Lane = null,
     string? Name = null,
     int? DoneCutoff = null,
-    bool? Stacked = null);
+    bool? Stacked = null,
+    string? LaneField = null,
+    string? LaneFieldName = null);

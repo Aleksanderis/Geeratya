@@ -20,6 +20,10 @@ namespace Geeratya.Core.Views;
 /// issues that reached Done longer ago than this; 0 shows every Done issue. It is the last fallback.</param>
 /// <param name="DoneCutoffChoice">The tab's quick choice (<c>view.done-cutoff</c>): days, 0 for all, null for none.
 /// It wins over what Jira says and over the setting. Stamped like <paramref name="DoneCutoffDays"/>.</param>
+/// <param name="GroupFieldId">The field the tab's swimlane grouping reads onto the rows (<c>components</c>,
+/// <c>fixVersions</c> or a custom field id), null when it needs none (#1115). Stamped by <c>AppReducer</c> from the
+/// tab like the cutoff, so every load path (refresh, next page, restore) asks for it; a load that carries it does not
+/// read the view cache, which has no such values.</param>
 /// <param name="PinnedCutoff">Set on the later pages of a Kanban board load: the days and source the first page
 /// applied, so every page of one load is cut by the same value even if Jira's answer expires or is retried in
 /// between (#699). Null on the first page; stamped by <c>AppReducer</c> from the tab.</param>
@@ -33,7 +37,8 @@ public sealed record LoadViewPageEffect(
     string? ExtraJql = null,
     int DoneCutoffDays = DoneCutoff.DefaultDays,
     int? DoneCutoffChoice = null,
-    PinnedCutoff? PinnedCutoff = null) : Effect;
+    PinnedCutoff? PinnedCutoff = null,
+    string? GroupFieldId = null) : Effect;
 
 /// <summary>The Done cutoff the first page of a board load applied, carried to its later pages.</summary>
 /// <param name="Days">The days; 0 for none.</param>
