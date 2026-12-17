@@ -421,3 +421,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 **Stack:** `NuGetAuditSuppress` for GHSA-p3jp-9v83-76w9 removed (supersedes the 2026-11-04 entry, #719): `global.json` is at SDK 10.0.404, which bundles ILCompiler 10.0.15, so restore, build and test are green without it. The AOT publish could not be run on the agent's machine (no `clang`); CI runs it.
 **Stack:** Terminal.Gui 2.6.0 depends on System.Text.Json 11.0.0, which NU1903 flags (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89; fixed in 11.0.1). `Directory.Packages.props` enables central transitive pinning and pins 11.0.1; drop the pin once Terminal.Gui requires 11.0.1 or later.
+
+## 2026-12-17 (plain transitions are not confirmed, #1120)
+
+**UI:** A plain status transition (a card moved between columns, `<space>is` without a form, a drop, also into a done status or over a screen with nothing to fill in) is applied at once with no confirm; the status line says `Moving X to Y` then `Moved X to Y`. Supersedes #159 (`TransitionChoice.AsksFirst`, removed) and the CLAUDE.md wording on transitions that fire workflow side effects. Why: owner: moving back undoes it in most workflows, so the confirm was noise and its `Jira cannot undo this.` was untrue. Still confirmed: a transition with required fields or a screen with fields (submitting its form), deletes, bulk edits and other hard-to-undo writes.

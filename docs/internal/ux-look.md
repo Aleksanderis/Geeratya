@@ -244,13 +244,12 @@ Inside the box the page menu and the page text are two panes split by one plain 
 ### Confirm
 
 ```
-          ╭─ Move GCM-8 ─────────────────────────────────────────╮
-          │ Move GCM-8 to Done? The workflow may do more than    │
-          │ change the status.                                   │
+          ╭─ Delete GCM-8 ───────────────────────────────────────╮
+          │ Delete GCM-8 (Fix the login)? It has no sub-tasks.   │
           │                                                      │
           │ Jira cannot undo this.                               │
           │                                                      │
-          │  y  Move issue        n  Cancel                      │
+          │  y  Delete issue      n  Cancel                      │
           ╰──────────────────────────────────────────────────────╯
 ```
 
@@ -358,6 +357,6 @@ The look changes how screens are drawn, not what they do. Where this part and an
 - **Mouse** (`ux-mouse.md`): new targets are listed here and added there by the implementing issue: Backdrop (#526, replaces the per-overlay "click outside" lines), tab close `x`, middle-click close and the `+N` overflow chip (#527).
 - **Network banner and stale row, issue-stack breadcrumb, which-key popup** (not placed above): the banner stays one row directly under the tab row (it shifts the frame down by one row); the breadcrumb (`GCM board › GCM-12`) goes to the status bar left in the detail, before the ruler; the which-key popup is an `OverlayBox` anchored at the bottom right without a Backdrop (it closes on any key as today). #525 and #527 may refine these.
 - **Mode badges**: `MESSAGES` (the messages overlay) uses the `info` role like `HELP`.
-- **Destructive vs warn confirm frame**: `bad` for the destructive list in `CLAUDE.md` (delete, bulk edits, many-issue assignee or sprint changes) and for a transition the workflow model marks as side-effecting when it is known; `warn` otherwise. How a transition is known to fire side effects is not decided here; until it is, a transition uses `warn`.
+- **Destructive vs warn confirm frame**: `bad` for the destructive list in `CLAUDE.md` (delete, bulk edits, many-issue assignee or sprint changes); `warn` otherwise. A plain transition has no confirm (#1120).
 - **Palette**: the mockup shows an advanced command; by default the list holds the everyday level only (`ux-keymap.md` rule 4).
 - **ASCII tier**: a quiet pane edge is `+--- To Do 5 ---+`: the chip text sits in a plain `- text -` edge; the filled accent chip is the same with bold or reversed text (`NO_COLOR`), and the glyph tier brackets chips only in the status and tab bars (` [1 Board GCM] `), never in a frame edge, so edges stay unambiguous.

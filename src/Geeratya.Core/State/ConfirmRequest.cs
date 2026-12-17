@@ -10,7 +10,7 @@ namespace Geeratya.Core.State;
 /// (<paramref name="Warning"/>, by default <see cref="ConfirmWording.CannotUndo"/>), so a message never carries its own
 /// claim about undo; a question that loses nothing in Jira (discard, quit, switch profile) uses the warn colour
 /// (<c>docs/internal/ui-consistency.md</c>, decision 8 as changed on 2026-11-18).
-/// A <paramref name="Heading"/> names the action and its target in the title chip ("Move GCM-8"); without one the
+/// A <paramref name="Heading"/> names the action and its target in the title chip ("Delete GCM-8"); without one the
 /// chip reads "Confirm".
 /// A <paramref name="Title"/> makes the request a notice: a read-only text under that title (not split into question
 /// and warning, newlines kept) with a single close row; nothing runs on any answer.

@@ -76,7 +76,7 @@ public sealed record TransitionPickTarget(
     {
         var choice = Chosen(changes) ?? throw new InvalidOperationException("No transition was picked.");
 
-        return new TransitionRequest(Key, choice, [], choice.AsksFirst, Summary);
+        return new TransitionRequest(Key, choice, [], Summary);
     }
 
     private bool IsInColumn(TransitionChoice choice)

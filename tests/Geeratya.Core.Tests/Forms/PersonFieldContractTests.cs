@@ -175,7 +175,7 @@ public class PersonFieldContractTests
 
     private static TransitionChoice Choice()
     {
-        return new TransitionChoice("41", "Done", new IssueStatus("3", "Done", "done"), true, true, []);
+        return new TransitionChoice("41", "Done", new IssueStatus("3", "Done", "done"), true, []);
     }
 
     private static SuggestionState Popup(AppState state)

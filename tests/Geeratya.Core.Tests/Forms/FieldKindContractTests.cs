@@ -300,7 +300,7 @@ public class FieldKindContractTests
 
     private static TransitionChoice Choice()
     {
-        return new TransitionChoice("41", "Done", new IssueStatus("3", "Done", "done"), true, true, []);
+        return new TransitionChoice("41", "Done", new IssueStatus("3", "Done", "done"), true, []);
     }
 
     // The form with the given fields, the first focused.

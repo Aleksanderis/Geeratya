@@ -52,67 +52,18 @@ public class TransitionFlowTests
     }
 
     [Fact]
-    public void GivenATransitionToADoneStatus_WhenPicked_ThenItAsksFirstAndNothingIsSentUntilYes()
+    public void GivenATransitionToADoneStatus_WhenPicked_ThenItIsSentAtOnceWithNoConfirm()
     {
         var opened = Picker(Tabbed(ViewLayout.List), Transition("41", _done));
 
-        var asked = Keys(opened, "Enter");
+        var result = Keys(opened, "Enter");
 
-        Assert.Empty(asked.Effects);
-        Assert.Equal(InputMode.Confirm, asked.State.Mode);
-        Assert.Contains("Move A-1 to Done?", asked.State.Confirm!.Message);
-        Assert.Contains("workflow may do more", asked.State.Confirm.Message);
-        Assert.True(asked.State.Confirm.Destructive);
-        Assert.DoesNotContain("undo", asked.State.Confirm.Message, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("To Do", asked.State.Session.Tabs[0].Rows[0].Status.Name);
-
-        var confirmed = Keys(asked.State, "y");
-
-        Assert.IsType<ExecuteWriteEffect>(Assert.Single(confirmed.Effects));
-        Assert.Equal("Done", confirmed.State.Session.Tabs[0].Rows[0].Status.Name);
-    }
-
-    [Fact]
-    public void GivenTheConfirmForADoneMove_WhenTheUserCancels_ThenNothingIsSentAndTheRowIsUntouched()
-    {
-        var opened = Picker(Tabbed(ViewLayout.List), Transition("41", _done));
-        var asked = Keys(opened, "Enter");
-
-        var declined = Keys(asked.State, "n");
-
-        Assert.Empty(declined.Effects);
-        Assert.Empty(declined.State.Session.Operations);
-        Assert.Equal("To Do", declined.State.Session.Tabs[0].Rows[0].Status.Name);
-        Assert.Equal(InputMode.Normal, declined.State.Mode);
-    }
-
-    [Fact]
-    public void GivenAWorkflowTransition_WhenPicked_ThenTheConfirmIsSevereAndNamesTheIssue()
-    {
-        var opened = Picker(Tabbed(ViewLayout.List), Transition("41", _done));
-
-        var asked = Keys(opened, "Enter").State;
-
-        Assert.True(asked.Confirm!.Destructive);
-        Assert.Equal("Move A-1", asked.Confirm.Heading);
-    }
-
-    [Fact]
-    public void GivenTheIssueIsBusyWhenTheConfirmIsAnswered_ThenTheWriteIsRefusedAtThatMoment()
-    {
-        var opened = Picker(Tabbed(ViewLayout.List), Transition("41", _done));
-        var asked = Keys(opened, "Enter").State;
-        var busy = _reducer.Reduce(asked, new WriteRequested(
-            asked.Session.Tabs[0].Id,
-            new AssignRequest("A-1", null),
-            _start)).State;
-        var again = busy with { Mode = InputMode.Confirm, Confirm = asked.Confirm };
-
-        var answered = Keys(again, "y");
-
-        Assert.Empty(answered.Effects);
-        Assert.Contains("busy", answered.State.Message);
-        Assert.Equal("To Do", answered.State.Session.Tabs[0].Rows[0].Status.Name);
+        var write = Assert.IsType<ExecuteWriteEffect>(Assert.Single(result.Effects));
+        Assert.Equal("41", Assert.IsType<TransitionRequest>(write.Request).Choice.Id);
+        Assert.Null(result.State.Confirm);
+        Assert.Equal(InputMode.Normal, result.State.Mode);
+        Assert.Equal("Done", result.State.Session.Tabs[0].Rows[0].Status.Name);
+        Assert.Equal("Moving A-1 to Done", result.State.Message);
     }
 
     [Fact]
@@ -251,7 +202,7 @@ public class TransitionFlowTests
     }
 
     [Fact]
-    public void GivenAScreenOfFieldsTheFormCannotEdit_WhenTheChoiceIsMade_ThenItNeedsNoFormAndAsksFirst()
+    public void GivenAScreenOfFieldsTheFormCannotEdit_WhenTheChoiceIsMade_ThenItNeedsNoForm()
     {
         var comment = new FieldMeta("comment", "Comment", false, "comment", false, []);
         var screen = new Transition("31", "Start", _progress, true, true, [comment]);
@@ -259,7 +210,6 @@ public class TransitionFlowTests
         var choice = TransitionChoice.Of(screen);
 
         Assert.False(choice.NeedsForm);
-        Assert.True(choice.AsksFirst);
     }
 
     [Fact]
@@ -405,12 +355,12 @@ public class TransitionFlowTests
     }
 
     [Fact]
-    public void GivenAColumnMoveToDone_WhenTheOnlyTransitionIsFound_ThenItAsksBeforeSending()
+    public void GivenAColumnMoveToDone_WhenTheOnlyTransitionIsFound_ThenItIsSentAtOnce()
     {
         var state = LoadedPick(Tabbed(ViewLayout.Columns, _progress), "Alt-l", Transition("41", _done));
 
-        Assert.Empty(state.Effects);
-        Assert.Equal(InputMode.Confirm, state.State.Mode);
+        Assert.IsType<ExecuteWriteEffect>(Assert.Single(state.Effects));
+        Assert.Null(state.State.Confirm);
     }
 
     [Fact]
