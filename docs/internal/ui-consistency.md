@@ -18,7 +18,7 @@ Recommended defaults, open for the owner to override:
 
 6. **Typed text** uses the normal text colour everywhere. The caret gets its own theme slot, not `Warn`.
 7. **Wheel over a form,** outside its popup: it does nothing, so a stray scroll never moves you out of a field. Over a small popup (about 5 rows) a notch moves 1 row; elsewhere it moves 3.
-8. **Confirm boxes** have a red frame when Jira cannot undo the action and a yellow frame otherwise. *Changed 2026-11-18 (#1031): every write to Jira, also unlink, rank across sections and a single sprint move, is red and says `Jira cannot undo this.` once (Jira has no undo for any of them); yellow is for a discard, quit and a profile switch, which say nothing about undo.*
+8. **Confirm boxes** have a red frame when Jira cannot undo the action and a yellow frame otherwise. *Changed 2026-12-17 (owner): red only where Jira really cannot undo it; unlink, rank and sprint moves are yellow without the line (see decisions.md). Changed 2026-11-18 (#1031, superseded): every write to Jira, also unlink, rank across sections and a single sprint move, is red and says `Jira cannot undo this.` once (Jira has no undo for any of them); yellow is for a discard, quit and a profile switch, which say nothing about undo.*
 9. **Key labels** use one role and one colour everywhere: footers, hint bar, Help, which-key, palette shortcuts and the context menu.
 10. **A typed filter:** the first Esc clears it and the next one closes. This applies everywhere: picker, Jump, palette, Help and choice fields.
 11. **The navigate state** is used by every form with more than one editable field, not only the create form.
@@ -132,7 +132,7 @@ There are about 15 places where a target or field id decides behaviour that belo
 - Empty placeholders in boxed forms are drawn as typed text (yellow `-`), so an empty field looks filled. Elsewhere, placeholders are grey.
 - Key labels are blue bold in footers, yellow bold (`OverlayKey`) in Help and which-key, and grey in the palette. The same `Key` role is also used for issue keys, the `> ` prompt and the profile-form caret.
 - Errors are `Error` in forms, `Warning` in the profile form and `Stale` (purple) for comment-editor warnings. The profile "test OK" message borrows `StatusDone`.
-- Confirm frames are red for delete, status and sprint complete, and yellow for unlink and rank across sections. "Jira cannot undo this." is yellow in all of them.
+- Confirm frames are red for delete, status and sprint complete, and yellow for unlink and rank across sections. "Jira cannot undo this." is yellow in all of them. (Audit history; since 2026-12-17 only really irreversible writes are red, see decisions.md.)
 - Borrowed theme slots: Accent carries 9+ meanings, including heading, key, field label, link, focus frame, Task type and In Progress. `Warn` carries typed text, the caret, key labels, warnings and Medium priority. ADF red text maps to `Error`, so it looks like an error.
 - Which-key dims the background like every other overlay (fixed in phase 1).
 - The Details dropdown has no highlighted row until you move.

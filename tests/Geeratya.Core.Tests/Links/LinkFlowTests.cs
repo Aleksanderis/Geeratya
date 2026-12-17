@@ -210,7 +210,7 @@ public class LinkFlowTests
     }
 
     [Fact]
-    public void GivenTheCursorOnALinkedIssue_WhenTheUnlinkKeyIsPressed_ThenConfirmNamesBothIssuesAndSaysNoUndo()
+    public void GivenTheCursorOnALinkedIssue_WhenTheUnlinkKeyIsPressed_ThenConfirmNamesBothIssuesWithoutAnUndoClaim()
     {
         var state = OnLink(InDetail(), "2");
 
@@ -219,7 +219,7 @@ public class LinkFlowTests
         Assert.Empty(result.Effects);
         Assert.Equal(InputMode.Confirm, result.State.Mode);
         Assert.Equal("Remove the link A-1 is blocked by A-9?", result.State.Confirm!.Message);
-        Assert.True(result.State.Confirm.Destructive);
+        Assert.False(result.State.Confirm.Destructive);
     }
 
     [Fact]

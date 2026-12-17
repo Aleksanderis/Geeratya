@@ -95,7 +95,7 @@ public class RankAcrossSectionsTests
         var question = result.State.Confirm!.Message;
         Assert.Contains("Move 2 issues (A-4, A-6)", question, StringComparison.Ordinal);
         Assert.Contains("It takes two calls.", question, StringComparison.Ordinal);
-        Assert.True(result.State.Confirm.Destructive);
+        Assert.False(result.State.Confirm.Destructive);
         Assert.DoesNotContain("undo", question, StringComparison.OrdinalIgnoreCase);
     }
 

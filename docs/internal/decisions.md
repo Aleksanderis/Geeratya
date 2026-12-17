@@ -433,3 +433,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 ## 2026-12-17 (short keys for the daily issue actions, #1117)
 
 **UI:** `<space>c` change status, `<space>w` assign, `<space>W` assign to me and `<space>u` create sub-task are two-key aliases of `<space>is`, `ia`, `im` and `iC`, listed first so palette, help and hints show them; the `<space>i` group keeps the full set. Why: owner: three keys hid the actions used all day. Alternatives rejected: bare keys (vim clash rule), `<space>t` (case pair with the tab list), `Alt-` chords (terminals without Alt, Herdr clashes). Same alias pattern as Gitunia (`<space>f` and `<space>rf`).
+
+## 2026-12-17 (confirm wording: no false undo claim, #1121)
+
+**UI:** Supersedes the 2026-11-18 decision #1031 ("every write is red and says Jira cannot undo this") (owner, 2026-12-17). Ranking and moving issues between sprints or the backlog are undone by moving back, so a single issue moves or ranks at once (also when dragged to another section) and never claims "no undo". Moving or ranking several issues keeps a yellow confirm that says what changes (`WriteRequest.AskDestructive` false, no warning line); removing a link keeps a yellow confirm (linking again undoes it). Still red with "Jira cannot undo this.": delete issue or comment, start or complete a sprint, type change, sub-task conversion, remove profile. Why: a warning that is untrue teaches people to ignore the true ones.

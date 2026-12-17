@@ -174,7 +174,7 @@ Both bars use the **bar background** (`barBackground` role), one step lighter th
 | Typed text and caret (every text surface: prompts, filters, form fields, in-place Summary and Description, profile form, comment editor; #996, #1033) | typed text is `Body` (`CaretText.TypedRole`), on the plain page: no field fill, no underline; `EditCaret`: page colour on the text colour, one cell over the character under it (a space after the last), bold | the same at 16 colours (white on black, black on white in a light variant) | text plain; caret reversed and bold (a block) | the caret is a reversed cell over the character |
 | Selection accent bar | `SelectionBar`: bold accent on the page, the left-half-block glyph beside the selection tint | bright cyan / blue | bold | bold |
 | Priority, status dot, dropdown glyphs | `Glyphs.PriorityHigh/Medium/Low`: `▲ = ▼`, `StatusDot` `●`, `Dropdown` `▾` | same | same | `^ = v`, `*`, `v` |
-| Confirm frame | `bad` for every write to Jira and a removed profile, `warn` for a discard, quit or profile switch; the one warning line "Jira cannot undo this." exists only in a red frame and is `Error` | red / yellow | bold | as above |
+| Confirm frame | `bad` for a write Jira cannot undo (delete, start or complete a sprint, type change, sub-task conversion) and a removed profile, `warn` for a discard, quit, profile switch, unlink and a multi-issue move or rank; the one warning line "Jira cannot undo this." exists only in a red frame and is `Error` | red / yellow | bold | as above |
 | Editable value (a Details or form value that opens an editor, not yet being edited) | `Editable`: the body text colour | normal text | underlined | field label bold, value underlined, read-only value plain |
 | Empty value | the shared words `Unassigned` (people) and `None` (everything else), `Muted`; never drawn as typed text | muted | plain | same |
 
@@ -253,7 +253,7 @@ Inside the box the page menu and the page text are two panes split by one plain 
           ╰──────────────────────────────────────────────────────╯
 ```
 
-The frame and chip use the `bad` role for every write to Jira (delete, remove a link, transitions, rank and sprint moves, complete and start a sprint) and a removed profile, and `warn` for the rest (a discard, quit, a profile switch); the chip names the action and its target, the body says exactly what will change, and a red dialog adds the one line `Jira cannot undo this.` (`ConfirmWording`; a question never writes its own claim about undo, `CLAUDE.md`). Answers are two chips on one line (`y`/`n` keys bold, label plain; the default `n` has no tint, `y` never does), both clickable. Wider than 64 columns the text wraps.
+The frame and chip use the `bad` role for a write Jira cannot undo (delete, type change, sub-task conversion, complete and start a sprint) and a removed profile, and `warn` for the rest (a discard, quit, a profile switch, remove a link, moving or ranking several issues); the chip names the action and its target, the body says exactly what will change, and a red dialog adds the one line `Jira cannot undo this.` (`ConfirmWording`; a question never writes its own claim about undo, `CLAUDE.md`). Answers are two chips on one line (`y`/`n` keys bold, label plain; the default `n` has no tint, `y` never does), both clickable. Wider than 64 columns the text wraps.
 
 ### Field form (edit, assign, labels, comment editor, link form) and suggestions
 

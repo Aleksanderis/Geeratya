@@ -102,10 +102,10 @@ public static class SprintMoveActions
     }
 
     /// <summary>
-    /// A row dragged from one section of a Scrum backlog onto another (header, goal, note or row line): asks to move
+    /// A row dragged from one section of a Scrum backlog onto another (header, goal, note or row line): moves
     /// the marks or Visual range when the pressed row belongs to them, else that row alone, to that sprint or the
     /// backlog. Null when this is not such a drop (another layout, a drop inside one section, a press that is not on a
-    /// row), so the drag selects rows instead. Never writes: the request always asks first.
+    /// row), so the drag selects rows instead. A single issue moves at once; several ask first.
     /// </summary>
     public static ReduceResult? Dropped(AppState state, RowsDragged drag, DateTimeOffset at)
     {
@@ -135,7 +135,7 @@ public static class SprintMoveActions
         var keys = DraggedKeys(tab, row);
         var sprint = target.Section.Sprint is { } found ? new IssueSprint(found.Id, found.Name, found.State) : null;
 
-        return Start(state, keys, sprint, at, dropped: true);
+        return Start(state, keys, sprint, at);
     }
 
     // The row the button went down on. After a live drag the window may have scrolled since, so the press cell no
@@ -182,8 +182,7 @@ public static class SprintMoveActions
         AppState state,
         IReadOnlyList<string> keys,
         IssueSprint? target,
-        DateTimeOffset at,
-        bool dropped = false)
+        DateTimeOffset at)
     {
         var tab = ActiveTab(state);
 
@@ -200,7 +199,7 @@ public static class SprintMoveActions
             return Say(state, AlreadyInText(keys.Count, target));
         }
 
-        var request = new SprintMoveRequest(movable, target, SourceOf(state, movable), dropped);
+        var request = new SprintMoveRequest(movable, target, SourceOf(state, movable));
 
         return WriteReducer.Reduce(state, new WriteRequested(tab.Id, request, at));
     }
