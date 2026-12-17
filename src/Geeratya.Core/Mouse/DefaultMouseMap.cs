@@ -104,6 +104,7 @@ public static class DefaultMouseMap
         ContextMenuRow(ActionIds.ViewLayoutToggle, 'V'),
         ContextMenuRow(ActionIds.ViewQuickFilter, 'V'),
         ContextMenuRow(ActionIds.ViewSwimlane, 'V'),
+        ContextMenuRow(ActionIds.ViewSwimlaneField, 'V'),
         ContextMenuRow(ActionIds.ViewSwimlaneStack, 'V'),
         ContextMenuRow(ActionIds.LaneFold, 'V'),
         ContextMenuRow(ActionIds.LaneUnfold, 'V'),

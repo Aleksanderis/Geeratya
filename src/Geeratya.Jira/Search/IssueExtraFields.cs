@@ -1,3 +1,5 @@
+using Geeratya.Jira.Fields;
+
 namespace Geeratya.Jira.Search;
 
 /// <summary>
@@ -13,6 +15,18 @@ public sealed record IssueExtraFields(string? SprintFieldId, IReadOnlyList<strin
 
     /// <summary>Also read the <c>subtasks</c> field (the columns layout shows a sub-task row on a card).</summary>
     public bool IncludeSubtasks { get; init; }
+
+    /// <summary>
+    /// The one field a swimlane grouping reads onto the rows (<c>components</c>, <c>fixVersions</c> or a custom select
+    /// field id); null when the grouping needs none.
+    /// </summary>
+    public string? GroupFieldId { get; init; }
+
+    /// <summary>
+    /// The site's custom select-type fields a board can be grouped by, read with the field list (no request of their
+    /// own); not part of a request.
+    /// </summary>
+    public IReadOnlyList<GroupField> GroupFields { get; init; } = [];
 
     /// <summary>The extra ids to append to a field list, without repeats.</summary>
     public IEnumerable<string> Ids()
@@ -33,6 +47,11 @@ public sealed record IssueExtraFields(string? SprintFieldId, IReadOnlyList<strin
             {
                 yield return id;
             }
+        }
+
+        if (GroupFieldId is { Length: > 0 } group && group != SprintFieldId && !EstimateFieldIds.Contains(group))
+        {
+            yield return group;
         }
     }
 

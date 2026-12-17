@@ -2,9 +2,10 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   Esc        Cancel or close                                                ▲│           │
-│           │   All actions │   :          Command palette  (Ctrl-p)                                       │           │
-│           │   Commands    │   <space>a   Issue actions menu                                              │           │
+│           │   Global      │   Ctrl-c     Quit                                                           ▲│           │
+│           │   All actions │   Esc        Cancel or close                                                 │           │
+│           │   Commands    │   :          Command palette  (Ctrl-p)                                       │           │
+│           │               │   <space>a   Issue actions menu                                              │           │
 │           │               │   <space>n   Message history                                                 │           │
 │           │               │   <space>x   Dismiss message                                                 │           │
 │           │               │   <space>,   Settings                                                        │           │
@@ -27,8 +28,7 @@
 │           │               │   n          Decline  (Esc, q)                                               │           │
 │           │               │   Enter      Accept field  (Ctrl-l)                                          │           │
 │           │               │   Backspace  Delete backwards                                                │           │
-│           │               │   Ctrl-a     Add profile                                                     │           │
-│           │               │   Ctrl-e     Edit profile                                                   ▼│           │
+│           │               │   Ctrl-a     Add profile                                                    ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

@@ -22,13 +22,13 @@
 │           │               │   <space>l   Toggle list or columns                                          │           │
 │           │               │   <space>vf  Cycle quick filter                                              │           │
 │           │               │   <space>vs  Group by lane                                                   │           │
+│           │               │   <space>vg  Pick lane grouping                                              │           │
 │           │               │   <space>vl  Stack lanes                                                     │           │
 │           │               │   zc         Fold lane                                                       │           │
 │           │               │   zo         Unfold next lane                                                │           │
 │           │               │   <space>vd  Done cutoff                                                     │           │
 │           │               │   /          Search issues                                                   │           │
-│           │               │   <space>vv  Open saved view                                                 │           │
-│           │               │   <space>vw  Save view                                                      ▼│           │
+│           │               │   <space>vv  Open saved view                                                ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

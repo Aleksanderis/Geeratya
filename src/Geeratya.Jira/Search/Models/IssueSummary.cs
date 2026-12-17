@@ -48,6 +48,12 @@ public sealed record IssueSummary(
     /// <summary>The estimate (story points); null when the issue has none or the field was not requested.</summary>
     public double? Estimate { get; init; }
 
+    /// <summary>
+    /// The values of the field a swimlane grouping asked for (components, fix versions or a custom select field); empty
+    /// when the issue has none or the field was not requested.
+    /// </summary>
+    public IReadOnlyList<string> GroupValues { get; init; } = [];
+
     /// <summary>The epic of the issue: its parent when that is an epic, otherwise null.</summary>
     public IssueParent? Epic => Parent is { IsEpic: true } ? Parent : null;
 

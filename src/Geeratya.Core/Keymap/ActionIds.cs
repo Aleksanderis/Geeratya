@@ -65,6 +65,7 @@ public static class ActionIds
     public const string ViewLayoutToggle = "view.layout-toggle";
     public const string ViewQuickFilter = "view.quick-filter";
     public const string ViewSwimlane = "view.swimlane";
+    public const string ViewSwimlaneField = "view.swimlane-field";
     public const string ViewSwimlaneStack = "view.swimlane-stack";
     public const string LaneFold = "lane.fold";
     public const string LaneUnfold = "lane.unfold";

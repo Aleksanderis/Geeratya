@@ -117,6 +117,7 @@ A test parses this table and checks it against `DefaultMouseMap`; two more check
 | ContextMenu | Click | `view.layout-toggle` | V | Item of the menu of the tab and the view (right-click on a tab or the status line, `<space>A`): same as its key |
 | ContextMenu | Click | `view.quick-filter` | V | Item of the menu of the tab and the view (right-click on a tab or the status line, `<space>A`): same as its key |
 | ContextMenu | Click | `view.swimlane` | V | Item of the menu of the tab and the view (right-click on a tab or the status line, `<space>A`): same as its key |
+| ContextMenu | Click | `view.swimlane-field` | V | Item of the menu of the tab and the view, after the swimlane item: same as its key (opens the grouping picker) |
 | ContextMenu | Click | `view.swimlane-stack` | V | Item of the menu of the tab and the view, after the swimlane item (right-click on a tab or the status line, `<space>A`): same as its key |
 | ContextMenu | Click | `lane.fold` | V | Item of the menu of the tab and the view, after the stack item: same as its key |
 | ContextMenu | Click | `lane.unfold` | V | Item of the menu of the tab and the view, after the fold item: same as its key |

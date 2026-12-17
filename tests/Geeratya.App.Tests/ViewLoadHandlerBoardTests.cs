@@ -372,6 +372,48 @@ public sealed class ViewLoadHandlerBoardTests
         Assert.Equal(3, fixture.Http.Requests.Count);
     }
 
+    [Fact]
+    public async Task GivenBoardGroupedByComponents_WhenChosen_ThenTheBoardLoadsAgainAskingForTheComponentsField()
+    {
+        using var fixture = await ConnectedAsync(
+            http => http
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gcm-config"))
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gcm-issues"))
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gcm-config"))
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gcm-issues")));
+        var opened = await OpenAsync(fixture, ViewSourceKind.Board, "4");
+        var swimlane = new ActionRequested(ActionIds.ViewSwimlane);
+
+        var result = await RunAsync(fixture, opened, swimlane, swimlane, swimlane, swimlane, swimlane);
+
+        Assert.Equal(SwimlaneKind.Components, result.Session.Tabs[0].Swimlane);
+        Assert.DoesNotContain("components", fixture.Query(1), StringComparison.Ordinal);
+        Assert.Contains("components", fixture.Query(fixture.Http.Requests.Count - 1), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task GivenTheFieldPicker_WhenItOpens_ThenTheSiteFieldsAreReadOnceAndOffered()
+    {
+        const string fields = """
+            [{"id":"customfield_10042","name":"Agent",
+              "schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:select"}},
+             {"id":"summary","name":"Summary","schema":{"type":"string"}}]
+            """;
+        using var fixture = await ConnectedAsync(
+            http => http
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gcm-config"))
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gcm-issues"))
+                .Reply(HttpStatusCode.OK, fields));
+        var opened = await OpenAsync(fixture, ViewSourceKind.Board, "4");
+
+        var result = await RunAsync(fixture, opened, new KeyPressed("Space"), new KeyPressed("v"), new KeyPressed("g"));
+
+        Assert.Contains("/rest/api/3/field", fixture.Path(2), StringComparison.Ordinal);
+        Assert.Equal("customfield_10042", Assert.Single(result.Session.Tabs[0].LaneFields).Id);
+        Assert.Equal(InputMode.Command, result.Mode);
+        Assert.Equal(LaneFieldPicker.Prefix, result.PaletteText);
+    }
+
     private static BoardColumnGroups GroupOf(TabState tab)
     {
         Assert.NotNull(tab.Board);
@@ -416,6 +458,11 @@ public sealed class ViewLoadHandlerBoardTests
             foreach (var effect in result.Effects.OfType<LoadQuickFiltersEffect>())
             {
                 await fixture.Handler.StartQuickFiltersAsync(effect);
+            }
+
+            foreach (var effect in result.Effects.OfType<LoadLaneFieldsEffect>())
+            {
+                await fixture.Handler.StartLaneFieldsAsync(effect);
             }
 
             foreach (var posted in fixture.Posted)

@@ -198,6 +198,7 @@ public static partial class ViewReducer
                     Restored = true,
                     ActiveQuickFilters = entry.QuickFilters,
                     Swimlane = entry.Swimlane,
+                    SwimlaneField = entry.SwimlaneField,
                     Lane = entry.Lane,
                     Name = entry.Name,
                     DoneCutoffChoice = entry.DoneCutoff,

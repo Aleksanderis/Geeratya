@@ -1,6 +1,7 @@
 using Geeratya.Core.Backlog;
 using Geeratya.Core.Boards;
 using Geeratya.Jira.Boards.Models;
+using Geeratya.Jira.Fields;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Sprints.Models;
 
@@ -52,14 +53,15 @@ public sealed class ColumnsMemo
     {
         var last = _lanes;
 
-        if (last is not null && ReferenceEquals(last.Rows, tab.Rows) && last.Swimlane == tab.Swimlane)
+        if (last is not null && ReferenceEquals(last.Rows, tab.Rows) && last.Swimlane == tab.Swimlane
+            && last.Field == tab.SwimlaneField)
         {
             return last.Lanes;
         }
 
-        var lanes = Swimlanes.Lanes(tab.Swimlane, tab.Rows);
+        var lanes = Swimlanes.Lanes(tab.Swimlane, tab.Rows, tab.SwimlaneField?.Name);
 
-        _lanes = new LaneEntry(tab.Rows, tab.Swimlane, lanes);
+        _lanes = new LaneEntry(tab.Rows, tab.Swimlane, tab.SwimlaneField, lanes);
 
         return lanes;
     }
@@ -192,6 +194,7 @@ public sealed class ColumnsMemo
     private sealed record LaneEntry(
         IReadOnlyList<IssueSummary> Rows,
         SwimlaneKind Swimlane,
+        GroupField? Field,
         IReadOnlyList<SwimlaneLane> Lanes);
 
     private sealed record LaneColumnsEntry(

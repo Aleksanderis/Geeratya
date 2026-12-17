@@ -71,6 +71,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `<space>l` | Toggle list or columns | `view.layout-toggle` | everyday |
 | `<space>vf` | Cycle quick filter | `view.quick-filter` | everyday |
 | `<space>vs` | Group by lane | `view.swimlane` | everyday |
+| `<space>vg` | Pick lane grouping | `view.swimlane-field` | everyday |
 | `<space>vl` | Stack lanes | `view.swimlane-stack` | everyday |
 | `<space>vd` | Done cutoff | `view.done-cutoff` | everyday |
 | `<space>o` | Open in browser | `issue.open-in-browser` | everyday |
@@ -270,6 +271,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `:view [name]|save <name>|rename <old> <new>|delete <name>` | Open, save, rename or delete a saved view (source and layout) |
 | `:tab new|rename [name]|close|next|prev|<n>` | Open the source picker, close or switch tabs |
 | `:donecutoff [auto|1w|2w|3w|4w|all]` | Choose how long a Kanban board keeps Done issues for this tab (auto follows Jira) |
+| `:lanes [none|assignee|epic|labels|parent|components|versions|<field>]` | Group the board columns into lanes by assignee, epic, labels, sub-task parent, components, fix versions or a custom select field |
 | `:edit` | Edit the fields of the selected or shown issue (field form) |
 | `:status [next|prev]` | Change the status of the selected or shown issue; next or prev moves the card a column |
 | `:labels` | Edit the labels of the selected or shown issue (field form) |

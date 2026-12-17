@@ -2,9 +2,10 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   Ctrl-w r   Rename tab                                                     ▲│           │
-│           │   All actions │                                                                              │           │
-│           │   Commands    │ Navigate                                                                     │           │
+│           │   Global      │   <space>T   List tabs                                                      ▲│           │
+│           │   All actions │   Ctrl-w r   Rename tab                                                      │           │
+│           │   Commands    │                                                                              │           │
+│           │               │ Navigate                                                                     │           │
 │           │               │   j          Move down  (Down)                                               │           │
 │           │               │   k          Move up  (Up)                                                   │           │
 │           │               │   h          Move left  (Left)                                               │           │
@@ -27,8 +28,7 @@
 │           │               │   <space>z   Zoom pane                                                       │           │
 │           │               │   i          Edit in place                                                   │           │
 │           │               │   y          Copy selection                                                  │           │
-│           │               │   <space>j   Jump to row                                                     │           │
-│           │               │                                                                             ▼│           │
+│           │               │   <space>j   Jump to row                                                    ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

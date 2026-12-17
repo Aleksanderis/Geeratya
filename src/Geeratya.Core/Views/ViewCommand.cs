@@ -1,6 +1,7 @@
 using Geeratya.Core.Boards;
 using Geeratya.Core.State;
 using Geeratya.Jira.Boards.Models;
+using Geeratya.Jira.Fields;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Sprints.Models;
 using Geeratya.Jira.Transport;
@@ -68,6 +69,17 @@ public sealed record BoardConfigurationLoaded(TabId Tab, long RequestId, BoardCo
 public sealed record QuickFiltersLoaded(
     TabId Tab,
     IReadOnlyList<QuickFilter> Filters,
+    bool Apply,
+    string? Failure = null) : ViewCommand;
+
+/// <summary>
+/// The custom fields a board can be grouped by arrived (<see cref="LoadLaneFieldsEffect"/>). <paramref name="Apply"/>
+/// says the field picker started the lookup, so it opens now; <paramref name="Failure"/> is the text for the status
+/// line when the lookup failed.
+/// </summary>
+public sealed record LaneFieldsLoaded(
+    TabId Tab,
+    IReadOnlyList<GroupField> Fields,
     bool Apply,
     string? Failure = null) : ViewCommand;
 

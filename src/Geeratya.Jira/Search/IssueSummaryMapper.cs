@@ -21,6 +21,7 @@ internal static class IssueSummaryMapper
 
     private static readonly IReadOnlyList<IssueSprint> _noSprints = [];
     private static readonly IReadOnlyList<IssueSubtask> _noSubtasks = [];
+    private static readonly IReadOnlyList<string> _noGroupValues = [];
 
     private const string TimestampFormat = "yyyy-MM-dd'T'HH:mm:ss.fffzzz";
     private const int OffsetWithoutColonLength = 5;
@@ -75,6 +76,7 @@ internal static class IssueSummaryMapper
         {
             Sprints = MapSprints(fields?.Extra, extras?.SprintFieldId),
             Estimate = MapEstimate(fields?.Extra, extras?.EstimateFieldIds),
+            GroupValues = MapGroupValues(fields?.Extra, extras?.GroupFieldId, pool),
             Subtasks = extras is { IncludeSubtasks: true } ? MapSubtasks(fields?.Extra, pool) : _noSubtasks,
         };
     }
@@ -154,6 +156,30 @@ internal static class IssueSummaryMapper
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// The option, component or version texts of the field a grouping asked for; empty for none or another shape.
+    /// </summary>
+    internal static IReadOnlyList<string> MapGroupValues(
+        Dictionary<string, ExtraValue>? extra,
+        string? fieldId,
+        StringPool pool)
+    {
+        if (fieldId is null || extra is null || !extra.TryGetValue(fieldId, out var field)
+            || field.Options is not { } texts)
+        {
+            return _noGroupValues;
+        }
+
+        var values = new List<string>(texts.Count);
+
+        foreach (var text in texts)
+        {
+            values.Add(pool.Share(text) ?? text);
+        }
+
+        return values;
     }
 
     /// <summary>The first candidate estimate field of a search row that holds a number; null when none does.</summary>

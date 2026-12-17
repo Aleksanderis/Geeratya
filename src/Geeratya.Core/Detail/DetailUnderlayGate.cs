@@ -19,6 +19,7 @@ internal static class DetailUnderlayGate
         ActionIds.ViewLayoutToggle,
         ActionIds.ViewQuickFilter,
         ActionIds.ViewSwimlane,
+        ActionIds.ViewSwimlaneField,
         ActionIds.ViewSwimlaneStack,
         ActionIds.LaneFold,
         ActionIds.LaneUnfold,

@@ -43,6 +43,7 @@ public static partial class ViewReducer
             ViewCacheLoaded cached => CacheLoaded(state, cached),
             BoardConfigurationLoaded configured => ConfigurationLoaded(state, configured),
             QuickFiltersLoaded filters => QuickFiltersArrived(state, filters, effects),
+            LaneFieldsLoaded fields => LaneFieldPicker.Arrived(state, fields),
             SprintLoaded sprint => SprintArrived(state, sprint),
             SprintsLoaded sprints => SprintsReceived(state, sprints),
             BacklogBecameScrum scrum => BecameScrum(state, scrum),

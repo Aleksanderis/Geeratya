@@ -1,3 +1,4 @@
+using Geeratya.Core.Boards;
 using Geeratya.Core.Cache;
 using Geeratya.Core.Clipboard;
 using Geeratya.Core.Comments;
@@ -92,6 +93,7 @@ public sealed partial class AppReducer
             DoneCutoffDays = state.Settings.DoneCutoffDays,
             DoneCutoffChoice = tab?.DoneCutoffChoice,
             PinnedCutoff = pinned,
+            GroupFieldId = tab is null ? null : Swimlanes.FieldIdOf(tab.Swimlane, tab.SwimlaneField),
         };
     }
 

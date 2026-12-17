@@ -234,7 +234,7 @@ public sealed partial class ViewLoadHandler
         query = query with
         {
             Jql = QuickFilterJql.Combine(query.Jql, effect.ExtraJql),
-            Extras = query.Extras with { IncludeSubtasks = true },
+            Extras = query.Extras with { IncludeSubtasks = true, GroupFieldId = effect.GroupFieldId },
         };
 
         if (effect.Background)

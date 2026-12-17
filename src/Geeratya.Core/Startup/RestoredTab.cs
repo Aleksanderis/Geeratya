@@ -1,5 +1,6 @@
 using Geeratya.Core.Boards;
 using Geeratya.Core.Views;
+using Geeratya.Jira.Fields;
 
 namespace Geeratya.Core.Startup;
 
@@ -11,4 +12,5 @@ public sealed record RestoredTab(
     string? Lane,
     string? Name = null,
     int? DoneCutoff = null,
-    bool Stacked = false);
+    bool Stacked = false,
+    GroupField? SwimlaneField = null);

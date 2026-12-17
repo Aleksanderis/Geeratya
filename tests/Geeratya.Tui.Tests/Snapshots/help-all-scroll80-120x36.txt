@@ -2,9 +2,10 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   Ctrl-u     Page up  (PageUp)                                              ▲│           │
-│           │   All actions │   q          Close one level, or quit                                        │           │
-│           │   Commands    │   Enter      Open issue                                                      │           │
+│           │   Global      │   Ctrl-d     Page down  (PageDown)                                          ▲│           │
+│           │   All actions │   Ctrl-u     Page up  (PageUp)                                               │           │
+│           │   Commands    │   q          Close one level, or quit                                        │           │
+│           │               │   Enter      Open issue                                                      │           │
 │           │               │   0          Go to the first column                                          │           │
 │           │               │   $          Go to the last column                                           │           │
 │           │               │   ]]         Next section or swimlane                                        │           │
@@ -27,8 +28,7 @@
 │           │               │   <space>a   Issue actions menu                                              │           │
 │           │               │   <space>n   Message history                                                 │           │
 │           │               │   <space>x   Dismiss message                                                 │           │
-│           │               │   <space>,   Settings                                                        │           │
-│           │               │   Alt-r      Reset to default                                               ▼│           │
+│           │               │   <space>,   Settings                                                       ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

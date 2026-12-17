@@ -199,14 +199,14 @@ public class BoardViewOptionsTests
     }
 
     [Fact]
-    public void GivenSwimlanes_WhenCyclingPastEpicAndLabelsAndBack_ThenAllCardsShowAgain()
+    public void GivenSwimlanes_WhenGoingPastEpicAndLabelsAndBackToNone_ThenAllCardsShowAgain()
     {
         var state = Loaded(Rows());
 
         var assignee = PressKeys(state, "Space", "v", "s").State;
         var epic = PressKeys(assignee, "Space", "v", "s");
         var labels = PressKeys(epic.State, "Space", "v", "s");
-        var none = PressKeys(labels.State, "Space", "v", "s");
+        var none = Run(labels.State, "lanes none");
 
         Assert.Equal(SwimlaneKind.Labels, Tab(labels.State).Swimlane);
         Assert.Equal(SwimlaneKind.Epic, Tab(epic.State).Swimlane);

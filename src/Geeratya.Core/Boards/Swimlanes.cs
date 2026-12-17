@@ -1,12 +1,15 @@
 using Geeratya.Core.Text;
+using Geeratya.Jira.Fields;
+using Geeratya.Jira.Search;
 using Geeratya.Jira.Search.Models;
 
 namespace Geeratya.Core.Boards;
 
 /// <summary>
 /// Swimlanes of the columns layout (#192). The agile API does not expose the lanes a board defines in Jira, so the
-/// lanes are Geeratya's own grouping of the loaded issues by assignee, epic or label; the layout shows one lane at a time
-/// (all its columns), and the lane can be changed with <c>]]</c> and <c>[[</c>. Pure.
+/// lanes are Geeratya's own grouping of the loaded issues by assignee, epic, label, sub-task parent, component, fix
+/// version or a custom select field (#1115); the layout shows one lane at a time (all its columns), and the lane can
+/// be changed with <c>]]</c> and <c>[[</c>. Pure.
 /// </summary>
 public static class Swimlanes
 {
@@ -16,10 +19,21 @@ public static class Swimlanes
     /// <summary>The name of the lane of issues without a label.</summary>
     public const string NoLabelName = "No label";
 
-    /// <summary>The lane key of the leftover lane (Unassigned, No epic or No label).</summary>
+    /// <summary>The name of the lane of issues that are no sub-task and no parent of a loaded sub-task.</summary>
+    public const string NoParentName = "No parent";
+
+    /// <summary>The name of the lane of issues without a component.</summary>
+    public const string NoComponentsName = "No components";
+
+    /// <summary>The name of the lane of issues without a fix version.</summary>
+    public const string NoFixVersionsName = "No fix versions";
+
+    /// <summary>The lane key of the leftover lane (Unassigned, No epic, No label and so on).</summary>
     public const string LeftoverKey = "";
 
-    /// <summary>The next grouping in the cycle none, assignee, epic, labels.</summary>
+    private const string NoValueName = "No value";
+
+    /// <summary>The next grouping in the cycle; a custom field is chosen with the picker and cycles to none.</summary>
     public static SwimlaneKind Next(SwimlaneKind kind)
     {
         return kind switch
@@ -27,27 +41,53 @@ public static class Swimlanes
             SwimlaneKind.None => SwimlaneKind.Assignee,
             SwimlaneKind.Assignee => SwimlaneKind.Epic,
             SwimlaneKind.Epic => SwimlaneKind.Labels,
+            SwimlaneKind.Labels => SwimlaneKind.Parent,
+            SwimlaneKind.Parent => SwimlaneKind.Components,
+            SwimlaneKind.Components => SwimlaneKind.FixVersions,
             _ => SwimlaneKind.None,
         };
     }
 
-    /// <summary>The words for a grouping in the status line and header.</summary>
-    public static string Label(SwimlaneKind kind)
+    /// <summary>The words for a grouping in the status line and header; a custom field is named by its field.</summary>
+    public static string Label(SwimlaneKind kind, string? fieldName = null)
     {
         return kind switch
         {
             SwimlaneKind.Assignee => "assignee",
             SwimlaneKind.Epic => "epic",
             SwimlaneKind.Labels => "labels",
+            SwimlaneKind.Parent => "sub-task parent",
+            SwimlaneKind.Components => "components",
+            SwimlaneKind.FixVersions => "fix versions",
+            SwimlaneKind.Field => string.IsNullOrWhiteSpace(fieldName) ? "field" : fieldName,
             _ => "none",
         };
     }
 
     /// <summary>
-    /// The lanes of <paramref name="rows"/> in order of first appearance, the leftover lane last. Empty for no
-    /// grouping or no rows.
+    /// The field a grouping needs read onto the rows: <c>components</c>, <c>fixVersions</c> or the chosen custom field;
+    /// null when the rows already carry what the grouping needs.
     /// </summary>
-    public static IReadOnlyList<SwimlaneLane> Lanes(SwimlaneKind kind, IReadOnlyList<IssueSummary> rows)
+    public static string? FieldIdOf(SwimlaneKind kind, GroupField? field)
+    {
+        return kind switch
+        {
+            SwimlaneKind.Components => IssueFields.Components,
+            SwimlaneKind.FixVersions => IssueFields.FixVersions,
+            SwimlaneKind.Field => field?.Id,
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// The lanes of <paramref name="rows"/> in order of first appearance, the leftover lane last. Empty for no
+    /// grouping or no rows. <paramref name="fieldName"/> names the custom field of <see cref="SwimlaneKind.Field"/>
+    /// (the leftover lane reads <c>No &lt;field&gt;</c>).
+    /// </summary>
+    public static IReadOnlyList<SwimlaneLane> Lanes(
+        SwimlaneKind kind,
+        IReadOnlyList<IssueSummary> rows,
+        string? fieldName = null)
     {
         if (kind == SwimlaneKind.None || rows.Count == 0)
         {
@@ -57,17 +97,20 @@ public static class Swimlanes
         var order = new List<string>();
         var names = new Dictionary<string, string>();
         var counts = new Dictionary<string, int>();
+        var parents = ParentKeys(kind, rows);
 
         foreach (var row in rows)
         {
-            if (kind == SwimlaneKind.Labels)
+            if (IsMultiValued(kind))
             {
-                CountLabels(row, order, names, counts);
+                CountValues(ValuesOf(kind, row), LeftoverName(kind, fieldName), order, names, counts);
 
                 continue;
             }
 
-            Count(KeyOf(kind, row), NameOf(kind, row), order, names, counts);
+            var key = KeyOf(kind, row, parents);
+
+            Count(key, NameOf(kind, row, key), order, names, counts);
         }
 
         if (order.Remove(LeftoverKey))
@@ -115,41 +158,91 @@ public static class Swimlanes
 
         var current = Current(Lanes(kind, rows), laneKey);
 
-        return current is null ? rows : [.. rows.Where(row => InLane(kind, row, current.Key))];
+        if (current is null)
+        {
+            return rows;
+        }
+
+        var parents = ParentKeys(kind, rows);
+
+        return [.. rows.Where(row => InLane(kind, row, current.Key, parents))];
     }
 
-    private static void CountLabels(
-        IssueSummary row,
+    private static bool IsMultiValued(SwimlaneKind kind)
+    {
+        return kind is SwimlaneKind.Labels or SwimlaneKind.Components or SwimlaneKind.FixVersions or SwimlaneKind.Field;
+    }
+
+    private static IReadOnlyList<string> ValuesOf(SwimlaneKind kind, IssueSummary row)
+    {
+        return kind == SwimlaneKind.Labels ? row.Labels : row.GroupValues;
+    }
+
+    private static string LeftoverName(SwimlaneKind kind, string? fieldName)
+    {
+        return kind switch
+        {
+            SwimlaneKind.Labels => NoLabelName,
+            SwimlaneKind.Components => NoComponentsName,
+            SwimlaneKind.FixVersions => NoFixVersionsName,
+            _ => string.IsNullOrWhiteSpace(fieldName) ? NoValueName : $"No {fieldName}",
+        };
+    }
+
+    /// <summary>The keys of the parents of the loaded sub-tasks, for the parent grouping only.</summary>
+    private static HashSet<string> ParentKeys(SwimlaneKind kind, IReadOnlyList<IssueSummary> rows)
+    {
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+
+        if (kind != SwimlaneKind.Parent)
+        {
+            return keys;
+        }
+
+        foreach (var row in rows)
+        {
+            if (row.Parent is { IsEpic: false } parent)
+            {
+                keys.Add(parent.Key);
+            }
+        }
+
+        return keys;
+    }
+
+    private static void CountValues(
+        IReadOnlyList<string> values,
+        string leftoverName,
         List<string> order,
         Dictionary<string, string> names,
         Dictionary<string, int> counts)
     {
         var any = false;
 
-        for (var index = 0; index < row.Labels.Count; index++)
+        for (var index = 0; index < values.Count; index++)
         {
-            var label = row.Labels[index];
+            var value = values[index];
 
-            if (!IsLabel(label) || IndexBefore(row.Labels, index, label))
+            if (!IsValue(value) || IndexBefore(values, index, value))
             {
                 continue;
             }
 
             any = true;
-            Count(label, label, order, names, counts);
+            Count(value, value, order, names, counts);
         }
 
         if (!any)
         {
-            Count(LeftoverKey, NoLabelName, order, names, counts);
+            Count(LeftoverKey, leftoverName, order, names, counts);
         }
     }
 
-    private static bool IndexBefore(IReadOnlyList<string> labels, int index, string label)
+    private static bool IndexBefore(IReadOnlyList<string> values, int index, string value)
     {
         for (var before = 0; before < index; before++)
         {
-            if (labels[before] == label)
+            if (values[before] == value)
             {
                 return true;
             }
@@ -177,36 +270,59 @@ public static class Swimlanes
         order.Add(key);
     }
 
-    private static bool InLane(SwimlaneKind kind, IssueSummary row, string laneKey)
+    private static bool InLane(SwimlaneKind kind, IssueSummary row, string laneKey, HashSet<string> parents)
     {
-        if (kind != SwimlaneKind.Labels)
+        if (!IsMultiValued(kind))
         {
-            return KeyOf(kind, row) == laneKey;
+            return KeyOf(kind, row, parents) == laneKey;
         }
+
+        var values = ValuesOf(kind, row);
 
         if (laneKey == LeftoverKey)
         {
-            return !row.Labels.Any(IsLabel);
+            return !values.Any(IsValue);
         }
 
-        return row.Labels.Contains(laneKey);
+        return values.Contains(laneKey);
     }
 
-    private static string KeyOf(SwimlaneKind kind, IssueSummary row)
+    private static string KeyOf(SwimlaneKind kind, IssueSummary row, HashSet<string> parents)
     {
-        return kind == SwimlaneKind.Assignee ? row.Assignee?.AccountId ?? LeftoverKey : row.Epic?.Key ?? LeftoverKey;
+        return kind switch
+        {
+            SwimlaneKind.Assignee => row.Assignee?.AccountId ?? LeftoverKey,
+            SwimlaneKind.Parent => ParentLaneKey(row, parents),
+            _ => row.Epic?.Key ?? LeftoverKey,
+        };
     }
 
-    private static bool IsLabel(string label)
+    // A sub-task is in the lane of its parent, and the parent's own card is in that lane too.
+    private static string ParentLaneKey(IssueSummary row, HashSet<string> parents)
     {
-        return !string.IsNullOrWhiteSpace(label);
+        if (row.Parent is { IsEpic: false } parent)
+        {
+            return parent.Key;
+        }
+
+        return parents.Contains(row.Key) ? row.Key : LeftoverKey;
     }
 
-    private static string NameOf(SwimlaneKind kind, IssueSummary row)
+    private static bool IsValue(string value)
+    {
+        return !string.IsNullOrWhiteSpace(value);
+    }
+
+    private static string NameOf(SwimlaneKind kind, IssueSummary row, string key)
     {
         if (kind == SwimlaneKind.Assignee)
         {
             return row.Assignee?.DisplayName ?? EmptyValues.Unassigned;
+        }
+
+        if (kind == SwimlaneKind.Parent)
+        {
+            return ParentName(row, key);
         }
 
         if (row.Epic is not { } epic)
@@ -215,6 +331,21 @@ public static class Swimlanes
         }
 
         return string.IsNullOrWhiteSpace(epic.Summary) ? epic.Key : $"{epic.Key} {epic.Summary}";
+    }
+
+    private static string ParentName(IssueSummary row, string key)
+    {
+        if (key == LeftoverKey)
+        {
+            return NoParentName;
+        }
+
+        if (row.Parent is { IsEpic: false } parent)
+        {
+            return string.IsNullOrWhiteSpace(parent.Summary) ? parent.Key : $"{parent.Key} {parent.Summary}";
+        }
+
+        return string.IsNullOrWhiteSpace(row.Summary) ? row.Key : $"{row.Key} {row.Summary}";
     }
 
     private static int IndexOfLane(IReadOnlyList<SwimlaneLane> lanes, SwimlaneLane lane)

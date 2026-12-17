@@ -24,6 +24,8 @@ public static class IssueFields
     public const string IssueLinks = "issuelinks";
     public const string Attachment = "attachment";
     public const string DueDate = "duedate";
+    public const string Components = "components";
+    public const string FixVersions = "fixVersions";
 
     /// <summary>The fields every list row needs, in the order they are sent.</summary>
     public static readonly IReadOnlyList<string> ListRow =

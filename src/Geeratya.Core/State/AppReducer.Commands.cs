@@ -119,6 +119,7 @@ public sealed partial class AppReducer
             _ when IsDoneCutoffCommand(text) => DoneCutoffPicker.Command(
                 normal,
                 text[PaletteCommands.DoneCutoff.Length..].Trim()),
+            _ when IsLanesCommand(text) => LaneFieldPicker.Command(normal, text[PaletteCommands.Lanes.Length..].Trim()),
             _ when IsQuickFilterCommand(text) => BoardViewOptions.FilterCommand(
                 normal,
                 text["quickfilter".Length..].Trim()),
@@ -165,6 +166,11 @@ public sealed partial class AppReducer
     {
         return text == PaletteCommands.DoneCutoff
             || text.StartsWith($"{PaletteCommands.DoneCutoff} ", StringComparison.Ordinal);
+    }
+
+    private static bool IsLanesCommand(string text)
+    {
+        return text == PaletteCommands.Lanes || text.StartsWith($"{PaletteCommands.Lanes} ", StringComparison.Ordinal);
     }
 
     private static bool IsQuickFilterCommand(string text)
