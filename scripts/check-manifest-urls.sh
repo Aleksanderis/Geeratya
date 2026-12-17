@@ -2,7 +2,7 @@
 # Fails unless every InstallerUrl in the manifests under <dir> resolves (HTTP 200 after redirects) and the downloaded
 # file's SHA256 equals the InstallerSha256 next to it (#1110: the first winget PR named a v0.1.0 that was never released).
 # Usage: scripts/check-manifest-urls.sh <manifest-dir>   (every *.installer.yaml below it is checked)
-# file:// URLs work too, which is how scripts/test-check-manifest-urls.sh runs it offline.
+# file:// URLs work too.
 set -euo pipefail
 if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then
   echo "usage: $0 <manifest-dir>" >&2

@@ -1,12 +1,7 @@
-# Steps and catch-up dispatches: docs/internal/release-checklist.md
-# Dispatch only (releases are deliberate; ci.yml runs automatically, see docs/internal/decisions.md 2026-11-09); macOS
-# bills 10x minutes, so it is built only here, never in ci.yml.
-#   Dry run (no release; archives are workflow artifacts):
-#     gh workflow run release.yml --ref main -f tag=v0.0.1-dryrun
-#   Draft release (the tag must already exist; dispatch on the tag):
-#     gh workflow run release.yml --ref v1.2.3 -f tag=v1.2.3 -f dry_run=false
-# Native AOT cannot cross-compile, so arm64 builds on native arm64 runners (free for public repos).
-# The version is the tag without the leading v, passed as -p:Version (#204).
+# Dispatch only; steps and notes: docs/internal/release-checklist.md.
+#   Dry run:  gh workflow run release.yml --ref main -f tag=v0.0.1-dryrun
+#   Release:  gh workflow run release.yml --ref v1.2.3 -f tag=v1.2.3 -f dry_run=false   (draft; the tag must exist)
+# Version = tag without the leading v, passed as -p:Version.
 name: release
 
 on:
@@ -67,13 +62,11 @@ jobs:
             exit 1
           fi
 
-      # A real release needs a green full CI run for the commit; start one when
-      # there is none (Gitunia #921). A dry run skips it.
+      # A real release needs a green full CI run for the commit; one is started if missing.
       - name: Ensure a green CI run for this commit
         if: ${{ !inputs.dry_run }}
         run: |
-          # Only a full run (ubuntu and windows jobs, all green) counts; ci.yml
-          # also accepts single-platform runs (-f os=...).
+          # Only a run with both ubuntu and windows green counts.
           for id in $(gh run list -R "$REPO" --workflow ci.yml --commit "$SHA" --status success --json databaseId --jq '.[].databaseId'); do
             jobs=$(gh run view "$id" -R "$REPO" --json jobs --jq '[.jobs[] | select(.conclusion == "success") | .name] | sort | join(",")')
             if [ "$jobs" = "ubuntu-latest,windows-latest" ]; then
@@ -141,12 +134,12 @@ jobs:
       - name: Pack
         run: scripts/package-release.sh out "$VERSION" "$PLATFORM" dist
 
-      # The acceptance is that the archive itself starts: unpack and run it.
+      # Unpack the archive and run the binary from it.
       - name: Smoke run (from the archive)
         run: |
           mkdir unpacked
           if [ "$RUNNER_OS" = "Windows" ]; then
-            # Single quotes keep bash from expanding `$env:`; PowerShell expands it.
+            # Single quotes: PowerShell, not bash, expands $env:.
             powershell.exe -NoProfile -Command 'Expand-Archive -Path "dist/geeratya-$env:VERSION-$env:PLATFORM.zip" -DestinationPath unpacked'
             unpacked/geeratya-"$VERSION"-"$PLATFORM"/geeratya.exe --version | grep -F "$VERSION"
           else
@@ -154,8 +147,7 @@ jobs:
             unpacked/geeratya-"$VERSION"-"$PLATFORM"/geeratya --version | grep -F "$VERSION"
           fi
 
-      # .deb, .rpm and Arch .pkg.tar.zst are made from the linux archive (#206, #861) and
-      # installed in a clean container each, which is the acceptance for these packages.
+      # .deb, .rpm and Arch packages come from the linux archive and are install-tested in clean containers.
       - name: Build .deb, .rpm and Arch package
         if: startsWith(matrix.platform, 'linux-')
         run: |
@@ -171,9 +163,7 @@ jobs:
           docker run --rm -v "$PWD/dist:/pkg:ro" fedora:latest sh -c \
             "rpm -i --nosignature /pkg/$(basename "$rpm") && geeratya --version | grep -F '$VERSION' && rpm -e geeratya"
 
-      # There is no official arm64 Arch image (Arch Linux ARM is a third-party port), so the
-      # aarch64 package is checked on the native arm64 runner: metadata and payload, then run
-      # the packaged binary. x86_64 gets the real `pacman -U` in the official archlinux image.
+      # x86_64 gets a real `pacman -U` here; aarch64 is checked on the arm64 runner (no official arm64 Arch image).
       - name: Install the Arch package (x86_64, archlinux container)
         if: matrix.platform == 'linux-x64'
         run: |
@@ -198,9 +188,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  # Runs when the build matrix is red too: a red macOS or arm64 leg must not hold back the x64 assets. The
-  # required legs are checked below; missing optional legs make the run red at the end, after the draft exists.
-  # "Re-run failed jobs" then rebuilds only the red legs and replaces the draft's assets (--clobber).
+  # Runs even when a build leg is red, so an optional leg cannot hold back the x64 assets (checklist, step 4).
   release:
     name: checksums and draft release
     needs: [guard, build]
@@ -221,7 +209,7 @@ jobs:
           path: dist
           merge-multiple: true
 
-      # linux-x64 and win-x64 are required (they carry the install routes); the others are optional.
+      # linux-x64 and win-x64 are required; the others are optional.
       - name: Check which legs produced an archive
         id: legs
         run: |
@@ -249,9 +237,7 @@ jobs:
           path: dist/*
           overwrite: true
 
-      # AUR, winget and Homebrew files for this release (#206). Generated only:
-      # submitting them needs the owner's accounts (docs/internal/architecture.md, Releases).
-      # They need all five archives (the formula and installer manifests name every one).
+      # AUR, winget and Homebrew files; generated only, and only when all five archives exist.
       - uses: actions/checkout@v4
         with:
           path: src
@@ -267,12 +253,11 @@ jobs:
           path: manifests
           overwrite: true
 
-      # Idempotent: a draft from an earlier (partial) run gets its assets replaced; a published release is never
-      # touched. --verify-tag fails when the tag does not exist; this never creates one.
+      # Idempotent: an existing draft gets its assets replaced; a published release is never touched; the tag is never created.
       - name: Draft release (create, or replace the assets of the existing draft)
         if: ${{ !inputs.dry_run }}
         run: |
-          # Only "release not found" means create; any other failure (5xx, rate limit) must not make a second draft.
+          # Only "release not found" creates; any other failure must not make a second draft.
           if state=$(gh release view "$TAG" -R "$REPO" --json isDraft --jq .isDraft 2>view-err.txt); then
             if [ "$state" != "true" ]; then
               echo "release $TAG is already published; refusing to change it" >&2

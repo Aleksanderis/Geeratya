@@ -1,10 +1,5 @@
-# Updates Formula/geeratya.rb in the tap Aleksanderis/homebrew-tap when a release is published (#821, #917).
-# The draft made by release.yml does not trigger it, so the archive URLs in the formula are public by then.
-# Needs the repository secret HOMEBREW_TAP_TOKEN (fine-grained PAT, contents:write on the tap repo only; owner creates
-# it, docs/internal/architecture.md, Releases). Without the secret the job ends green with a notice, so releases are not
-# blocked; with a secret but an unreachable tap (repo missing, token expired) it fails, so a stale tap is visible.
-# Pre-releases never update the tap. The tap is shared with the owner's other apps: only Formula/geeratya.rb is copied.
-# Manual run for a version: `gh workflow run homebrew.yml -f version=0.4.0` (the release v<version> must be published).
+# Updates Formula/geeratya.rb in the Homebrew tap when a release is published; pre-releases skip it.
+# Needs secret HOMEBREW_TAP_TOKEN (notes: docs/internal/release-checklist.md, "Workflow notes"). Manual: gh workflow run homebrew.yml -f version=0.4.0
 name: homebrew
 
 on:

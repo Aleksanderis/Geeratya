@@ -1,8 +1,4 @@
-# Adds every new or reopened issue to the owner's cross-repository project "Arbaiten"
-# (https://github.com/users/Aleksanderis/projects/4). The project's built-in auto-add workflow covers only
-# one repository on the free plan (it is used for Gitunia), hence this action. Issues only: a card shows its
-# linked PR, and the board's "Pull request linked to issue" workflow moves the issue (owner, 2026-11-12).
-# Secret ADD_TO_PROJECT_PAT: classic personal access token with the `project` and `repo` scopes.
+# Adds new or reopened issues (not PRs) to the owner's project board. Needs secret ADD_TO_PROJECT_PAT (classic PAT, `project` + `repo`).
 name: add-to-project
 
 on:
@@ -20,6 +16,6 @@ jobs:
         with:
           project-url: https://github.com/users/Aleksanderis/projects/4
           github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
-          # Tracking issues never go on the board (owner, 2026-11-12).
+          # Tracking issues stay off the board.
           labeled: tracking
           label-operator: NOT
