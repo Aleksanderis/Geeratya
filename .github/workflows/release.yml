@@ -190,7 +190,8 @@ jobs:
 
   # Runs even when a build leg is red or cancelled (a runner or queue problem), so an optional
   # leg cannot hold back the x64 assets (checklist, step 4). always(), not !cancelled(): when
-  # GitHub cancels a leg it could not get a runner for, !cancelled() is false and skips this job (#1129).
+  # GitHub cancels a leg it could not get a runner for, !cancelled() evidently skips this job (#1129; inferred by
+  # elimination from run 50095583695). A person cancelling the whole run after x64 uploads still gets a draft: harmless.
   # The guard and build results below still gate it; a half-cancelled run fails the required-archive check.
   release:
     name: checksums and draft release
