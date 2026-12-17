@@ -1,14 +1,18 @@
 namespace Geeratya.Core.Keymap;
 
 /// <summary>
-/// The rows of the which-key popup, from the keymap and the action titles (never hand-written). Order: the plain
-/// actions first, kept in clusters of actions that share an id prefix (<c>issue.*</c>, <c>rank.*</c>) each under a
-/// header row naming the cluster (a blank row before every header but the first) and the lone actions last under
-/// "Other", then the <c>+noun (n)</c> groups under "More"; inside each part alphabetical by label, lowercase before
-/// uppercase. The headers are left out when nothing but one part exists. Pure.
+/// The rows of the which-key popup, from the keymap and the action titles (never hand-written). With fewer than
+/// <see cref="GroupFrom"/> rows the list is flat. From there the plain actions come first in parts under a header row
+/// (a blank row before every header but the first): the <see cref="HintGroups"/> heading of the action id (Status,
+/// People, ...), else the id prefix when several actions share it (<c>rank.*</c>); lone actions go last under
+/// "Other", then the <c>+noun (n)</c> groups under "More". Parts are alphabetical, so are the rows inside a part
+/// (lowercase before uppercase). The headers are left out when nothing but one part exists. Pure.
 /// </summary>
 public static class WhichKeyBuilder
 {
+    /// <summary>The number of rows (actions and <c>+noun</c> groups) from which the popup groups under headings.</summary>
+    public const int GroupFrom = 5;
+
     private const string GroupMarker = "+";
     private const string OtherHeader = "Other";
     private const string MoreHeader = "More";
@@ -27,7 +31,7 @@ public static class WhichKeyBuilder
         CommandLevel level = CommandLevel.Advanced,
         ActionContext? context = null)
     {
-        var plain = new List<(string Prefix, WhichKeyRow Row)>();
+        var plain = new List<(string Prefix, string? Heading, WhichKeyRow Row)>();
         var groups = new List<WhichKeyRow>();
 
         foreach (var next in keymap.NextKeys(mode, pending, level, context))
@@ -42,28 +46,20 @@ public static class WhichKeyBuilder
             {
                 var title = ActionCatalog.FindTitle(next.Action) ?? next.Action;
 
-                plain.Add((PrefixOf(next.Action), new WhichKeyRow(KeyNotation.Display(next.Key), title)));
+                plain.Add((PrefixOf(next.Action), HintGroups.Of(next.Action), new WhichKeyRow(KeyNotation.Display(next.Key), title)));
             }
         }
 
-        var byPrefix = plain
-            .GroupBy(entry => entry.Prefix, StringComparer.Ordinal)
-            .Select(group => Sorted(group.Select(entry => entry.Row)))
-            .ToList();
-        var parts = byPrefix
-            .Where(cluster => cluster.Count > 1)
-            .OrderBy(cluster => cluster[0], _rowOrder)
-            .Select(cluster => new Part(GroupTitle(PrefixOfRow(plain, cluster[0])), cluster))
-            .ToList();
+        var grouped = plain.Count + groups.Count >= GroupFrom;
+        var parts = grouped
+            ? PartsOf(plain)
+            : [new Part(string.Empty, Sorted(plain.Select(entry => entry.Row)))];
 
-        var lone = Sorted(byPrefix.Where(cluster => cluster.Count == 1).Select(cluster => cluster[0]));
-
-        parts.Add(new Part(OtherHeader, lone));
         parts.Add(new Part(MoreHeader, Sorted(groups)));
         parts = [.. parts.Where(part => part.Rows.Count > 0)];
 
         var rows = new List<WhichKeyRow>();
-        var headed = parts.Count > 1;
+        var headed = grouped && parts.Count > 1;
 
         foreach (var part in parts)
         {
@@ -95,9 +91,40 @@ public static class WhichKeyBuilder
         return rows.Where(row => !row.IsBlank && !row.IsHeader).ToList();
     }
 
-    private static string PrefixOfRow(List<(string Prefix, WhichKeyRow Row)> plain, WhichKeyRow row)
+    /// <summary>
+    /// The plain actions in parts: under the action's <see cref="HintGroups"/> heading, else its id prefix when two
+    /// or more share it, the rest under "Other" (last). Parts alphabetical by heading.
+    /// </summary>
+    private static List<Part> PartsOf(List<(string Prefix, string? Heading, WhichKeyRow Row)> plain)
     {
-        return plain.First(entry => ReferenceEquals(entry.Row, row)).Prefix;
+        var prefixCount = plain
+            .Where(entry => entry.Heading is null)
+            .GroupBy(entry => entry.Prefix, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+        var named = plain
+            .Select(entry => (Name: HeadingOf(entry.Prefix, entry.Heading, prefixCount), entry.Row))
+            .ToList();
+        var parts = named
+            .Where(entry => entry.Name != OtherHeader)
+            .GroupBy(entry => entry.Name, StringComparer.Ordinal)
+            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(group => new Part(group.Key, Sorted(group.Select(entry => entry.Row))))
+            .ToList();
+        var other = named.Where(entry => entry.Name == OtherHeader).Select(entry => entry.Row);
+
+        parts.Add(new Part(OtherHeader, Sorted(other)));
+
+        return parts;
+    }
+
+    private static string HeadingOf(string prefix, string? heading, Dictionary<string, int> prefixCount)
+    {
+        if (heading is not null)
+        {
+            return heading;
+        }
+
+        return prefixCount[prefix] > 1 ? GroupTitle(prefix) : OtherHeader;
     }
 
     /// <summary>The rows without the blank separators, for a popup too short to show them.</summary>

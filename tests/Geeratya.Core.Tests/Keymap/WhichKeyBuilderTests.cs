@@ -9,12 +9,63 @@ public class WhichKeyBuilderTests
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();
 
     [Fact]
-    public void GivenSpaceI_WhenBuildingRows_ThenIssueActionsFormOneClusterInAlphabeticalOrder()
+    public void GivenSpaceI_WhenBuildingRows_ThenIssueActionsAreGroupedByPurposeAlphabetically()
     {
-        var labels = WhichKeyBuilder.Build(_keymap, InputMode.Normal, "Space i").Select(row => row.Label).ToList();
+        var rows = WhichKeyBuilder.Build(_keymap, InputMode.Normal, "Space i");
+        var headers = rows.Where(row => row.IsHeader).Select(row => row.Label).ToList();
 
-        Assert.DoesNotContain(string.Empty, labels);
-        Assert.Equal(labels.OrderBy(label => label, StringComparer.OrdinalIgnoreCase), labels);
+        Assert.Equal(["Create", "Delete", "Edit", "Links", "People", "Status"], headers);
+        Assert.Equal(
+            ["Change status"],
+            rows.SkipWhile(row => row.Label != "Status").Skip(1).TakeWhile(row => !row.IsBlank).Select(row => row.Label));
+    }
+
+    [Fact]
+    public void GivenTheHintGroups_WhenComparedWithTheCatalog_ThenEveryGroupedIdExists()
+    {
+        var ids = ActionCatalog.All.Select(definition => definition.Id).ToHashSet();
+
+        Assert.All(HintGroups.Ids, id => Assert.Contains(id, ids));
+    }
+
+    [Fact]
+    public void GivenTheDefaultKeymap_WhenListingTheIssueGroup_ThenEveryActionHasAHeading()
+    {
+        var actions = _keymap.NextKeys(InputMode.Normal, "Space i").Select(next => next.Action!);
+
+        Assert.All(actions, action => Assert.NotNull(HintGroups.Of(action)));
+    }
+
+    [Fact]
+    public void GivenAGroupedAction_WhenItsKeyIsRemapped_ThenItStaysInItsGroup()
+    {
+        var keymap = new KeymapTable(
+        [
+            new KeyBinding(InputMode.Normal, "Space i Z", "issue.transition"),
+            new KeyBinding(InputMode.Normal, "Space i a", "issue.assign"),
+            new KeyBinding(InputMode.Normal, "Space i m", "issue.assign-me"),
+            new KeyBinding(InputMode.Normal, "Space i c", "issue.create"),
+            new KeyBinding(InputMode.Normal, "Space i d", "issue.delete"),
+        ]);
+        var rows = WhichKeyBuilder.Build(keymap, InputMode.Normal, "Space i");
+
+        Assert.Equal(["Z"], rows.SkipWhile(row => row.Label != "Status").Skip(1).Select(row => row.Key));
+    }
+
+    [Fact]
+    public void GivenFewerThanFiveRows_WhenBuilding_ThenTheListIsFlat()
+    {
+        var keymap = new KeymapTable(
+        [
+            new KeyBinding(InputMode.Normal, "Space i c", "issue.create"),
+            new KeyBinding(InputMode.Normal, "Space i a", "issue.assign"),
+            new KeyBinding(InputMode.Normal, "Space i d", "issue.delete"),
+            new KeyBinding(InputMode.Normal, "Space i s", "issue.transition"),
+        ]);
+        var rows = WhichKeyBuilder.Build(keymap, InputMode.Normal, "Space i");
+
+        Assert.All(rows, row => Assert.False(row.IsHeader || row.IsBlank));
+        Assert.Equal(4, rows.Count);
     }
 
     [Fact]
@@ -98,8 +149,8 @@ public class WhichKeyBuilderTests
         [
             new KeyBinding(InputMode.Normal, "Space b", "rank.top"),
             new KeyBinding(InputMode.Normal, "Space a", "rank.bottom"),
-            new KeyBinding(InputMode.Normal, "Space c", "issue.delete"),
-            new KeyBinding(InputMode.Normal, "Space d", "issue.create"),
+            new KeyBinding(InputMode.Normal, "Space c", "issue.open-parent"),
+            new KeyBinding(InputMode.Normal, "Space d", "issue.open-in-browser"),
             new KeyBinding(InputMode.Normal, "Space z", "tab.new"),
         ]);
         var rows = WhichKeyBuilder.Build(keymap, InputMode.Normal, "Space");

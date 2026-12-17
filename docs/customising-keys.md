@@ -38,6 +38,8 @@ The file is optional. Geeratya never writes it.
 
 Your rows come first, so the hints in the status bar and the help overlay show the key you chose for an action.
 
+The popup of next keys (which-key) groups its rows under short headings (Status, People, Create, ...) when it lists five or more. The heading belongs to the action, not to the key, so a key you move stays in its group, and a new key for the same action lands there too.
+
 ## What is checked
 
 When the file is read, every row is checked. A row that is wrong is skipped, the rest still applies, and the first problem is shown in the status line (with a count of the others, `(+N more, <space>n)`, shared with the settings and theme problems found at the same start) and every problem is kept in the Messages overlay (`<space>n`):

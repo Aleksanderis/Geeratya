@@ -6,15 +6,15 @@
 |                                                                              |
 |                                                                              |
 |         +- <space> ----------------------------------------------------------+
-|         | Status                            View                             |
-|         | x         Dismiss message         r         Refresh                |
-|         | n         Message history         *         Switch command level   |
+|         | Issue                             View                             |
+|         | g         Jump to issue           r         Refresh                |
+|         | o         Open in browser         *         Switch command level   |
 |         | Menu                              l         Toggle list or columns |
 |         | a         Issue actions menu      Other                            |
 |         | A         Tab and view menu       j         Jump to row            |
-|         | Issue                             ,         Settings               |
-|         | g         Jump to issue           More                             |
-|         | o         Open in browser         i         +issue (8)             |
+|         | Status                            ,         Settings               |
+|         | x         Dismiss message         More                             |
+|         | n         Message history         i         +issue (8)             |
 |         | Tab                               v         +saved (2)             |
 |         | T         List tabs               y         +yank (3)              |
 |         | Tab       Previously active tab                                    |

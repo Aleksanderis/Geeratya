@@ -3,17 +3,17 @@
 ╭─ project = A ────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
 │  Key T Summary                                                                        Status         Assignee        │
 │  A-1 S Issue 1                                                                    ╭─ <space> ────────────────────────╮
-│                                                                                   │ Status                           │
-│                                                                                   │ x         Dismiss message        │
-│                                                                                   │ n         Message history        │
+│                                                                                   │ Issue                            │
+│                                                                                   │ g         Jump to issue          │
+│                                                                                   │ o         Open in browser        │
 │                                                                                   │                                  │
 │                                                                                   │ Menu                             │
 │                                                                                   │ a         Issue actions menu     │
 │                                                                                   │ A         Tab and view menu      │
 │                                                                                   │                                  │
-│                                                                                   │ Issue                            │
-│                                                                                   │ g         Jump to issue          │
-│                                                                                   │ o         Open in browser        │
+│                                                                                   │ Status                           │
+│                                                                                   │ x         Dismiss message        │
+│                                                                                   │ n         Message history        │
 │                                                                                   │                                  │
 │                                                                                   │ Tab                              │
 │                                                                                   │ T         List tabs              │
