@@ -132,7 +132,7 @@ There are about 15 places where a target or field id decides behaviour that belo
 - Empty placeholders in boxed forms are drawn as typed text (yellow `-`), so an empty field looks filled. Elsewhere, placeholders are grey.
 - Key labels are blue bold in footers, yellow bold (`OverlayKey`) in Help and which-key, and grey in the palette. The same `Key` role is also used for issue keys, the `> ` prompt and the profile-form caret.
 - Errors are `Error` in forms, `Warning` in the profile form and `Stale` (purple) for comment-editor warnings. The profile "test OK" message borrows `StatusDone`.
-- Confirm frames are red for delete, status and sprint complete, and yellow for unlink and rank across sections. "Jira cannot undo this." is yellow in all of them.
+- Confirm frames are red for delete, status and sprint complete, and yellow for unlink and rank across sections. "Jira cannot undo this." is yellow in all of them. (Audit history; since 2026-12-17 only really irreversible writes are red, see decisions.md.)
 - Borrowed theme slots: Accent carries 9+ meanings, including heading, key, field label, link, focus frame, Task type and In Progress. `Warn` carries typed text, the caret, key labels, warnings and Medium priority. ADF red text maps to `Error`, so it looks like an error.
 - Which-key dims the background like every other overlay (fixed in phase 1).
 - The Details dropdown has no highlighted row until you move.

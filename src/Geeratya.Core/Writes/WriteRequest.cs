@@ -63,15 +63,15 @@ public abstract record WriteRequest
     public abstract string ActionText { get; }
 
     /// <summary>
-    /// The question to ask before the write starts (what changes; a destructive dialog adds that Jira cannot undo it, so the text
-    /// never says so), or null when the write starts at once. The answer <c>y</c> runs the request again with
+    /// The question to ask before the write starts (what changes; a destructive dialog adds that Jira cannot undo
+    /// it, so the text never says so), or null when the write starts at once. The answer <c>y</c> runs the request again with
     /// <c>Confirmed</c> set.
     /// </summary>
     public virtual string? AskText => null;
 
     /// <summary>
     /// True when the Confirm dialog is red and adds "Jira cannot undo this." (the default). Writes that moving back
-    /// undoes (rank and sprint moves) say false: the dialog is yellow and makes no claim about undo (owner, 2026-12-17).
+    /// undoes (rank and sprint moves) say false: the dialog is yellow and makes no claim about undo (2026-12-17).
     /// </summary>
     public virtual bool AskDestructive => true;
 

@@ -6,7 +6,7 @@ namespace Geeratya.Core.Writes;
 /// <summary>
 /// Move issues into a sprint, or out of their sprint into the backlog when <paramref name="Target"/> is null (agile
 /// API; at most 50 keys per call, longer lists are sent in chunks by the handler). Positional like a rank: no search
-/// proves it, so the tabs that show the issues reload afterwards. More than one issue asks first (what changes, no undo claim: moving back undoes it).
+/// proves it, so the tabs that show the issues reload afterwards. More than one issue asks first.
 /// </summary>
 /// <param name="MoveKeys">The issues to move, in view order.</param>
 /// <param name="Target">The sprint to move into, null for the backlog.</param>
