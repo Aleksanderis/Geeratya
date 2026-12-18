@@ -84,6 +84,26 @@ public class LaneCrossingTests
         Assert.Equal("A-2", single.SelectedKey);
     }
 
+    [Fact]
+    public void GivenTheUnmappedColumnInOneLaneOnly_WhenPressingDownAndUp_ThenLanesWithoutItAreSkipped()
+    {
+        IReadOnlyList<IssueSummary> rows = [.. Stacked().Rows, Issue("B-9", "99", "u2", "Bo")];
+        var tab = ColumnsNavigation.Resync(Stacked() with { Rows = rows });
+        var unmapped = ColumnsNavigation.Select(tab, "B-9", "u2");
+
+        Assert.Equal(2, unmapped.Cursor!.Column);
+        Assert.Equal("B-9", Press(unmapped, ActionIds.NavigateDown, 1).SelectedKey);
+        Assert.Equal("B-9", Press(unmapped, ActionIds.NavigateUp, 1).SelectedKey);
+    }
+
+    [Fact]
+    public void GivenACardPickedUpForRank_WhenPressingDownAtTheEdge_ThenTheCursorStaysInItsLane()
+    {
+        var tab = Press(Stacked() with { RankPickup = "A-1" }, ActionIds.NavigateDown, 3);
+
+        Assert.Equal("u1", tab.Lane);
+    }
+
     private static TabState Press(TabState tab, string action, int times)
     {
         var profile = new Profile("work", "https://work.atlassian.net", "me@work.test");

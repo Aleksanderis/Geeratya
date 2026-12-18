@@ -111,6 +111,8 @@ public sealed class Glyphs
         };
 
         foreach (var character in "─━") { map[character] = '-'; }
+        // The rule of the current stacked lane (#1136) stays apart from the others without colour.
+        map['═'] = '=';
         foreach (var character in "│┃") { map[character] = '|'; }
         foreach (var character in "┌┐└┘├┤┬┴┼┏┓┗┛┣┫╭╮╰╯") { map[character] = '+'; }
 

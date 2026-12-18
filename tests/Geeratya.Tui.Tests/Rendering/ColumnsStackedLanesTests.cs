@@ -62,7 +62,9 @@ public class ColumnsStackedLanesTests
             Assert.Empty(body[region.Top - 1].PlainText.Trim());
         }
 
-        Assert.Equal("▾ Al 3 " + new string('━', Width - 7), body[regions[0].Top].PlainText);
+        Assert.Equal("▾ Al 3 " + new string('═', Width - 7), body[regions[0].Top].PlainText);
+        Assert.StartsWith("v Al 3 ===", Glyphs.ToAscii(body[regions[0].Top].PlainText), StringComparison.Ordinal);
+        Assert.StartsWith("v Bo 3 ---", Glyphs.ToAscii(body[regions[1].Top].PlainText), StringComparison.Ordinal);
         Assert.Equal("▾ Bo 3 " + new string('─', Width - 7), body[regions[1].Top].PlainText);
     }
 
