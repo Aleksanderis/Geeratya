@@ -100,8 +100,8 @@ public static partial class ColumnsNavigation
     /// <c>j</c> below the last card of a column, or <c>k</c> above the first, with stacked lanes (#1136): the same
     /// column of the next or previous lane in lane order that is not folded and has a card there, on its first (going
     /// down) or last card. Lanes not on the drawn page count too, and the ends do not wrap. Null when the key stays in
-    /// the lane, which it also does with marks (changing lanes would drop them) and with a card picked up for rank (it is
-    /// dropped in its own column).
+    /// the lane, which it also does with marks (changing lanes would drop them) and with a card picked up for rank
+    /// (it is dropped in its own column).
     /// </summary>
     private static TabState? CrossLane(TabState tab, IReadOnlyList<BoardColumnGroup> columns, ListMove move)
     {
