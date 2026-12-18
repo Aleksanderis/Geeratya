@@ -210,7 +210,7 @@ public sealed class LoadFaultTests : IDisposable
             throw new InvalidOperationException("unreadable");
         }
 
-        public Command? Faulted(Effect effect, Exception exception)
+        public Command Faulted(Effect effect, Exception exception)
         {
             return new TabsLoaded(((LoadTabsEffect)effect).Profile, RememberedTabs.Empty);
         }

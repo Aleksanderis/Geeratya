@@ -14,7 +14,7 @@ public sealed class ParentProcessWatcherTests
     public async Task GivenExitedProcess_WhenWaitingForIt_ThenWaitReturnsWithoutStopSignal()
     {
         var parent = StartShortLivedProcess();
-        using var stop = new ManualResetEventSlim();
+        var stop = new ManualResetEventSlim();
 
         var waiter = Task.Run(() => ParentProcessWatcher.WaitForStopOrParentGone(parent, stop, TimeSpan.FromMilliseconds(50)));
 
@@ -25,7 +25,7 @@ public sealed class ParentProcessWatcherTests
     [Fact]
     public async Task GivenLiveParent_WhenStopIsSet_ThenWaitReturnsOnlyThen()
     {
-        using var stop = new ManualResetEventSlim();
+        var stop = new ManualResetEventSlim();
         var waiter = Task.Run(() => ParentProcessWatcher.WaitForStopOrParentGone(Environment.ProcessId, stop, TimeSpan.FromMilliseconds(50)));
 
         await Task.Delay(300);
