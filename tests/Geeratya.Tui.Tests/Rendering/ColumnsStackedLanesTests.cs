@@ -6,6 +6,7 @@ using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
 using Geeratya.Core.Text;
 using Geeratya.Core.Views;
+using Geeratya.Core.Writes;
 using Geeratya.Jira.Boards.Models;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Tui.Rendering;
@@ -289,6 +290,35 @@ public class ColumnsStackedLanesTests
         Assert.NotEmpty(labels);
         Assert.All(labels, label => Assert.Contains($"{label.Key} ", text, StringComparison.Ordinal));
         Assert.DoesNotContain(labels, label => label.Key!.StartsWith("C-", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void GivenARunningWriteOnACardWhoseSummaryFillsItsRow_WhenRendering_ThenTheRowEndsInAnEllipsis()
+    {
+        // The summary fits the one row the card was measured with, but not behind the mark of the running write.
+        var summary = $"{new string('a', 37)} tail";
+        var rows = Rows().Select(row => row.Key == "A-1" ? row with { Summary = summary } : row).ToList();
+        var tab = ColumnsNavigation.Resync(Stacked() with { Rows = rows });
+        var operation = new Operation(
+            9,
+            new RankRequest("A-1", "A-2", true, null),
+            tab.Id,
+            OperationPhase.Sending,
+            [],
+            DateTimeOffset.UnixEpoch);
+        var state = Active(tab);
+        var busy = state with { Session = state.Session with { Operations = [operation] } };
+
+        var idle = new ColumnsBodyRenderer().Render(state, new BodyContext(_keymap), Width, Height);
+        var body = new ColumnsBodyRenderer().Render(busy, new BodyContext(_keymap), Width, Height);
+
+        Assert.Contains(idle, line => line.PlainText.Contains(summary, StringComparison.Ordinal));
+        Assert.Equal(idle.Count, body.Count);
+
+        var cut = Assert.Single(body, line => line.PlainText.Contains("… aaa", StringComparison.Ordinal));
+
+        Assert.DoesNotContain("tail", cut.PlainText, StringComparison.Ordinal);
+        Assert.Equal(2, Count(cut.PlainText, "…"));
     }
 
     private static void AssertShowsSelected(TabState tab, int width, int height)

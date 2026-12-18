@@ -232,7 +232,7 @@ public sealed record TabState(
 
     /// <summary>
     /// The cursor each lane last had while it was not the current one (stacked lanes, #891), by lane key, so a lane
-    /// keeps its own selected cards and selected cards. The current lane's cursor is <see cref="Cursor"/>.
+    /// keeps its own selected cards. The current lane's cursor is <see cref="Cursor"/>.
     /// </summary>
     public IReadOnlyDictionary<string, BoardCursor> LaneCursors { get; init; } = EmptyLaneCursors;
 
