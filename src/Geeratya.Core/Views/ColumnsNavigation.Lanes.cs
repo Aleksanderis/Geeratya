@@ -122,11 +122,7 @@ public static partial class ColumnsNavigation
     /// </summary>
     private static TabState? CrossLane(TabState tab, IReadOnlyList<BoardColumnGroup> columns, ListMove move)
     {
-        if (move is not (ListMove.Down or ListMove.Up)
-            || tab.Marks.Count > 0
-            || tab.RankPickup is not null
-            || columns.Count == 0
-            || !LaneRegions.IsStacked(tab))
+        if (move is not (ListMove.Down or ListMove.Up) || !CrossesLanes(tab, columns))
         {
             return null;
         }
@@ -155,26 +151,64 @@ public static partial class ColumnsNavigation
         {
             var key = lanes[each].Key;
 
-            if (tab.FoldedLanes.Contains(key))
+            if (!tab.FoldedLanes.Contains(key)
+                && NearestColumn(ColumnsOfLane(tab, key), cursor.Column) is { } column)
             {
-                continue;
+                return Landed(LaneRegions.Scrolled(tab) with { Cursor = cursor }, key, column, !down);
             }
-
-            var target = ColumnsOfLane(tab, key);
-
-            if (NearestColumn(target, cursor.Column) is not { } column)
-            {
-                continue;
-            }
-
-            var entered = Enter(LaneRegions.Scrolled(tab) with { Cursor = cursor }, key);
-            var hit = new BoardHit(column, down ? 0 : target[column].Rows.Count - 1);
-            var shown = ColumnsOf(entered);
-
-            return Follow(entered, shown, BoardMotion.Place(shown, entered.Cursor, entered.SelectedKey, hit, ViewOf(entered)));
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// <c>g g</c> and <c>G</c> with stacked lanes (#1141): the first card of the first open lane, or the last card of
+    /// the last, in the column <c>j</c>/<c>k</c> would take, scrolled from that end of the board so <c>g g</c> shows
+    /// the first lane header. Null when the key stays in the lane, as for <see cref="CrossLane"/> with marks or a card
+    /// picked up for rank.
+    /// </summary>
+    private static TabState? BoardEnd(TabState tab, IReadOnlyList<BoardColumnGroup> columns, ListMove move)
+    {
+        if (move is not (ListMove.Top or ListMove.Bottom) || !CrossesLanes(tab, columns))
+        {
+            return null;
+        }
+
+        var cursor = BoardMotion.Resolve(columns, tab.Cursor, tab.SelectedKey, ViewOf(tab));
+        var top = move == ListMove.Top;
+        var lanes = LanesOf(tab);
+        var ordered = top ? lanes : lanes.Reverse();
+
+        foreach (var lane in ordered)
+        {
+            if (!LaneRegions.IsFolded(tab, lane.Key)
+                && NearestColumn(ColumnsOfLane(tab, lane.Key), cursor.Column) is { } column)
+            {
+                // The document clamps the scroll: from its far end it moves only as far as the card needs.
+                var scroll = top ? 0 : int.MaxValue;
+
+                return Landed(tab with { Cursor = cursor, LaneScroll = scroll }, lane.Key, column, !top);
+            }
+        }
+
+        return null;
+    }
+
+    // Marks would be dropped by changing lanes, and a card picked up for rank is dropped in its own column.
+    private static bool CrossesLanes(TabState tab, IReadOnlyList<BoardColumnGroup> columns)
+    {
+        return tab.Marks.Count == 0 && tab.RankPickup is null && columns.Count > 0 && LaneRegions.IsStacked(tab);
+    }
+
+    // Enters the lane and puts the cursor on the first or last card of the column.
+    private static TabState Landed(TabState tab, string laneKey, int column, bool last)
+    {
+        var entered = Enter(tab, laneKey);
+        var shown = ColumnsOf(entered);
+        var hit = new BoardHit(column, last ? shown[column].Rows.Count - 1 : 0);
+        var cursor = BoardMotion.Place(shown, entered.Cursor, entered.SelectedKey, hit, ViewOf(entered));
+
+        return Follow(entered, shown, cursor);
     }
 
     /// <summary>The column with cards nearest to <paramref name="wanted"/>, the left one of two; null when none has.</summary>
