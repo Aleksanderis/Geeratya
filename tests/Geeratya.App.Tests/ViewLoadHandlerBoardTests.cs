@@ -440,8 +440,8 @@ public sealed class ViewLoadHandlerBoardTests
                 .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gcm-config"))
                 .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gcm-issues"))
                 .Reply(HttpStatusCode.OK, lanes)
-                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("search-lane-keys-gcm"))
-                .Reply(HttpStatusCode.OK, """{"isLast":true,"issues":[{"key":"GCM-4"}]}"""));
+                .Reply(HttpStatusCode.OK, """{"isLast":true,"issues":[{"key":"GCM-8"},{"key":"GCM-9"}]}""")
+                .Reply(HttpStatusCode.OK, """{"isLast":true,"issues":[{"key":"GCM-10"}]}"""));
         var opened = await OpenAsync(fixture, ViewSourceKind.Board, "4");
 
         var grouped = await GroupByQueriesAsync(fixture, opened);
@@ -451,7 +451,7 @@ public sealed class ViewLoadHandlerBoardTests
         var second = fixture.Http.Bodies.ElementAt(4);
         Assert.Contains("(priority = Highest OR labels = a) AND key in (GCM-1, ", first, StringComparison.Ordinal);
         Assert.Contains("(labels = b) AND key in (", second, StringComparison.Ordinal);
-        Assert.DoesNotContain("GCM-6,", second, StringComparison.Ordinal);
+        Assert.DoesNotContain("GCM-8,", second, StringComparison.Ordinal);
         Assert.Equal(["First", "Second", "Rest"], ColumnsNavigation.LanesOf(tab).Select(lane => lane.Name));
         Assert.Equal([2, 1], ColumnsNavigation.LanesOf(tab).Take(2).Select(lane => lane.Count));
     }
@@ -471,7 +471,7 @@ public sealed class ViewLoadHandlerBoardTests
                 .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gcm-issues"))
                 .Reply(HttpStatusCode.OK, lanes)
                 .Reply(HttpStatusCode.BadRequest, """{"errorMessages":["Error in the JQL Query"],"errors":{}}""")
-                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("search-lane-keys-gcm")));
+                .Reply(HttpStatusCode.OK, """{"isLast":true,"issues":[{"key":"GCM-8"}]}"""));
         var opened = await OpenAsync(fixture, ViewSourceKind.Board, "4");
 
         var result = await GroupByQueriesAsync(fixture, opened);

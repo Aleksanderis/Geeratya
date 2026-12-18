@@ -206,7 +206,10 @@ public static partial class ColumnsNavigation
 
     private static IReadOnlyList<BoardColumnGroup> BuildColumns(TabState tab)
     {
-        return BuildOfRows(tab, Swimlanes.Filter(tab.Swimlane, tab.Lane, tab.Rows, tab.QueryLanes?.Assignment));
+        // Without a grouping every row goes in: BoardColumns drops the hidden column itself.
+        var rows = tab.Swimlane == SwimlaneKind.None ? tab.Rows : BoardColumns.Shown(tab.Board, tab.Rows);
+
+        return BuildOfRows(tab, Swimlanes.Filter(tab.Swimlane, tab.Lane, rows, tab.QueryLanes?.Assignment));
     }
 
     private static IReadOnlyList<BoardColumnGroup> BuildOfRows(TabState tab, IReadOnlyList<IssueSummary> rows)

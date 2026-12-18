@@ -71,6 +71,24 @@ public static class BoardColumns
     }
 
     /// <summary>
+    /// The rows the columns show: <paramref name="rows"/> without those of the hidden Backlog column
+    /// (<see cref="HidesBacklogColumn"/>), the same list when there is none. Swimlanes group and count these (#1142).
+    /// </summary>
+    public static IReadOnlyList<IssueSummary> Shown(BoardConfiguration? configuration, IReadOnlyList<IssueSummary> rows)
+    {
+        if (configuration is null || !HidesBacklogColumn(configuration))
+        {
+            return rows;
+        }
+
+        var hidden = configuration.Columns[0].StatusIds;
+
+        return rows.Any(row => hidden.Contains(row.Status.Id))
+            ? [.. rows.Where(row => !hidden.Contains(row.Status.Id))]
+            : rows;
+    }
+
+    /// <summary>
     /// Groups <paramref name="rows"/> by status id into the columns of <paramref name="configuration"/>. The order
     /// of the rows is kept inside a column; a status listed in two columns belongs to the first.
     /// </summary>
