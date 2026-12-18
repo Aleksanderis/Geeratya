@@ -8,8 +8,8 @@
 │           │               │   Enter      Open issue                                                      │           │
 │           │               │   0          Go to the first column                                          │           │
 │           │               │   $          Go to the last column                                           │           │
-│           │               │   ]]         Next section or swimlane                                        │           │
-│           │               │   [[         Previous section or swimlane                                    │           │
+│           │               │   ]]         Next lane or section                                            │           │
+│           │               │   [[         Previous lane or section                                        │           │
 │           │               │   za         Expand or collapse sub-tasks                                    │           │
 │           │               │   Ctrl-h     Focus left pane  (Ctrl-Backspace, Ctrl-w h)                     │           │
 │           │               │   Ctrl-j     Focus lower pane  (Ctrl-w j)                                    │           │

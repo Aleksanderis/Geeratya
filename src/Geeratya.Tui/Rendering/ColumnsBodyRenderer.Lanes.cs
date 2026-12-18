@@ -46,7 +46,8 @@ public sealed partial class ColumnsBodyRenderer
 
     /// <summary>
     /// Stacked lanes (#891): under the strip, each drawn lane is a header row (<c>▾ Name n</c>, <c>▸</c> when folded
-    /// to the header alone, #893; bold for the current lane) and its own framed columns, in the rows <see cref="LaneRegions"/> gives. The body is padded or cut to
+    /// to the header alone, #893; see <see cref="LaneHeaderLine"/>) and its own framed columns, in the rows
+    /// <see cref="LaneRegions"/> gives, with a blank row between lanes. The body is padded or cut to
     /// <paramref name="height"/> so a host that reports another height than the tab's never gets a short frame.
     /// </summary>
     private static void AddStackedLanes(
@@ -63,7 +64,7 @@ public sealed partial class ColumnsBodyRenderer
 
         foreach (var region in LaneRegions.Regions(tab))
         {
-            var room = Math.Min(region.Rows, height - lines.Count);
+            var room = Math.Min(region.Rows, height - region.Top);
 
             if (room < LaneRegions.HeaderRows || (room == LaneRegions.HeaderRows && !region.Folded))
             {
@@ -72,6 +73,8 @@ public sealed partial class ColumnsBodyRenderer
 
             var lane = lanes.First(candidate => candidate.Key == region.Key);
 
+            // The blank row between this lane and the one above it.
+            AddBlankLines(lines, region.Top, width);
             lines.Add(LaneHeaderLine(lane, region.Key == current, region.Folded, width));
 
             if (region.Folded)
@@ -82,17 +85,36 @@ public sealed partial class ColumnsBodyRenderer
             lines.AddRange(RenderBoard(state, tab, region, context, flash, width, room - LaneRegions.HeaderRows));
         }
 
-        while (lines.Count < height)
+        AddBlankLines(lines, height, width);
+    }
+
+    private static void AddBlankLines(List<StyledLine> lines, int count, int width)
+    {
+        while (lines.Count < count)
         {
             lines.Add(new StyledLine([new StyledSpan(new string(' ', width), TextRole.Body)]));
         }
     }
 
+    /// <summary>
+    /// A lane header: the bold label and a rule to the right edge (#1136). The current lane has the accent role and
+    /// a double rule, so it stays distinct without colour; the others a plain bold label and a light rule.
+    /// </summary>
     private static StyledLine LaneHeaderLine(SwimlaneLane lane, bool current, bool folded, int width)
     {
-        var text = DisplayWidth.Fit(LaneStrip.HeaderLabel(lane, folded), width);
+        var label = DisplayWidth.Fit(LaneStrip.HeaderLabel(lane, folded), width);
+        var spans = new List<StyledSpan> { new(label, current ? TextRole.Heading : TextRole.Strong) };
+        var rule = width - TextWidth.Of(label) - 1;
 
-        return new StyledLine([new StyledSpan(text, current ? TextRole.Heading : TextRole.Muted)]);
+        if (rule > 0)
+        {
+            var mark = current ? CurrentLaneRule : LaneRule;
+
+            spans.Add(new StyledSpan(" ", TextRole.Body));
+            spans.Add(new StyledSpan(new string(mark, rule), current ? TextRole.Heading : TextRole.Border));
+        }
+
+        return StyledLines.Fit(new StyledLine(spans), width, TextRole.Body);
     }
 
     /// <summary>The cursor as drawn: no card selected, for a lane that does not hold the cursor.</summary>

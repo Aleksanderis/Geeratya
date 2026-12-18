@@ -47,7 +47,35 @@ public class ColumnsStackedLanesTests
         }
 
         Assert.Equal(TextRole.Heading, body[regions[0].Top].Spans[0].Role);
-        Assert.Equal(TextRole.Muted, body[regions[1].Top].Spans[0].Role);
+        Assert.Equal(TextRole.Strong, body[regions[1].Top].Spans[0].Role);
+    }
+
+    [Fact]
+    public void GivenStackedLanes_WhenRendering_ThenABlankRowSeparatesLanesAndOnlyTheCurrentHeaderHasAHeavyRule()
+    {
+        var tab = Stacked();
+        var body = Render(tab);
+        var regions = LaneRegions.Regions(tab);
+
+        foreach (var region in regions.Skip(1))
+        {
+            Assert.Empty(body[region.Top - 1].PlainText.Trim());
+        }
+
+        Assert.Equal("▾ Al 3 " + new string('═', Width - 7), body[regions[0].Top].PlainText);
+        Assert.StartsWith("v Al 3 ===", Glyphs.ToAscii(body[regions[0].Top].PlainText), StringComparison.Ordinal);
+        Assert.StartsWith("v Bo 3 ---", Glyphs.ToAscii(body[regions[1].Top].PlainText), StringComparison.Ordinal);
+        Assert.Equal("▾ Bo 3 " + new string('─', Width - 7), body[regions[1].Top].PlainText);
+    }
+
+    [Fact]
+    public void GivenTheGapBetweenLanes_WhenClickingIt_ThenNothingChanges()
+    {
+        var tab = Stacked();
+        var row = LaneRegions.Regions(tab)[1].Top - 1;
+
+        Assert.Same(tab, ColumnsNavigation.Place(tab, Width, 3, row));
+        Assert.False(ColumnsNavigation.IsCardAt(tab, Width, 3, row));
     }
 
     [Fact]
@@ -79,7 +107,7 @@ public class ColumnsStackedLanesTests
         Assert.Contains(current, line => line.Spans.Any(span => span.Ground == SpanGround.Selection));
         Assert.Contains(other, line => line.Spans.Any(span => span.Ground == SpanGround.Selection));
         Assert.Equal(SelectedLines(current).Count, SelectedLines(other).Count);
-        Assert.All(SelectedLines(current), row => Assert.InRange(row, 1, 13));
+        Assert.All(SelectedLines(current), row => Assert.InRange(row, 1, 12));
         Assert.All(SelectedLines(other), row => Assert.InRange(row, 15, 26));
     }
 
@@ -172,11 +200,12 @@ public class ColumnsStackedLanesTests
         Assert.Equal(Height, body.Count);
         Assert.Equal(1, regions[0].Rows);
         Assert.StartsWith("▸ Al 3", body[0].PlainText, StringComparison.Ordinal);
-        Assert.StartsWith("▾ Bo", body[1].PlainText, StringComparison.Ordinal);
-        Assert.StartsWith("╭", body[2].PlainText, StringComparison.Ordinal);
+        Assert.Empty(body[1].PlainText.Trim());
+        Assert.StartsWith("▾ Bo", body[2].PlainText, StringComparison.Ordinal);
+        Assert.StartsWith("╭", body[3].PlainText, StringComparison.Ordinal);
         Assert.DoesNotContain("A-1", string.Join('\n', body.Select(line => line.PlainText)), StringComparison.Ordinal);
-        Assert.Equal(TextRole.Heading, body[1].Spans[0].Role);
-        Assert.Equal(TextRole.Muted, body[0].Spans[0].Role);
+        Assert.Equal(TextRole.Heading, body[2].Spans[0].Role);
+        Assert.Equal(TextRole.Strong, body[0].Spans[0].Role);
     }
 
     [Theory]

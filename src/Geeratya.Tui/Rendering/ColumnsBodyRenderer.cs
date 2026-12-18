@@ -29,6 +29,8 @@ public sealed partial class ColumnsBodyRenderer : IBodyRenderer
     private const string ParentMark = "↑";
     private const string Vertical = "│";
     private const char HorizontalChar = '─';
+    private const char LaneRule = HorizontalChar;
+    private const char CurrentLaneRule = '═';
 
     public bool AppliesTo(AppState state)
     {

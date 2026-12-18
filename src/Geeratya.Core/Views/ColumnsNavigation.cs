@@ -15,6 +15,12 @@ public static partial class ColumnsNavigation
     public static TabState Move(TabState tab, ListMove move)
     {
         var columns = ColumnsOf(tab);
+
+        if (CrossLane(tab, columns, move) is { } crossed)
+        {
+            return crossed;
+        }
+
         var cursor = BoardMotion.MoveCard(columns, tab.Cursor, tab.SelectedKey, move, ViewOf(tab));
 
         return Follow(tab, columns, cursor);

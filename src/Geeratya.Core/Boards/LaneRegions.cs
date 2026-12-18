@@ -5,7 +5,8 @@ namespace Geeratya.Core.Boards;
 
 /// <summary>
 /// Where each lane's columns sit when several lanes are open at once (#891). The body under the lane strip is split
-/// equally between as many lanes as fit at <see cref="MinLaneRows"/> each; the lanes drawn are the page of that many
+/// equally between as many lanes as fit at <see cref="MinLaneRows"/> each, with <see cref="GapRows"/> blank rows
+/// between them (#1136, part of no region); the lanes drawn are the page of that many
 /// lanes holding the current one (pages of the same size from the first lane, the last page ending at the last
 /// lane), so stepping inside a page never moves the others. Without stacking, or when fewer than two lanes fit, the
 /// one current lane takes the whole body, as before. The reducer's scroll maths, the hit tests, the flash labels and
@@ -22,6 +23,9 @@ public static class LaneRegions
 
     /// <summary>The fewest rows a stacked lane takes: its header and a board of seven rows (edges and five lines).</summary>
     public const int MinLaneRows = 8;
+
+    /// <summary>The blank rows between two stacked lanes (#1136).</summary>
+    public const int GapRows = 1;
 
     /// <summary>Whether the tab draws several lanes' columns: stacking on, a grouping with at least two lanes that fit.</summary>
     public static bool IsStacked(TabState tab)
@@ -70,7 +74,9 @@ public static class LaneRegions
         return regions;
     }
 
-    /// <summary>The region holding a body row, null above or below them (the strip row, rows past the body).</summary>
+    /// <summary>
+    /// The region holding a body row, null outside them (the strip row, the gaps between lanes, rows past the body).
+    /// </summary>
     public static LaneRegion? RegionAtRow(TabState tab, int row)
     {
         foreach (var region in Regions(tab))
@@ -111,7 +117,7 @@ public static class LaneRegions
 
         // Folded lanes keep their header row; the rest of the body is shared between the open lanes.
         var open = shown - folded;
-        var available = Body(tab) - strip - folded;
+        var available = Body(tab) - strip - folded - ((shown - 1) * GapRows);
         var share = available / open;
         var extra = available % open;
         var top = strip;
@@ -121,12 +127,12 @@ public static class LaneRegions
         {
             if (IsFolded(tab, lanes[first + position].Key))
             {
-                top += HeaderRows;
+                top += HeaderRows + GapRows;
 
                 continue;
             }
 
-            top += share + (openBefore < extra ? 1 : 0);
+            top += share + (openBefore < extra ? 1 : 0) + GapRows;
             openBefore++;
         }
 
@@ -173,7 +179,7 @@ public static class LaneRegions
         // Counted with the strip's row taken: when all lanes fit that way the strip goes and they still fit.
         var available = Body(tab) - LaneStrip.Rows;
 
-        return Math.Min(laneCount, available / MinLaneRows);
+        return Math.Min(laneCount, (available + GapRows) / (MinLaneRows + GapRows));
     }
 
     private static int PageFirst(int laneCount, int shown, int index)
