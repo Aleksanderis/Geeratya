@@ -9,6 +9,8 @@ namespace Geeratya.Jira.Boards;
 /// <summary>Maps the wire shapes of the board endpoints. Pure and tolerant: a missing field is neutral.</summary>
 internal static class BoardMapper
 {
+    private const string QueryStrategy = "custom";
+
     private const string RankFieldPrefix = "customfield_";
 
     public static OffsetPage<BoardSummary> MapList(BoardWire.BoardList wire)
@@ -94,6 +96,52 @@ internal static class BoardMapper
     }
 
     /// <summary>The agile API has no <c>isLast</c>: the page ends at <c>total</c> or when empty.</summary>
+    /// <summary>
+    /// The query swimlanes of an edit model, ordered by position; empty for another strategy. Null when the shape is
+    /// not the known one (no swimlanes config, or a query lane without an id, name or position).
+    /// </summary>
+    public static IReadOnlyList<QueryLane>? MapQueryLanes(BoardWire.EditModel wire)
+    {
+        if (wire.SwimlanesConfig is not { SwimlaneStrategy: { } strategy } config)
+        {
+            return null;
+        }
+
+        if (strategy != QueryStrategy)
+        {
+            return [];
+        }
+
+        if (config.Swimlanes is not { } swimlanes)
+        {
+            return null;
+        }
+
+        var lanes = new List<QueryLane>(swimlanes.Count);
+
+        foreach (var lane in swimlanes)
+        {
+            if (lane is not { Id: { } id, Position: { } position } || string.IsNullOrWhiteSpace(lane.Name)
+                || lane.IsDefault is not { } isDefault)
+            {
+                return null;
+            }
+
+            var jql = lane.Query?.Trim() ?? string.Empty;
+
+            if (!isDefault && jql.Length == 0)
+            {
+                return null;
+            }
+
+            lanes.Add(new QueryLane(id, lane.Name.Trim(), jql, isDefault, position));
+        }
+
+        lanes.Sort(static (left, right) => left.Position.CompareTo(right.Position));
+
+        return lanes;
+    }
+
     public static IssuePage MapIssues(BoardWire.IssuePage wire, StringPool pool, IssueExtraFields? extras = null)
     {
         var items = IssueSummaryMapper.MapIssues(wire.Issues, pool, extras);

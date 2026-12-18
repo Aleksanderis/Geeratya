@@ -37,6 +37,13 @@ internal static class BoardWire
 
     internal sealed record EstimationField(string? FieldId, string? DisplayName);
 
+    /// <summary>The part of the board's edit model (greenhopper, undocumented) that holds the swimlanes (#1134).</summary>
+    internal sealed record EditModel(SwimlanesConfig? SwimlanesConfig);
+
+    internal sealed record SwimlanesConfig(string? SwimlaneStrategy, List<Swimlane?>? Swimlanes);
+
+    internal sealed record Swimlane(long? Id, string? Name, string? Query, bool? IsDefault, int? Position);
+
     internal sealed record QuickFilterList(
         List<QuickFilterItem>? Values,
         int? StartAt,

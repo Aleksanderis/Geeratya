@@ -1,0 +1,29 @@
+{
+  "id": 4,
+  "name": "GCM board",
+  "canEdit": true,
+  "swimlanesConfig": {
+    "canEdit": true,
+    "rapidViewId": 4,
+    "swimlaneStrategy": "custom",
+    "swimlanes": [
+      {
+        "description": "All issues with the highest priority.",
+        "id": 3,
+        "isDefault": false,
+        "name": "Expedite",
+        "position": 0,
+        "query": "priority = Highest"
+      },
+      {
+        "description": "",
+        "id": 4,
+        "isDefault": true,
+        "name": "Everything Else",
+        "position": 1,
+        "query": ""
+      }
+    ]
+  },
+  "showEpicAsPanel": false
+}

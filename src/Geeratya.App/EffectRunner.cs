@@ -177,7 +177,8 @@ public sealed class EffectRunner : IDisposable
     {
         AddAsync<LoadViewPageEffect>((effect, active) => _viewLoads.StartAsync(effect, CacheOf(active)));
         AddAsync<LoadQuickFiltersEffect>((effect, _) => _viewLoads.StartQuickFiltersAsync(effect));
-        AddAsync<LoadLaneFieldsEffect>((effect, _) => _viewLoads.StartLaneFieldsAsync(effect));
+        AddAsync<LoadQueryLanesEffect>((effect, _) => _viewLoads.StartQueryLanesAsync(effect));
+        AddAsync<MatchQueryLanesEffect>((effect, _) => _viewLoads.StartQueryMatchAsync(effect));
         AddAsync<LoadIssueDetailEffect>((effect, active) => _detailLoads.StartAsync(effect, CacheOf(active)));
         AddAsync<LoadIssueCommentsEffect>((effect, active) => _detailLoads.StartAsync(effect, CacheOf(active)));
         AddAsync<LoadRemoteLinksEffect>((effect, active) => _detailLoads.StartAsync(effect, CacheOf(active)));

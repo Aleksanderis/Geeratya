@@ -55,9 +55,9 @@ public static class PaletteCommands
             "Choose how long a Kanban board keeps Done issues for this tab (auto follows Jira)"),
         new(
             Lanes,
-            "lanes [none|assignee|epic|labels|parent|components|versions|<field>]",
+            "lanes [none|assignee|epic|labels|parent|components|versions|queries]",
             "Group the board columns into lanes by assignee, epic, labels, sub-task parent, components, fix versions "
-            + "or a custom select field"),
+            + "or the board's query lanes"),
         new(Edit, "edit", "Edit the fields of the selected or shown issue (field form)"),
         new(Status, "status [next|prev]", "Change the status of the selected or shown issue; next or prev moves the card a column"),
         new(Labels, "labels", "Edit the labels of the selected or shown issue (field form)"),

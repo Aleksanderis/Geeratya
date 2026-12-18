@@ -85,11 +85,21 @@ public static partial class ViewReducer
         }
 
         var labelled = DetailReducer.WithEstimateLabel(
-            tab with { Board = configured.Configuration },
+            tab with { Board = configured.Configuration, QueryLanes = Reread(tab) },
             DetailSize.Columns(state),
             DetailSize.ListRows(state, tab));
 
         return Replace(state, labelled);
+    }
+
+    // A reload by hand reads the board again, so its query lanes are read again too (#1134).
+    private static QueryLaneState? Reread(TabState tab)
+    {
+        var byHand = tab.Load is Loading { Reason: LoadReason.Refresh or LoadReason.Retry };
+
+        return byHand && tab.QueryLanes is { Phase: QueryLanePhase.Loaded or QueryLanePhase.Failed } lanes
+            ? lanes with { Phase = QueryLanePhase.Stale }
+            : tab.QueryLanes;
     }
 
     /// <summary>
@@ -198,7 +208,6 @@ public static partial class ViewReducer
                     Restored = true,
                     ActiveQuickFilters = entry.QuickFilters,
                     Swimlane = entry.Swimlane,
-                    SwimlaneField = entry.SwimlaneField,
                     Lane = entry.Lane,
                     Name = entry.Name,
                     DoneCutoffChoice = entry.DoneCutoff,

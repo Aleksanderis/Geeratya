@@ -159,7 +159,7 @@ internal static class IssueSummaryMapper
     }
 
     /// <summary>
-    /// The option, component or version texts of the field a grouping asked for; empty for none or another shape.
+    /// The component or version names of the field a grouping asked for; empty for none or another shape.
     /// </summary>
     internal static IReadOnlyList<string> MapGroupValues(
         Dictionary<string, ExtraValue>? extra,
@@ -167,7 +167,7 @@ internal static class IssueSummaryMapper
         StringPool pool)
     {
         if (fieldId is null || extra is null || !extra.TryGetValue(fieldId, out var field)
-            || field.Options is not { } texts)
+            || field.Names is not { } texts)
         {
             return _noGroupValues;
         }

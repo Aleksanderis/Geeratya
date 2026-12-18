@@ -3,7 +3,6 @@ using Geeratya.Core.Detail;
 using Geeratya.Core.Forms;
 using Geeratya.Core.Panes;
 using Geeratya.Jira.Boards.Models;
-using Geeratya.Jira.Fields;
 using Geeratya.Jira.Paging;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Sprints.Models;
@@ -193,19 +192,10 @@ public sealed record TabState(
     public SwimlaneKind Swimlane { get; init; }
 
     /// <summary>
-    /// The custom select-type field the lanes group by while <see cref="Swimlane"/> is <see cref="SwimlaneKind.Field"/>
-    /// (#1115); null for every other grouping. Remembered with the tab.
+    /// The board's query lanes and each card's lane (#1134); null until the grouping picker or a queries grouping
+    /// asks for them. Not remembered across runs.
     /// </summary>
-    public GroupField? SwimlaneField { get; init; }
-
-    /// <summary>
-    /// The site's custom fields a board can be grouped by, read the first time the field picker opens
-    /// (<c>view.swimlane-field</c>); empty until <see cref="LaneFieldsKnown"/>.
-    /// </summary>
-    public IReadOnlyList<GroupField> LaneFields { get; init; } = [];
-
-    /// <summary>The site's fields were read, so an empty <see cref="LaneFields"/> means the site has none.</summary>
-    public bool LaneFieldsKnown { get; init; }
+    public QueryLaneState? QueryLanes { get; init; }
 
     /// <summary>
     /// The keys of the cards whose sub-task list is expanded in the columns layout (<c>z a</c>, #520); kept per tab.

@@ -1,7 +1,6 @@
 using Geeratya.Core.Boards;
 using Geeratya.Core.State;
 using Geeratya.Jira.Boards.Models;
-using Geeratya.Jira.Fields;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Sprints.Models;
 using Geeratya.Jira.Transport;
@@ -73,15 +72,23 @@ public sealed record QuickFiltersLoaded(
     string? Failure = null) : ViewCommand;
 
 /// <summary>
-/// The custom fields a board can be grouped by arrived (<see cref="LoadLaneFieldsEffect"/>). <paramref name="Apply"/>
-/// says the field picker started the lookup, so it opens now; <paramref name="Failure"/> is the text for the status
-/// line when the lookup failed.
+/// The query swimlanes of the tab's board arrived (<see cref="LoadQueryLanesEffect"/>); <paramref name="Failure"/> is
+/// the text for the status line when the read failed.
 /// </summary>
-public sealed record LaneFieldsLoaded(
+public sealed record QueryLanesLoaded(TabId Tab, IReadOnlyList<QueryLane> Lanes, string? Failure = null)
+    : ViewCommand;
+
+/// <summary>
+/// The lane of the cards arrived (<see cref="MatchQueryLanesEffect"/>), for the rows it was asked with.
+/// <paramref name="LaneOfIssue"/> names the lane id of every matched issue key; <paramref name="Warning"/> says which
+/// lane query was refused, <paramref name="Failure"/> that nothing could be matched.
+/// </summary>
+public sealed record QueryLanesMatched(
     TabId Tab,
-    IReadOnlyList<GroupField> Fields,
-    bool Apply,
-    string? Failure = null) : ViewCommand;
+    IReadOnlyList<IssueSummary> Rows,
+    IReadOnlyDictionary<string, long> LaneOfIssue,
+    string? Failure = null,
+    string? Warning = null) : ViewCommand;
 
 /// <summary>
 /// The sprint a Sprint view shows arrived (null: the board has no active sprint; <paramref name="LookupFailed"/> when the lookup failed instead), after the

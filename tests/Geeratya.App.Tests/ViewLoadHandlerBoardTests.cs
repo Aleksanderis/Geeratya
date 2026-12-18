@@ -392,26 +392,112 @@ public sealed class ViewLoadHandlerBoardTests
     }
 
     [Fact]
-    public async Task GivenTheFieldPicker_WhenItOpens_ThenTheSiteFieldsAreReadOnceAndOffered()
+    public async Task GivenTheGroupingPicker_WhenItOpensOnABoardWithQueryLanes_ThenTheyAreReadAndOffered()
     {
-        const string fields = """
-            [{"id":"customfield_10042","name":"Agent",
-              "schema":{"custom":"com.atlassian.jira.plugin.system.customfieldtypes:select"}},
-             {"id":"summary","name":"Summary","schema":{"type":"string"}}]
+        using var fixture = await ConnectedAsync(
+            http => http
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gcm-config"))
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gcm-issues"))
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gcm-editmodel")));
+        var opened = await OpenAsync(fixture, ViewSourceKind.Board, "4");
+
+        var result = await RunAsync(fixture, opened, new KeyPressed("Space"), new KeyPressed("v"), new KeyPressed("g"));
+
+        Assert.Equal("/rest/greenhopper/1.0/rapidviewconfig/editmodel.json", fixture.Path(2));
+        Assert.Contains("rapidViewId=4", fixture.Query(2), StringComparison.Ordinal);
+        Assert.Equal(3, fixture.Http.Requests.Count);
+        Assert.Equal(InputMode.Command, result.Mode);
+        Assert.Equal("Lanes by: queries", LanePicker.Rows(result)[^1].Title);
+    }
+
+    [Fact]
+    public async Task GivenATeamManagedBoard_WhenTheGroupingPickerOpens_ThenQueriesIsNotOffered()
+    {
+        using var fixture = await ConnectedAsync(
+            http => http
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gtm-config"))
+                .Reply(HttpStatusCode.BadRequest, NoSprints)
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gtm-issues"))
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gtm-editmodel")));
+        var opened = await OpenAsync(fixture, ViewSourceKind.Board, "3");
+
+        var result = await RunAsync(fixture, opened, new KeyPressed("Space"), new KeyPressed("v"), new KeyPressed("g"));
+
+        Assert.Equal("Lanes by: fix versions", LanePicker.Rows(result)[^1].Title);
+    }
+
+    [Fact]
+    public async Task GivenQueryLanes_WhenGroupingByThem_ThenEachLaneQueryRunsOverTheCardsLeftAndTheFirstMatchWins()
+    {
+        const string lanes = """
+            {"swimlanesConfig":{"swimlaneStrategy":"custom","swimlanes":[
+              {"id":9,"name":"Rest","query":"","isDefault":true,"position":2},
+              {"id":8,"name":"Second","query":"labels = b","isDefault":false,"position":1},
+              {"id":7,"name":"First","query":"priority = Highest OR labels = a","isDefault":false,"position":0}]}}
             """;
         using var fixture = await ConnectedAsync(
             http => http
                 .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gcm-config"))
                 .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gcm-issues"))
-                .Reply(HttpStatusCode.OK, fields));
+                .Reply(HttpStatusCode.OK, lanes)
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("search-lane-keys-gcm"))
+                .Reply(HttpStatusCode.OK, """{"isLast":true,"issues":[{"key":"GCM-4"}]}"""));
         var opened = await OpenAsync(fixture, ViewSourceKind.Board, "4");
 
-        var result = await RunAsync(fixture, opened, new KeyPressed("Space"), new KeyPressed("v"), new KeyPressed("g"));
+        var grouped = await GroupByQueriesAsync(fixture, opened);
 
-        Assert.Contains("/rest/api/3/field", fixture.Path(2), StringComparison.Ordinal);
-        Assert.Equal("customfield_10042", Assert.Single(result.Session.Tabs[0].LaneFields).Id);
-        Assert.Equal(InputMode.Command, result.Mode);
-        Assert.Equal(LaneFieldPicker.Prefix, result.PaletteText);
+        var tab = grouped.Session.Tabs[0];
+        var first = fixture.Http.Bodies.ElementAt(3);
+        var second = fixture.Http.Bodies.ElementAt(4);
+        Assert.Contains("(priority = Highest OR labels = a) AND key in (GCM-1, ", first, StringComparison.Ordinal);
+        Assert.Contains("(labels = b) AND key in (", second, StringComparison.Ordinal);
+        Assert.DoesNotContain("GCM-6,", second, StringComparison.Ordinal);
+        Assert.Equal(["First", "Second", "Rest"], ColumnsNavigation.LanesOf(tab).Select(lane => lane.Name));
+        Assert.Equal([2, 1], ColumnsNavigation.LanesOf(tab).Take(2).Select(lane => lane.Count));
+    }
+
+    [Fact]
+    public async Task GivenARefusedLaneQuery_WhenMatching_ThenTheOtherLanesStillShowAndTheStatusNamesTheLane()
+    {
+        const string lanes = """
+            {"swimlanesConfig":{"swimlaneStrategy":"custom","swimlanes":[
+              {"id":7,"name":"Broken","query":"nonsense","isDefault":false,"position":0},
+              {"id":8,"name":"Second","query":"labels = b","isDefault":false,"position":1},
+              {"id":9,"name":"Rest","query":"","isDefault":true,"position":2}]}}
+            """;
+        using var fixture = await ConnectedAsync(
+            http => http
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gcm-config"))
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gcm-issues"))
+                .Reply(HttpStatusCode.OK, lanes)
+                .Reply(HttpStatusCode.BadRequest, """{"errorMessages":["Error in the JQL Query"],"errors":{}}""")
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("search-lane-keys-gcm")));
+        var opened = await OpenAsync(fixture, ViewSourceKind.Board, "4");
+
+        var result = await GroupByQueriesAsync(fixture, opened);
+
+        var tab = result.Session.Tabs[0];
+        Assert.Contains("Broken", result.Message, StringComparison.Ordinal);
+        Assert.Equal(["Second", "Rest"], ColumnsNavigation.LanesOf(tab).Select(lane => lane.Name));
+    }
+
+    [Fact]
+    public async Task GivenTheSwimlanesEndpointFails_WhenGroupingByQueries_ThenEveryCardStaysAndTheStatusSaysWhy()
+    {
+        using var fixture = await ConnectedAsync(
+            http => http
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("board-gcm-config"))
+                .Reply(HttpStatusCode.OK, BoardFixtureFiles.Read("rows-gcm-issues"))
+                .Reply(HttpStatusCode.NotFound, NotFound));
+        var opened = await OpenAsync(fixture, ViewSourceKind.Board, "4");
+
+        var result = await GroupByQueriesAsync(fixture, opened);
+
+        var tab = result.Session.Tabs[0];
+        Assert.Contains("Query lanes unavailable", result.Message, StringComparison.Ordinal);
+        Assert.Empty(ColumnsNavigation.LanesOf(tab));
+        Assert.Equal(tab.Rows.Count, GroupOf(tab).Columns.Sum(column => column.Rows.Count));
+        Assert.Equal(3, fixture.Http.Requests.Count);
     }
 
     private static BoardColumnGroups GroupOf(TabState tab)
@@ -460,9 +546,14 @@ public sealed class ViewLoadHandlerBoardTests
                 await fixture.Handler.StartQuickFiltersAsync(effect);
             }
 
-            foreach (var effect in result.Effects.OfType<LoadLaneFieldsEffect>())
+            foreach (var effect in result.Effects.OfType<LoadQueryLanesEffect>())
             {
-                await fixture.Handler.StartLaneFieldsAsync(effect);
+                await fixture.Handler.StartQueryLanesAsync(effect);
+            }
+
+            foreach (var effect in result.Effects.OfType<MatchQueryLanesEffect>())
+            {
+                await fixture.Handler.StartQueryMatchAsync(effect);
             }
 
             foreach (var posted in fixture.Posted)
@@ -472,6 +563,14 @@ public sealed class ViewLoadHandlerBoardTests
         }
 
         return state;
+    }
+
+    /// <summary>Types <c>:lanes queries</c> and runs everything that follows.</summary>
+    private static Task<AppState> GroupByQueriesAsync(Fixture fixture, AppState state)
+    {
+        var keys = ":lanes queries".Select(character => character == ' ' ? "Space" : $"{character}").Append("Enter");
+
+        return RunAsync(fixture, state, [.. keys.Select(key => new KeyPressed(key))]);
     }
 
     private static async Task<Fixture> ConnectedAsync(Action<ScriptedJiraHandler> script)

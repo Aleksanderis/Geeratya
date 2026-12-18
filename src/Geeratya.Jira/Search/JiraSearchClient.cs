@@ -22,6 +22,8 @@ public sealed class JiraSearchClient(JiraTransport transport)
 
     private const string PageExpiredMessage = "The page expired, reload the results.";
 
+    private static readonly IReadOnlyList<string> _keyOnly = [WireNames.Key];
+
     /// <summary>Loads one page. Pass the previous page's <c>Next</c> to continue, null for the first page.</summary>
     public async Task<JiraResult<IssuePage>> SearchAsync(
         IssueSearchQuery query,
@@ -39,6 +41,45 @@ public sealed class JiraSearchClient(JiraTransport transport)
         }
 
         return JiraResults.Success(IssueSummaryMapper.MapPage(result.Value, transport.Strings, query.Extras));
+    }
+
+    /// <summary>
+    /// The keys of every issue that matches, all pages: the cheap form of a search when only membership matters
+    /// (<c>fields=key</c>, no rows mapped). Posted, so a long key list in the JQL is fine.
+    /// </summary>
+    public async Task<JiraResult<IReadOnlyList<string>>> SearchKeysAsync(
+        string jql,
+        CancellationToken cancellationToken,
+        JiraPriority priority = JiraPriority.User)
+    {
+        var keys = new List<string>();
+        string? token = null;
+
+        do
+        {
+            var body = new SearchWire.Body(jql, MaxPageSize, _keyOnly, token);
+            var json = JsonSerializer.Serialize(body, SearchJsonContext.Default.Body);
+            var request = JiraRequest.PostSearch(SearchPath, json) with { Priority = priority };
+            var result = await transport.SendAsync(request, SearchJsonContext.Default.Response, cancellationToken);
+
+            if (!result.IsSuccess)
+            {
+                return JiraResults.Failure<IReadOnlyList<string>>(result.Error);
+            }
+
+            foreach (var issue in result.Value.Issues?.OfType<SearchWire.Issue>() ?? [])
+            {
+                if (issue.Key is { Length: > 0 } key)
+                {
+                    keys.Add(key);
+                }
+            }
+
+            token = result.Value.IsLast ? null : result.Value.NextPageToken;
+        }
+        while (token is not null);
+
+        return JiraResults.Success<IReadOnlyList<string>>(keys);
     }
 
     /// <summary>The approximate number of matches, good for an "about N" label only.</summary>

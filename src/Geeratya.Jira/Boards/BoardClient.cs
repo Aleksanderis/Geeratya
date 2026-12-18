@@ -10,7 +10,8 @@ namespace Geeratya.Jira.Boards;
 /// <summary>
 /// Reads boards over the agile API (<c>/rest/agile/1.0/</c>): list, one board, configuration, board issues and
 /// backlog. Reads only. Sprint endpoints are deliberately absent: a Kanban board answers them with 400, and Scrum
-/// sprints belong to a later milestone. The backlog is whatever the endpoint returns for the board kind.
+/// sprints belong to a later milestone. The backlog is whatever the endpoint returns for the board kind. The one
+/// undocumented endpoint is the greenhopper edit model, read only for the board's query swimlanes (#1134).
 /// </summary>
 public sealed class BoardClient(JiraTransport transport)
 {
@@ -20,11 +21,16 @@ public sealed class BoardClient(JiraTransport transport)
     private const string BacklogSuffix = "backlog";
     private const string QuickFilterSuffix = "quickfilter";
 
+    /// <summary>The undocumented endpoint of the board's swimlanes (decisions.md, 2026-12-18).</summary>
+    public const string EditModelPath = "/rest/greenhopper/1.0/rapidviewconfig/editmodel.json";
+
     /// <summary>The most pages of quick filters read for one board.</summary>
     public const int MaxQuickFilterPages = 10;
 
     /// <summary>The largest <c>maxResults</c> the agile API echoes back; larger values are clamped.</summary>
     public const int MaxPageSize = 5000;
+
+    private const string UnknownSwimlanesMessage = "Jira answered the board's swimlanes in an unknown shape.";
 
     public async Task<JiraResult<OffsetPage<BoardSummary>>> ListBoardsAsync(
         BoardListQuery query,
@@ -124,6 +130,30 @@ public sealed class BoardClient(JiraTransport transport)
         filters.Sort(static (left, right) => left.Position.CompareTo(right.Position));
 
         return JiraResults.Success<IReadOnlyList<QuickFilter>>(filters);
+    }
+
+    /// <summary>
+    /// The board's query swimlanes in position order; empty when its lanes are not by query (the company-managed
+    /// "Queries" strategy) as on every team-managed board. A reply of another shape is an
+    /// <see cref="JiraErrorKind.InvalidResponse"/> failure: the endpoint is undocumented and may change. Reads only.
+    /// </summary>
+    public async Task<JiraResult<IReadOnlyList<QueryLane>>> GetQueryLanesAsync(
+        long boardId,
+        CancellationToken cancellationToken,
+        JiraPriority priority = JiraPriority.User)
+    {
+        var request = JiraRequest.Get($"{EditModelPath}?rapidViewId={Number(boardId)}") with { Priority = priority };
+        var result = await transport.SendAsync(request, BoardJsonContext.Default.EditModel, cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return JiraResults.Failure<IReadOnlyList<QueryLane>>(result.Error);
+        }
+
+        return BoardMapper.MapQueryLanes(result.Value) is { } lanes
+            ? JiraResults.Success(lanes)
+            : JiraResults.Failure<IReadOnlyList<QueryLane>>(
+                new JiraError(JiraErrorKind.InvalidResponse, null, UnknownSwimlanesMessage));
     }
 
     /// <summary>Loads one page of everything the board shows. Pass the previous <c>Next</c>, null for first.</summary>

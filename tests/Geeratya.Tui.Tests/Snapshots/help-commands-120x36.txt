@@ -22,10 +22,10 @@
 │           │               │   :donecutoff [auto|1w|2w|3w|4w|all]                                         │           │
 │           │               │       Choose how long a Kanban board keeps Done issues for this tab (auto    │           │
 │           │               │              follows Jira)                                                   │           │
-│           │               │   :lanes [none|assignee|epic|labels|parent|components|versions|<field>]      │           │
+│           │               │   :lanes [none|assignee|epic|labels|parent|components|versions|queries]      │           │
 │           │               │       Group the board columns into lanes by assignee, epic, labels,          │           │
-│           │               │              sub-task parent, components, fix versions or a custom select    │           │
-│           │               │              field                                                           │           │
+│           │               │              sub-task parent, components, fix versions or the board's query  │           │
+│           │               │              lanes                                                           │           │
 │           │               │   :edit                                                                      │           │
 │           │               │       Edit the fields of the selected or shown issue (field form)            │           │
 │           │               │   :status [next|prev]                                                       ▼│           │

@@ -1,7 +1,6 @@
 using Geeratya.Core.Boards;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
-using Geeratya.Jira.Fields;
 
 namespace Geeratya.Core.Startup;
 
@@ -36,9 +35,7 @@ public sealed record RememberedTabs(IReadOnlyList<RememberedTab> Items, int Acti
                 tab.Swimlane == SwimlaneKind.None ? null : tab.Lane,
                 tab.Name,
                 tab.DoneCutoffChoice,
-                tab is { Swimlane: not SwimlaneKind.None, StackLanes: true } ? true : null,
-                tab.Swimlane == SwimlaneKind.Field ? tab.SwimlaneField?.Id : null,
-                tab.Swimlane == SwimlaneKind.Field ? tab.SwimlaneField?.Name : null))
+                tab is { Swimlane: not SwimlaneKind.None, StackLanes: true } ? true : null))
             .ToArray();
 
         var active = session.Tabs.ToList().FindIndex(tab => tab.Id == session.Active);
@@ -113,8 +110,6 @@ public sealed record RememberedTabs(IReadOnlyList<RememberedTab> Items, int Acti
             && left.Name == right.Name
             && left.DoneCutoff == right.DoneCutoff
             && left.Stacked == right.Stacked
-            && left.LaneField == right.LaneField
-            && left.LaneFieldName == right.LaneFieldName
             && (left.QuickFilters ?? []).SequenceEqual(right.QuickFilters ?? []);
     }
 
@@ -127,11 +122,6 @@ public sealed record RememberedTabs(IReadOnlyList<RememberedTab> Items, int Acti
         }
 
         var swimlane = TryParse<SwimlaneKind>(tab.Swimlane, out var kind) ? kind : SwimlaneKind.None;
-        var field = ValidField(tab);
-
-        // A custom field grouping without its field (a file edited by hand) cannot be shown: no grouping.
-        swimlane = swimlane == SwimlaneKind.Field && field is null ? SwimlaneKind.None : swimlane;
-
         return new RestoredTab(
             new ViewDefinition(source, tab.SourceValue, layout, tab.Title ?? tab.SourceValue),
             tab.QuickFilters ?? [],
@@ -139,22 +129,7 @@ public sealed record RememberedTabs(IReadOnlyList<RememberedTab> Items, int Acti
             swimlane == SwimlaneKind.None ? null : tab.Lane,
             TabNames.Clean(tab.Name),
             ValidChoice(tab.DoneCutoff),
-            swimlane != SwimlaneKind.None && tab.Stacked == true,
-            swimlane == SwimlaneKind.Field ? field : null);
-    }
-
-    private static GroupField? ValidField(RememberedTab tab)
-    {
-        if (string.IsNullOrWhiteSpace(tab.LaneField) || tab.LaneField.Length > MaxValueLength)
-        {
-            return null;
-        }
-
-        var name = string.IsNullOrWhiteSpace(tab.LaneFieldName) || tab.LaneFieldName.Length > MaxValueLength
-            ? tab.LaneField
-            : tab.LaneFieldName;
-
-        return new GroupField(tab.LaneField, name);
+            swimlane != SwimlaneKind.None && tab.Stacked == true);
     }
 
     // A choice from a file is one the picker offers; anything else follows Jira.

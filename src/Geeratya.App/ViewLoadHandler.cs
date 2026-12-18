@@ -50,7 +50,7 @@ public sealed partial class ViewLoadHandler
         var local = Task.CompletedTask;
 
         // The cache holds the board as a whole, so a load narrowed by quick filters never reads it; nor does one that
-        // asks for a grouping field (components, fix versions, a custom field), which the cached rows do not carry.
+        // asks for a grouping field (components, fix versions), which the cached rows do not carry.
         if (cache is not null && effect.Reason == LoadReason.Open && effect.Cursor is null && effect.ExtraJql is null
             && effect.GroupFieldId is null)
         {

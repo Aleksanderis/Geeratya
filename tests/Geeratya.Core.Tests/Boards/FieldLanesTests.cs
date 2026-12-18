@@ -1,5 +1,4 @@
 using Geeratya.Core.Boards;
-using Geeratya.Jira.Fields;
 using Geeratya.Jira.Search.Models;
 
 namespace Geeratya.Core.Tests.Boards;
@@ -37,17 +36,6 @@ public class FieldLanesTests
     }
 
     [Fact]
-    public void GivenACustomField_WhenGroupingByIt_ThenTheLeftoverLaneIsNamedAfterTheField()
-    {
-        var rows = new[] { Row("A-1", values: ["Alpha"]), Row("A-2", values: [" "]) };
-
-        var lanes = Swimlanes.Lanes(SwimlaneKind.Field, rows, "Agent");
-
-        Assert.Equal(["Alpha", "No Agent"], lanes.Select(lane => lane.Name));
-        Assert.Equal(["A-2"], Swimlanes.Filter(SwimlaneKind.Field, "", rows).Select(row => row.Key));
-    }
-
-    [Fact]
     public void GivenSubtasksAndTheirParent_WhenGroupingByParent_ThenTheParentCardIsInItsOwnLane()
     {
         var rows = new[]
@@ -71,14 +59,11 @@ public class FieldLanesTests
     [Fact]
     public void GivenAGrouping_WhenAskingForTheFieldToLoad_ThenOnlyFieldGroupingsNameOne()
     {
-        var field = new GroupField("customfield_10042", "Agent");
-
-        Assert.Equal("components", Swimlanes.FieldIdOf(SwimlaneKind.Components, null));
-        Assert.Equal("fixVersions", Swimlanes.FieldIdOf(SwimlaneKind.FixVersions, null));
-        Assert.Equal("customfield_10042", Swimlanes.FieldIdOf(SwimlaneKind.Field, field));
-        Assert.Null(Swimlanes.FieldIdOf(SwimlaneKind.Field, null));
-        Assert.Null(Swimlanes.FieldIdOf(SwimlaneKind.Labels, field));
-        Assert.Null(Swimlanes.FieldIdOf(SwimlaneKind.Parent, field));
+        Assert.Equal("components", Swimlanes.FieldIdOf(SwimlaneKind.Components));
+        Assert.Equal("fixVersions", Swimlanes.FieldIdOf(SwimlaneKind.FixVersions));
+        Assert.Null(Swimlanes.FieldIdOf(SwimlaneKind.Labels));
+        Assert.Null(Swimlanes.FieldIdOf(SwimlaneKind.Parent));
+        Assert.Null(Swimlanes.FieldIdOf(SwimlaneKind.Queries));
     }
 
     private static IssueSummary Row(string key, string[]? values = null, IssueParent? parent = null)

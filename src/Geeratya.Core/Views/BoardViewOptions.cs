@@ -1,7 +1,6 @@
 using Geeratya.Core.Boards;
 using Geeratya.Core.State;
 using Geeratya.Jira.Boards.Models;
-using Geeratya.Jira.Fields;
 
 namespace Geeratya.Core.Views;
 
@@ -137,7 +136,7 @@ public static class BoardViewOptions
             return null;
         }
 
-        var lanes = Swimlanes.Lanes(tab.Swimlane, tab.Rows, tab.SwimlaneField?.Name);
+        var lanes = ColumnsNavigation.LanesOf(tab);
 
         if (Swimlanes.Current(lanes, tab.Lane) is not { } lane)
         {
@@ -149,7 +148,7 @@ public static class BoardViewOptions
 
     /// <summary>
     /// <c>view.swimlane</c>: the next grouping (none, assignee, epic, labels, sub-task parent, components, fix
-    /// versions); the first lane is shown. A custom field is chosen with <c>view.swimlane-field</c>.
+    /// versions, and queries when the board has query lanes); the first lane is shown.
     /// </summary>
     public static ReduceResult CycleSwimlane(AppState state)
     {
@@ -163,48 +162,60 @@ public static class BoardViewOptions
             return Refused(state, NoColumnsText);
         }
 
-        return Group(state, tab, Swimlanes.Next(tab.Swimlane), null);
+        return Group(state, tab, Swimlanes.Next(tab.Swimlane, tab.QueryLanes is { Offered: true }));
     }
 
     /// <summary>
-    /// Groups the lanes of <paramref name="tab"/> by <paramref name="kind"/> (by <paramref name="field"/> for
-    /// <see cref="SwimlaneKind.Field"/>), shows the first lane and drops the folds and lane cursors. A grouping that
-    /// reads a field the rows were not loaded with (components, fix versions, a custom field) loads the board
-    /// again with that field (#1115), which costs no request per card.
+    /// Groups the lanes of <paramref name="tab"/> by <paramref name="kind"/>, shows the first lane and drops the
+    /// folds and lane cursors. A grouping that reads a field the rows were not loaded with (components, fix versions)
+    /// loads the board again with that field (#1115), which costs no request per card; query lanes are read and
+    /// matched afterwards (<see cref="QueryLaneReducer.Follow"/>).
     /// </summary>
-    internal static ReduceResult Group(AppState state, TabState tab, SwimlaneKind kind, GroupField? field)
+    internal static ReduceResult Group(AppState state, TabState tab, SwimlaneKind kind)
     {
-        var chosen = kind == SwimlaneKind.Field ? field : null;
-        var needed = Swimlanes.FieldIdOf(kind, chosen);
-        var reload = needed is not null && needed != Swimlanes.FieldIdOf(tab.Swimlane, tab.SwimlaneField);
+        var needed = Swimlanes.FieldIdOf(kind);
+        var reload = needed is not null && needed != Swimlanes.FieldIdOf(tab.Swimlane);
         var grouped = ColumnsNavigation.Resync(
             tab with
             {
                 Swimlane = kind,
-                SwimlaneField = chosen,
                 Lane = null,
                 StackLanes = tab.StackLanes && kind != SwimlaneKind.None,
                 FoldedLanes = [],
                 LaneCursors = TabState.EmptyLaneCursors,
                 LaneKeys = TabState.EmptyLaneKeys,
             });
-        var lanes = Swimlanes.Lanes(kind, grouped.Rows, chosen?.Name);
-        var noun = lanes.Count == 1 ? "lane" : "lanes";
-        var text = kind == SwimlaneKind.None
-            ? "Swimlanes off."
-            : $"Swimlanes by {Swimlanes.Label(kind, chosen?.Name)}: {lanes.Count} {noun} ({LaneKeysText}).";
 
         if (!reload)
         {
-            return new ReduceResult(ViewReducer.Replace(state, grouped) with { Message = text }, _noEffects);
+            return new ReduceResult(ViewReducer.Replace(state, grouped) with { Message = GroupedText(grouped) }, _noEffects);
         }
 
         var effects = new List<Effect>();
         var reloaded = ViewReducer.Reopen(state, grouped, effects);
 
         return new ReduceResult(
-            reloaded with { Message = $"Swimlanes by {Swimlanes.Label(kind, chosen?.Name)}: loading the board..." },
+            reloaded with { Message = $"Swimlanes by {Swimlanes.Label(kind)}: loading the board..." },
             effects);
+    }
+
+    /// <summary>What the status line says once the tab is grouped.</summary>
+    internal static string GroupedText(TabState tab)
+    {
+        if (tab.Swimlane == SwimlaneKind.None)
+        {
+            return "Swimlanes off.";
+        }
+
+        if (tab.Swimlane == SwimlaneKind.Queries && tab.QueryLanes?.Assignment is null)
+        {
+            return QueryLaneReducer.ReadingText;
+        }
+
+        var count = ColumnsNavigation.LanesOf(tab).Count;
+        var noun = count == 1 ? "lane" : "lanes";
+
+        return $"Swimlanes by {Swimlanes.Label(tab.Swimlane)}: {count} {noun} ({LaneKeysText}).";
     }
 
     /// <summary>
@@ -248,11 +259,11 @@ public static class BoardViewOptions
             return null;
         }
 
-        var lanes = Swimlanes.Lanes(tab.Swimlane, tab.Rows, tab.SwimlaneField?.Name);
-
-        if (Swimlanes.Step(lanes, tab.Lane, direction) is not { } lane)
+        if (Swimlanes.Step(ColumnsNavigation.LanesOf(tab), tab.Lane, direction) is not { } lane)
         {
-            return Refused(state, NoLanesText);
+            var reading = tab.Swimlane == SwimlaneKind.Queries && tab.QueryLanes?.Assignment is null;
+
+            return Refused(state, reading ? QueryLaneReducer.ReadingText : NoLanesText);
         }
 
         var moved = ColumnsNavigation.SwitchLane(tab, lane.Key);

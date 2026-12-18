@@ -275,7 +275,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `:view [name]|save <name>|rename <old> <new>|delete <name>` | Open, save, rename or delete a saved view (source and layout) |
 | `:tab new|rename [name]|close|next|prev|<n>` | Open the source picker, close or switch tabs |
 | `:donecutoff [auto|1w|2w|3w|4w|all]` | Choose how long a Kanban board keeps Done issues for this tab (auto follows Jira) |
-| `:lanes [none|assignee|epic|labels|parent|components|versions|<field>]` | Group the board columns into lanes by assignee, epic, labels, sub-task parent, components, fix versions or a custom select field |
+| `:lanes [none|assignee|epic|labels|parent|components|versions|queries]` | Group the board columns into lanes by assignee, epic, labels, sub-task parent, components, fix versions or the board's query lanes |
 | `:edit` | Edit the fields of the selected or shown issue (field form) |
 | `:status [next|prev]` | Change the status of the selected or shown issue; next or prev moves the card a column |
 | `:labels` | Edit the labels of the selected or shown issue (field form) |

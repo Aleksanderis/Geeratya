@@ -24,7 +24,11 @@ public static class LaneStrip
     /// <summary>Whether the tab draws the strip: the columns layout with a grouping and rows to group.</summary>
     public static bool IsShown(TabState tab)
     {
-        return tab.Swimlane != SwimlaneKind.None
+        // Query lanes are not there until the first match answered (#1134).
+        var grouped = tab.Swimlane != SwimlaneKind.None
+            && (tab.Swimlane != SwimlaneKind.Queries || tab.QueryLanes?.Assignment is not null);
+
+        return grouped
             && tab.Definition.Layout == ViewLayout.Columns
             && tab.Rows.Count > 0;
     }

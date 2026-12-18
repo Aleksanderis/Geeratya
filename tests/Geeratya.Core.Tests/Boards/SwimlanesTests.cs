@@ -71,7 +71,6 @@ public class SwimlanesTests
         Assert.Equal(SwimlaneKind.Components, Swimlanes.Next(SwimlaneKind.Parent));
         Assert.Equal(SwimlaneKind.FixVersions, Swimlanes.Next(SwimlaneKind.Components));
         Assert.Equal(SwimlaneKind.None, Swimlanes.Next(SwimlaneKind.FixVersions));
-        Assert.Equal(SwimlaneKind.None, Swimlanes.Next(SwimlaneKind.Field));
     }
 
     [Fact]

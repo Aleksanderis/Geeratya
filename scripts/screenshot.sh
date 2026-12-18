@@ -21,6 +21,7 @@ timeout_ms=${TIMEOUT_MS:-5000}
 # because data loads asynchronously and the settle check alone only compares two captures 0.15 s apart.
 # Scenarios named detail-relations-*, comment-recorded-* and detail-epic-* run against a second fake on the recorded fixtures (no --issues), because only
 # those carry sub-tasks, links, attachments and epic children; `:jql key = KEY` opens one recorded issue there.
+# demo-* scenarios run against a fake started with --demo (the demo board is the one with query swimlanes).
 # sprint-no-active runs against a third fake started with --no-active-sprint (the generated Scrum board without an active sprint).
 # In keys, `}` sends Alt-j and `{` sends Alt-k (rank down and up), `^` sends Alt-m (mark), `<` sends Left (the prompt
 # caret), `>` sends Ctrl-j (focus the pane below) and `]` sends Ctrl-l (focus the pane to the right, the Details sidebar), `\\` sends Tab, `[` sends Shift-Left and `_` Ctrl-Shift-Left (select text in an editor).
@@ -144,6 +145,7 @@ all_scenarios=(
   "board-lanes-folded;120;36;dark;:board GCM| vs vs vlzc;Folded lane"
   "board-lanes-labels;120;36;dark;:board GCM| vs vs vs vl;Lanes stacked"
   "board-lanes-parent;120;36;dark;:board GCM| vs vs vs vs vl;No parent"
+  "demo-lanes-queries;120;36;dark;:board Wayfinder board|:lanes queries| vl;Lanes stacked"
   "board-team;120;36;dark;:board GTM|l;In Progress"
   "board-narrow;40;10;dark;:board GCM|l;To Do"
   "board-lanes;120;36;dark;:board GCM| vs;Swimlanes by assignee"
@@ -326,6 +328,7 @@ render() {
   fake_pid=""
   recorded_pid=""
   noactive_pid=""
+  demo_pid=""
   sockets=()
   trap stop_render EXIT
   trap 'exit 130' INT; trap 'exit 143' TERM; trap 'exit 129' HUP # The EXIT trap runs on exit; bash skips it on a bare signal
@@ -362,12 +365,23 @@ render() {
     case $noactive_url in http://127.0.0.1:* | http://localhost:*) ;; *) echo "unexpected fake Jira address" >&2; exit 1 ;; esac
   fi
 
+  # The demo dataset; started only for the scenarios that need it.
+  if [ -z "$wanted" ] || [[ $wanted == *demo-* ]]; then
+    dotnet "$work/fakejira/fakejira.dll" --demo --parent-pid $$ > "$work/fake-demo.url" &
+    demo_pid=$!
+    for _ in $(seq 1 50); do [ -s "$work/fake-demo.url" ] && break; sleep 0.1; done
+    demo_url=$(head -n 1 "$work/fake-demo.url")
+    case $demo_url in http://127.0.0.1:* | http://localhost:*) ;; *) echo "unexpected fake Jira address" >&2; exit 1 ;; esac
+  fi
+
   local rendered=0
   for spec in "${all_scenarios[@]}"; do
     name=${spec%%;*}
     if [ -n "$wanted" ] && [[ ",$wanted," != *",$name,"* ]]; then continue; fi
     if [[ $name == detail-relations-* || $name == comment-recorded-* || $name == detail-epic-* ]]; then
       seed_fake_profile "$work/config" "$recorded_url"
+    elif [[ $name == demo-* ]]; then
+      seed_fake_profile "$work/config" "$demo_url"
     elif [[ $name == sprint-no-active ]]; then
       seed_fake_profile "$work/config" "$noactive_url"
     else
@@ -386,6 +400,7 @@ stop_render() {
   if [ -n "$fake_pid" ]; then kill "$fake_pid" 2> /dev/null || true; fi
   if [ -n "$recorded_pid" ]; then kill "$recorded_pid" 2> /dev/null || true; fi
   if [ -n "${noactive_pid:-}" ]; then kill "$noactive_pid" 2> /dev/null || true; fi
+  if [ -n "${demo_pid:-}" ]; then kill "$demo_pid" 2> /dev/null || true; fi
   rm -rf "$work"
 }
 

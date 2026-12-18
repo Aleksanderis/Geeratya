@@ -73,7 +73,8 @@ public sealed class HeadlessSession : ICommandSink, IDisposable
         {
             LoadViewPageEffect load => _views.StartAsync(load),
             LoadQuickFiltersEffect quickFilters => _views.StartQuickFiltersAsync(quickFilters),
-            LoadLaneFieldsEffect laneFields => _views.StartLaneFieldsAsync(laneFields),
+            LoadQueryLanesEffect queryLanes => _views.StartQueryLanesAsync(queryLanes),
+            MatchQueryLanesEffect match => _views.StartQueryMatchAsync(match),
             LoadIssueDetailEffect or LoadIssueCommentsEffect or LoadRemoteLinksEffect or LoadIssueChildrenEffect
                 or LoadEditableFieldsEffect or LoadSubtaskAssigneesEffect
                 => _details.StartAsync(effect),
