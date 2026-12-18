@@ -194,6 +194,20 @@ public class QueryLaneReducerTests
     }
 
     [Fact]
+    public void GivenARefreshEndingDuringAMatch_WhenTheOlderReplyArrives_ThenTheCardsAreMatchedAgain()
+    {
+        var first = Refreshed(Grouped(("A-3", 3)));
+        var inFlight = Assert.Single(first.Effects.OfType<MatchQueryLanesEffect>());
+        var second = Refreshed(first.State);
+        var reply = new QueryLanesMatched(inFlight.Tab, inFlight.Rows, new Dictionary<string, long> { ["A-3"] = 3 });
+
+        var answered = _reducer.Reduce(second.State, reply);
+
+        Assert.Empty(second.Effects.OfType<MatchQueryLanesEffect>());
+        Assert.Single(answered.Effects.OfType<MatchQueryLanesEffect>());
+    }
+
+    [Fact]
     public void GivenARememberedLane_WhenTheFirstMatchArrives_ThenThatLaneIsShown()
     {
         var onBugs = PressKeys(Grouped(("A-3", 3), ("A-2", 5)), "]", "]").State;

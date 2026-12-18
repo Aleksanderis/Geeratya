@@ -136,7 +136,8 @@ public static class QueryLaneReducer
             return state;
         }
 
-        var done = lanes with { MatchedRows = matched.Rows, MatchingRows = null };
+        var matchedRows = lanes.Outdated ? null : matched.Rows;
+        var done = lanes with { MatchedRows = matchedRows, MatchingRows = null, Outdated = false };
 
         if (matched.Failure is not null)
         {
