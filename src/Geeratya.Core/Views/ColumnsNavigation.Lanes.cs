@@ -20,12 +20,23 @@ public static partial class ColumnsNavigation
     /// </summary>
     public static IReadOnlyList<BoardColumnGroup> ColumnsOfLane(TabState tab, string laneKey)
     {
-        return laneKey == CurrentLaneKey(tab) ? ColumnsOf(tab) : tab.Columns.GetLaneColumns(tab, laneKey, BuildLaneColumns);
+        return laneKey == CurrentLaneKey(tab) ? ColumnsOf(tab) : tab.Columns.GetLaneColumns(tab, laneKey, BuildOfRows);
+    }
+
+    /// <summary>
+    /// The first row of each card of a stacked lane's column drawn <paramref name="cellWidth"/> cells wide, and the rows
+    /// of the column last, as the layout measured them (<see cref="ColumnsMemo"/>).
+    /// </summary>
+    public static IReadOnlyList<int> CardTops(TabState tab, string laneKey, int column, int cellWidth)
+    {
+        ColumnsOfLane(tab, laneKey);
+
+        return tab.Columns.GetCardTops(tab, laneKey, column, cellWidth, ViewOf(tab));
     }
 
     /// <summary>
     /// The cursor to draw lane <paramref name="region"/> with in a body of <paramref name="viewWidth"/> cells. The
-    /// current lane's is the tab's; another lane keeps its own selected cards and scrolls (<see cref="TabState.LaneCursors"/>)
+    /// current lane's is the tab's; another lane keeps its own selected cards (<see cref="TabState.LaneCursors"/>)
     /// but follows the current lane's column, so every lane shows the same window of columns.
     /// </summary>
     public static BoardCursor CursorOfLane(
@@ -34,7 +45,7 @@ public static partial class ColumnsNavigation
         IReadOnlyList<BoardColumnGroup> columns,
         int viewWidth)
     {
-        var view = new BoardViewport(region.BoardRows, viewWidth);
+        var view = ViewOf(tab) with { Width = viewWidth };
 
         if (region.Key == CurrentLaneKey(tab))
         {
@@ -52,6 +63,12 @@ public static partial class ColumnsNavigation
     /// The marks are dropped either way (a card in several lanes, grouping by labels, would show them in each).
     /// </summary>
     public static TabState SwitchLane(TabState tab, string laneKey)
+    {
+        return laneKey == CurrentLaneKey(tab) ? tab : LaneRegions.Scrolled(Enter(tab, laneKey));
+    }
+
+    // SwitchLane without moving the stacked lanes: the caller places the cursor next and scrolls to that.
+    private static TabState Enter(TabState tab, string laneKey)
     {
         var current = CurrentLaneKey(tab);
 
@@ -93,15 +110,15 @@ public static partial class ColumnsNavigation
         var column = tab.Cursor?.Column ?? 0;
         var cursor = BoardMotion.Resolve(columns, seed with { Column = column }, keys.GetValueOrDefault(laneKey), ViewOf(next));
 
-        return Follow(next, columns, cursor);
+        return Selecting(next, columns, cursor);
     }
 
     /// <summary>
-    /// <c>j</c> below the last card of a column, or <c>k</c> above the first, with stacked lanes (#1136): the same
-    /// column of the next or previous lane in lane order that is not folded and has a card there, on its first (going
-    /// down) or last card. Lanes not on the drawn page count too, and the ends do not wrap. Null when the key stays in
-    /// the lane, which it also does with marks (changing lanes would drop them) and with a card picked up for rank
-    /// (it is dropped in its own column).
+    /// <c>j</c> below the last card of a column, or <c>k</c> above the first, with stacked lanes (#1136): the next or
+    /// previous lane in lane order that is not folded and has a card, in the same column or, when that one is empty
+    /// there, the nearest with cards (the left one of two, #1138), on its first (going down) or last card. The ends do
+    /// not wrap. Null when the key stays in the lane, which it also does with marks (changing lanes would drop them)
+    /// and with a card picked up for rank (it is dropped in its own column).
     /// </summary>
     private static TabState? CrossLane(TabState tab, IReadOnlyList<BoardColumnGroup> columns, ListMove move)
     {
@@ -143,27 +160,50 @@ public static partial class ColumnsNavigation
                 continue;
             }
 
-            // The trailing Unmapped column exists only in the lanes that have an unmapped issue.
             var target = ColumnsOfLane(tab, key);
 
-            if (cursor.Column >= target.Count || target[cursor.Column].Rows.Count == 0)
+            if (NearestColumn(target, cursor.Column) is not { } column)
             {
                 continue;
             }
 
-            var entered = SwitchLane(tab with { Cursor = cursor }, key);
+            var entered = Enter(LaneRegions.Scrolled(tab) with { Cursor = cursor }, key);
+            var hit = new BoardHit(column, down ? 0 : target[column].Rows.Count - 1);
             var shown = ColumnsOf(entered);
-            var end = down ? ListMove.Top : ListMove.Bottom;
 
-            return Follow(entered, shown, BoardMotion.MoveCard(shown, entered.Cursor, entered.SelectedKey, end, ViewOf(entered)));
+            return Follow(entered, shown, BoardMotion.Place(shown, entered.Cursor, entered.SelectedKey, hit, ViewOf(entered)));
         }
 
         return null;
     }
 
+    /// <summary>The column with cards nearest to <paramref name="wanted"/>, the left one of two; null when none has.</summary>
+    private static int? NearestColumn(IReadOnlyList<BoardColumnGroup> columns, int wanted)
+    {
+        for (var distance = 0; distance <= wanted || wanted + distance < columns.Count; distance++)
+        {
+            if (HasCards(columns, wanted - distance))
+            {
+                return wanted - distance;
+            }
+
+            if (HasCards(columns, wanted + distance))
+            {
+                return wanted + distance;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool HasCards(IReadOnlyList<BoardColumnGroup> columns, int column)
+    {
+        return column >= 0 && column < columns.Count && columns[column].Rows.Count > 0;
+    }
+
     /// <summary>
-    /// Settles the current lane's cursor for the room it has now (another lane was folded or unfolded, so its height
-    /// changed); the cursors kept for the other lanes stay.
+    /// Settles the current lane's cursor and the scroll after another lane was folded or unfolded; the cursors kept for
+    /// the other lanes stay.
     /// </summary>
     public static TabState Settle(TabState tab)
     {
@@ -174,20 +214,27 @@ public static partial class ColumnsNavigation
     }
 
     /// <summary>
-    /// Settles the cursor for the room the tab's board has now (stacking was switched, so the current lane's height
-    /// changed) and forgets the cursors kept for the other lanes.
+    /// Settles the cursor for the room the tab's board has now (stacking was switched) and forgets the cursors kept
+    /// for the other lanes and the lane scroll.
     /// </summary>
     public static TabState Refit(TabState tab)
     {
         var columns = ColumnsOf(tab);
         var cursor = BoardMotion.Resolve(columns, tab.Cursor, tab.SelectedKey, ViewOf(tab));
 
-        return Follow(tab with { LaneCursors = TabState.EmptyLaneCursors, LaneKeys = TabState.EmptyLaneKeys }, columns, cursor);
+        var cleared = tab with
+        {
+            LaneCursors = TabState.EmptyLaneCursors,
+            LaneKeys = TabState.EmptyLaneKeys,
+            LaneScroll = 0,
+        };
+
+        return Follow(cleared, columns, cursor);
     }
 
     /// <summary>
-    /// The key of the drawn lane that lists the card <paramref name="key"/> (stacked lanes only), null when the
-    /// lanes are not stacked or no drawn lane has it.
+    /// The key of the open lane that lists the card <paramref name="key"/> (stacked lanes only), null when the
+    /// lanes are not stacked or no open lane has it.
     /// </summary>
     private static string? LaneShowing(TabState tab, string key)
     {

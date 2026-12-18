@@ -9,15 +9,12 @@ public sealed partial class ColumnsBodyRenderer
 {
     /// <summary>The cells between two borders: the column whose pane holds the run starting at <paramref name="start"/>.</summary>
     private static List<StyledSpan> Cell(
-        IReadOnlyList<BoardColumnGroup> columns,
+        BoardDrawing drawing,
         BoardCursor cursor,
-        BoardWindow window,
         List<PaneRect> panes,
-        List<IReadOnlyList<PlacedCard>> placements,
         int start,
         int length,
         int row,
-        bool compact,
         HashSet<string> marks,
         HashSet<string> expanded,
         FlashCards? flash)
@@ -29,10 +26,21 @@ public sealed partial class ColumnsBodyRenderer
             position++;
         }
 
-        var column = window.First + position;
+        var column = drawing.Window.First + position;
         var spans = new List<StyledSpan>();
 
-        AddCell(spans, columns[column], cursor, column, placements[position], row, compact, length, marks, expanded, flash);
+        AddCell(
+            spans,
+            drawing.Columns[column],
+            cursor,
+            column,
+            drawing.Placements[position],
+            row,
+            drawing.Compact,
+            length,
+            marks,
+            expanded,
+            flash);
 
         return spans;
     }
@@ -62,7 +70,7 @@ public sealed partial class ColumnsBodyRenderer
         var found = compact ? null : BoardColumnLayout.At(placed, row);
         var card = compact ? cursor.Scrolls[column] + row : found?.Card ?? group.Rows.Count;
 
-        if (row == BlankRow || card >= group.Rows.Count)
+        if (card >= group.Rows.Count)
         {
             spans.Add(new StyledSpan(new string(' ', inner), TextRole.Body));
 

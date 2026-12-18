@@ -9,7 +9,10 @@ namespace Geeratya.Core.Boards;
 /// </summary>
 /// <param name="VisibleRows">The list's visible rows (<see cref="Views.TabState.VisibleRows"/>).</param>
 /// <param name="Width">The body width in cells, 0 while unknown.</param>
-public readonly record struct BoardViewport(int VisibleRows, int Width)
+/// <param name="Unscrolled">
+/// The columns are drawn whole (stacked lanes, #1138, which scroll as one), so no column scrolls on its own.
+/// </param>
+public readonly record struct BoardViewport(int VisibleRows, int Width, bool Unscrolled = false)
 {
     /// <summary>The rows between the top and the bottom edge of the frame.</summary>
     public int CardRows => BoardCards.CardRows(VisibleRows, ListLayout.HeaderRows);

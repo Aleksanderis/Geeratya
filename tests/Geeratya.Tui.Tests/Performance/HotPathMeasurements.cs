@@ -127,6 +127,38 @@ public sealed class HotPathMeasurements(ITestOutputHelper output)
         Report(label, TimeKeys(Active(ColumnsNavigation.Resync(tab)), ["j", "l", "Ctrl-d", "h", "Ctrl-u"]));
     }
 
+    [MeasurementFact]
+    public void BoardOf10kCards_In200StackedLanes_FirstLayoutAndNavKey()
+    {
+        var rows = Issues(false)
+            .Select((row, index) => row with { Assignee = new IssueAssignee($"a{index % 200}", $"Person {index % 200}") })
+            .ToList();
+        var tab = Tab(ViewLayout.Columns, ViewSourceKind.Board, false) with
+        {
+            Rows = rows,
+            Swimlane = SwimlaneKind.Assignee,
+            StackLanes = true,
+        };
+        var samples = new List<double>();
+
+        for (var run = 0; run < 60; run++)
+        {
+            // A new row list drops the memo: every lane's columns and card heights are built again.
+            var fresh = tab with { Rows = [.. rows] };
+            var start = Stopwatch.GetTimestamp();
+
+            LaneRegions.Layout(fresh);
+
+            samples.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        }
+
+        Report("board 10k cards, 200 stacked lanes, layout after a row change", [.. samples.Skip(10)]);
+
+        var state = Active(ColumnsNavigation.Resync(tab));
+
+        Report("board 10k cards, 200 stacked lanes, nav key + frame", TimeKeys(state, ["j", "l", "Ctrl-d", "h", "Ctrl-u"]));
+    }
+
     [MeasurementTheory]
     [InlineData(false)]
     [InlineData(true)]

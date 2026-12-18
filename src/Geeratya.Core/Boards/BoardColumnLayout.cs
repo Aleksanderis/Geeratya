@@ -32,6 +32,47 @@ public static class BoardColumnLayout
         return placed;
     }
 
+    /// <summary>
+    /// The cards of a whole column (stacked lanes, #1138) that have a row from <paramref name="from"/> up to
+    /// <paramref name="to"/>, so only the rows on screen are laid out. <paramref name="tops"/> holds the first row of
+    /// each card and the rows of the column last (<see cref="Views.ColumnsMemo"/>).
+    /// </summary>
+    public static IReadOnlyList<PlacedCard> Slice(
+        BoardColumnGroup group,
+        int cellWidth,
+        IReadOnlyList<int> tops,
+        int from,
+        int to)
+    {
+        var placed = new List<PlacedCard>();
+        var low = 0;
+        var high = group.Rows.Count - 1;
+
+        // The last card that starts at or above the first row.
+        while (low < high)
+        {
+            var middle = (low + high + 1) / 2;
+
+            if (tops[middle] <= from)
+            {
+                low = middle;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        for (var card = low; card < group.Rows.Count && tops[card] < to; card++)
+        {
+            var part = PartOf(group, card);
+
+            placed.Add(new PlacedCard(card, tops[card], part, BoardCardPlan.Rows(group.Rows[card], part, cellWidth)));
+        }
+
+        return placed;
+    }
+
     /// <summary>Where the card sits in the shared frame of a parent and its children.</summary>
     public static CardGroupPart PartOf(BoardColumnGroup group, int card)
     {

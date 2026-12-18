@@ -54,7 +54,7 @@ public class LaneFoldsTests
         Assert.Equal("u1", opened.Lane);
         Assert.Empty(opened.FoldedLanes);
         Assert.All(LaneRegions.Regions(opened), region => Assert.False(region.Folded));
-        Assert.Equal([13, 13, 12], LaneRegions.Regions(opened).Select(region => region.Rows));
+        Assert.Equal([13, 8, 8], LaneRegions.Regions(opened).Select(region => region.Rows));
     }
 
     [Fact]
@@ -88,14 +88,14 @@ public class LaneFoldsTests
     }
 
     [Fact]
-    public void GivenFoldedLanes_WhenLayingOutTheBody_ThenFoldedLanesTakeOneRowAndTheOpenLanesShareTheRest()
+    public void GivenFoldedLanes_WhenLayingOutTheBody_ThenFoldedLanesTakeOneRowAndTheOpenLaneItsCards()
     {
         var tab = Stacked() with { FoldedLanes = ["u1", "u3"], Lane = "u2" };
 
         var regions = LaneRegions.Regions(tab);
 
-        Assert.Equal([0, 2, 39], regions.Select(region => region.Top));
-        Assert.Equal([1, 36, 1], regions.Select(region => region.Rows));
+        Assert.Equal([0, 2, 11], regions.Select(region => region.Top));
+        Assert.Equal([1, 8, 1], regions.Select(region => region.Rows));
         Assert.Equal([true, false, true], regions.Select(region => region.Folded));
         Assert.Equal(LaneRegions.FocusRegion(tab), regions[1]);
     }

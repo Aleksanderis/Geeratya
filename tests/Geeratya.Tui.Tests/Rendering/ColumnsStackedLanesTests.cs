@@ -223,6 +223,113 @@ public class ColumnsStackedLanesTests
         Assert.InRange(body.Count, 1, Math.Max(height, 1));
     }
 
+    [Theory]
+    [InlineData(100, 30)]
+    [InlineData(70, 20)]
+    [InlineData(45, 16)]
+    [InlineData(100, 12)]
+    public void GivenManyCardsInSeveralLanes_WhenMovingThroughThemAll_ThenEveryFrameShowsTheCardAndTheHitTestAgrees(
+        int width,
+        int height)
+    {
+        var tab = Many(width, height);
+        var visited = new List<string>();
+
+        for (var press = 0; press < 80 && !visited.Contains(tab.SelectedKey!); press++)
+        {
+            visited.Add(tab.SelectedKey!);
+            AssertShowsSelected(tab, width, height);
+            tab = ColumnsNavigation.Move(tab, ListMove.Down);
+        }
+
+        // The first column of the first and third lane, and the other column of the second, which has nothing there.
+        Assert.Equal(
+            ["A-0", "A-1", "A-2", "A-3", "A-4", "A-5", "A-6", "A-7", "B-0", "B-1", "B-2", "C-0", "C-1", "C-2"],
+            visited);
+
+        for (var press = 0; press < 20; press++)
+        {
+            tab = ColumnsNavigation.Move(tab, ListMove.Up);
+            AssertShowsSelected(tab, width, height);
+        }
+
+        Assert.Equal("A-0", tab.SelectedKey);
+        Assert.Equal(0, tab.LaneScroll);
+    }
+
+    [Fact]
+    public void GivenAScrolledBoard_WhenRendering_ThenTheStripStaysOnTopAndAnotherLanesCardsAreAllDrawnOnceReached()
+    {
+        var tab = Many(100, 30);
+
+        for (var press = 0; press < 13; press++)
+        {
+            tab = ColumnsNavigation.Move(tab, ListMove.Down);
+        }
+
+        var body = Render(tab, 100, 30);
+
+        Assert.True(tab.LaneScroll > 0);
+        Assert.StartsWith("▸ Al 8  ▸ Bo 3  ▾ Cy 3", body[0].PlainText, StringComparison.Ordinal);
+
+        foreach (var key in new[] { "C-0", "C-1", "C-2" })
+        {
+            Assert.Contains(body, line => line.PlainText.Contains($"{key} ", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
+    public void GivenAScrolledBoard_WhenLabellingForFlash_ThenOnlyCardsOnScreenGetALetter()
+    {
+        var tab = Many(100, 20);
+        var text = string.Join('\n', Render(tab, 100, 20).Select(line => line.PlainText));
+
+        var labels = FlashBoardLabeler.Compute(tab, "Summary", 100, 20);
+
+        Assert.NotEmpty(labels);
+        Assert.All(labels, label => Assert.Contains($"{label.Key} ", text, StringComparison.Ordinal));
+        Assert.DoesNotContain(labels, label => label.Key!.StartsWith("C-", StringComparison.Ordinal));
+    }
+
+    private static void AssertShowsSelected(TabState tab, int width, int height)
+    {
+        var body = Render(tab, width, height);
+        var key = tab.SelectedKey!;
+        var row = Enumerable.Range(0, body.Count)
+            .FirstOrDefault(index => body[index].PlainText.Contains($"{key} ", StringComparison.Ordinal), -1);
+
+        Assert.True(row >= 0, $"{key} is not on screen (scroll {tab.LaneScroll})");
+
+        var column = body[row].PlainText.IndexOf($"{key} ", StringComparison.Ordinal);
+
+        Assert.True(ColumnsNavigation.IsCardAt(tab, width, column, row), $"no hit for {key} at {row}");
+        Assert.Equal(key, ColumnsNavigation.Place(tab, width, column, row).SelectedKey);
+        Assert.Equal(height, body.Count);
+    }
+
+    private static IReadOnlyList<StyledLine> Render(TabState tab, int width, int height)
+    {
+        return new ColumnsBodyRenderer().Render(Active(tab), new BodyContext(_keymap), width, height);
+    }
+
+    private static TabState Many(int width, int height)
+    {
+        IReadOnlyList<IssueSummary> rows =
+        [
+            .. Enumerable.Range(0, 8).Select(index => Issue($"A-{index}", "1", "u1", "Al")),
+            .. Enumerable.Range(0, 3).Select(index => Issue($"B-{index}", "4", "u2", "Bo")),
+            .. Enumerable.Range(0, 3).Select(index => Issue($"C-{index}", "1", "u3", "Cy")),
+        ];
+
+        return ColumnsNavigation.Resync(Stacked() with
+        {
+            Rows = rows,
+            SelectedKey = rows[0].Key,
+            VisibleRows = height - 3,
+            ViewWidth = width,
+        });
+    }
+
     private static List<int> SelectedLines(IReadOnlyList<StyledLine> body)
     {
         return [.. Enumerable.Range(0, body.Count).Where(row => body[row].Spans.Any(span => span.Ground == SpanGround.Selection))];

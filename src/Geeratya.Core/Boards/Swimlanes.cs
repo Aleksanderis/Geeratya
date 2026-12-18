@@ -175,6 +175,65 @@ public static class Swimlanes
         return [.. rows.Where(row => InLane(kind, row, current.Key, parents))];
     }
 
+    /// <summary>
+    /// The rows of every lane at once, keyed by lane, in row order: what <see cref="Filter"/> gives lane by lane, in one
+    /// pass over the rows (stacked lanes build every lane's columns, #1138).
+    /// </summary>
+    public static IReadOnlyDictionary<string, List<IssueSummary>> Split(
+        SwimlaneKind kind,
+        IReadOnlyList<IssueSummary> rows,
+        QueryAssignment? queries = null)
+    {
+        var split = new Dictionary<string, List<IssueSummary>>(StringComparer.Ordinal);
+        var parents = ParentKeys(kind, rows);
+
+        foreach (var row in rows)
+        {
+            if (kind == SwimlaneKind.Queries && queries is not null)
+            {
+                Add(split, queries.LaneKeyOf(row.Key), row);
+
+                continue;
+            }
+
+            if (!IsMultiValued(kind))
+            {
+                Add(split, KeyOf(kind, row, parents), row);
+
+                continue;
+            }
+
+            var values = ValuesOf(kind, row);
+            var any = false;
+
+            for (var index = 0; index < values.Count; index++)
+            {
+                if (IsValue(values[index]) && !IndexBefore(values, index, values[index]))
+                {
+                    any = true;
+                    Add(split, values[index], row);
+                }
+            }
+
+            if (!any)
+            {
+                Add(split, LeftoverKey, row);
+            }
+        }
+
+        return split;
+    }
+
+    private static void Add(Dictionary<string, List<IssueSummary>> split, string key, IssueSummary row)
+    {
+        if (!split.TryGetValue(key, out var lane))
+        {
+            split[key] = lane = [];
+        }
+
+        lane.Add(row);
+    }
+
     // The board's order; a lane without a loaded card is left out, as for every other grouping.
     private static IReadOnlyList<SwimlaneLane> QueryLanesOf(QueryAssignment queries, IReadOnlyList<IssueSummary> rows)
     {

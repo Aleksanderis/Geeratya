@@ -94,6 +94,28 @@ public class SwimlanesTests
         Assert.Equal(["A-2", "A-5"], Swimlanes.Filter(SwimlaneKind.Labels, "", rows).Select(row => row.Key));
     }
 
+    [Theory]
+    [InlineData(SwimlaneKind.Assignee)]
+    [InlineData(SwimlaneKind.Epic)]
+    [InlineData(SwimlaneKind.Labels)]
+    [InlineData(SwimlaneKind.Parent)]
+    public void GivenAnyGrouping_WhenSplittingAllLanesAtOnce_ThenEveryLaneHasTheRowsFilteringGivesIt(SwimlaneKind kind)
+    {
+        var rows = new[]
+        {
+            Row("A-1", "u1", "Al", "E-1", ["ui", "api"]),
+            Row("A-2", null),
+            Row("A-3", "u2", "Bo", labels: ["api", "api"]),
+            Row("A-4", "u1", "Al", labels: [" "]),
+        };
+
+        var split = Swimlanes.Split(kind, rows);
+        var lanes = Swimlanes.Lanes(kind, rows);
+
+        Assert.Equal(lanes.Select(lane => lane.Key).Order(), split.Keys.Order());
+        Assert.All(lanes, lane => Assert.Equal(Swimlanes.Filter(kind, lane.Key, rows), split[lane.Key]));
+    }
+
     private static IssueSummary Row(
         string key,
         string? accountId,

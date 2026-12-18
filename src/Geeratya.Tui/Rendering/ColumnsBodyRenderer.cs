@@ -21,7 +21,6 @@ public sealed partial class ColumnsBodyRenderer : IBodyRenderer
     private const string HiddenRightMark = "›";
     private const string MarkedMark = "*";
     private const string Blank = " ";
-    private const int BlankRow = int.MaxValue;
     private const int Margin = BoardCards.CardMargin;
     private const int ChildIndent = BoardCards.ChildIndent;
 
@@ -43,32 +42,30 @@ public sealed partial class ColumnsBodyRenderer : IBodyRenderer
     {
         var tab = ListBodyRenderer.ActiveTab(state)!;
 
+        var flash = FlashCardsOf(state, tab, width, height);
+
         if (!LaneStrip.IsShown(tab) || height <= LaneStrip.Rows)
         {
-            return RenderBoard(state, tab, LaneRegions.FocusRegion(tab), context, FlashCardsOf(state, tab, width, height), width, height);
+            return RenderBoard(state, tab, LaneRegions.FocusRegion(tab), context, flash, width, height);
         }
 
-        if (LaneRegions.StripHidden(tab))
+        var layout = LaneRegions.Layout(tab, width);
+        var lines = new List<StyledLine>(height);
+
+        if (layout.Strip > 0)
         {
-            var stacked = new List<StyledLine>(height);
-
-            AddStackedLanes(stacked, state, tab, context, FlashCardsOf(state, tab, width, height), width, height);
-
-            return stacked;
+            lines.Add(LaneStripLine(tab, width));
         }
 
-        var flash = FlashCardsOf(state, tab, width, height);
-        var lines = new List<StyledLine>(height) { LaneStripLine(tab, width) };
-
-        if (!LaneRegions.IsStacked(tab))
+        if (LaneRegions.IsStacked(tab))
+        {
+            AddStackedLanes(lines, state, tab, layout, context, flash, width, height);
+        }
+        else
         {
             lines.AddRange(
-                RenderBoard(state, tab, LaneRegions.FocusRegion(tab), context, flash, width, height - LaneStrip.Rows));
-
-            return lines;
+                RenderBoard(state, tab, layout.Regions[0], context, flash, width, height - LaneStrip.Rows));
         }
-
-        AddStackedLanes(lines, state, tab, context, flash, width, height);
 
         return lines;
     }
@@ -84,13 +81,9 @@ public sealed partial class ColumnsBodyRenderer : IBodyRenderer
     {
         var glyphs = Glyphs.For(context.Glyphs);
         var area = Math.Max(0, height - ListLayout.HeaderRows - ListLayout.FooterRows);
-        var focused = region.Key == ColumnsNavigation.CurrentLaneKey(tab);
-        var columns = BusyMarks.Mark(ColumnsNavigation.ColumnsOfLane(tab, region.Key), BusyMarks.Keys(state), glyphs);
-        var cards = BoardCards.Visible(area, ListLayout.HeaderRows);
-
-        var cursor = focused
-            ? BoardMotion.Resolve(columns, tab.Cursor, tab.SelectedKey, new BoardViewport(area, width))
-            : ColumnsNavigation.CursorOfLane(tab, region, columns, width);
+        var source = ColumnsNavigation.ColumnsOfLane(tab, region.Key);
+        var columns = BusyMarks.Mark(source, BusyMarks.Keys(state), glyphs);
+        var cursor = BoardMotion.Resolve(columns, tab.Cursor, tab.SelectedKey, new BoardViewport(area, width));
         var window = BoardWindows.For(columns.Count, cursor.Column, width);
 
         if (tab.Rows.Count == 0 || columns.Count == 0)
@@ -100,34 +93,66 @@ public sealed partial class ColumnsBodyRenderer : IBodyRenderer
 
         if (!FrameGrid.CanFrame(width, height))
         {
-            return Bare(tab, columns, Unselected(cursor, focused), width, height);
+            return Bare(tab, columns, cursor, width, height);
         }
 
         var compact = BoardCards.IsCompact(area, ListLayout.HeaderRows);
         var cardRows = BoardCards.CardRows(area, ListLayout.HeaderRows);
+        var placements = Placements(source, cursor, window, cardRows, compact);
+        var drawing = new BoardDrawing(columns, cursor, window, placements, width, cardRows, compact, true);
+        var lines = new List<StyledLine>(height);
+
+        AddBoard(lines, tab, drawing, flash, 0, height);
+
+        return lines;
+    }
+
+    /// <summary>
+    /// Adds the rows of a framed board from <paramref name="from"/> up to <paramref name="to"/>: row 0 is the top edge
+    /// with the column titles, the card rows follow and the last row closes the frames. Only the rows asked for are
+    /// composed, so a tall stacked lane costs its rows on screen.
+    /// </summary>
+    private static void AddBoard(
+        List<StyledLine> lines,
+        TabState tab,
+        BoardDrawing drawing,
+        FlashCards? flash,
+        int from,
+        int to)
+    {
         var marks = MarkSet.Of(tab.Marks);
         var expanded = new HashSet<string>(tab.ExpandedSubtasks, StringComparer.Ordinal);
-        var panes = Panes(window, width, height);
-        var grid = new FrameGrid(width, height, panes, focused ? cursor.Column - window.First : -1);
-        var lines = new List<StyledLine>(height) { TopEdge(tab, columns, cursor, window, grid, panes, focused) };
-        var drawn = Unselected(cursor, focused);
 
-        var placements = Placements(columns, cursor, window, cardRows, compact);
+        // The frame of three rows is enough: every row between the edges has the same border cells.
+        var panes = Panes(drawing.Window, drawing.Width, 3);
+        var focused = drawing.Focused ? drawing.Cursor.Column - drawing.Window.First : -1;
+        var grid = new FrameGrid(drawing.Width, 3, panes, focused);
+        var drawn = Unselected(drawing.Cursor, drawing.Focused);
 
-        for (var row = 0; row < cardRows; row++)
+        for (var row = from; row < to; row++)
         {
-            var card = compact && row >= cards ? BlankRow : row;
+            if (row == 0)
+            {
+                lines.Add(
+                    TopEdge(tab, drawing.Columns, drawing.Cursor, drawing.Window, grid, panes, drawing.Focused));
+
+                continue;
+            }
+
+            if (row > drawing.CardRows)
+            {
+                lines.Add(new StyledLine(grid.Row(2, static (_, _) => [])));
+
+                continue;
+            }
+
+            var card = row - BoardCards.TopRows;
             var spans = grid.Row(
-                row + BoardCards.TopRows,
-                (start, length) => Cell(
-                    columns, drawn, window, panes, placements, start, length, card, compact, marks, expanded, flash));
+                1,
+                (start, length) => Cell(drawing, drawn, panes, start, length, card, marks, expanded, flash));
 
             lines.Add(new StyledLine(spans));
         }
-
-        lines.Add(new StyledLine(grid.Row(height - 1, static (_, _) => [])));
-
-        return lines;
     }
 
     private static List<IReadOnlyList<PlacedCard>> Placements(

@@ -50,15 +50,17 @@ public static partial class ColumnsNavigation
             return tab;
         }
 
-        var shown = SwitchLane(tab, region.Key);
+        // The hit is read from the lanes as they are drawn: entering another lane may scroll them.
+        var drawn = ColumnsOfLane(tab, region.Key);
+        var found = HitAt(tab, region, drawn, CursorOfLane(tab, region, drawn, width), width, column, row);
+        var shown = Enter(LaneRegions.Scrolled(tab), region.Key);
+
+        if (found is not { } hit)
+        {
+            return LaneRegions.Scrolled(shown);
+        }
 
         var columns = ColumnsOf(shown);
-        var cursor = BoardMotion.Resolve(columns, shown.Cursor, shown.SelectedKey, ViewOf(shown));
-
-        if (HitAt(shown, columns, cursor, width, column, row) is not { } hit)
-        {
-            return shown;
-        }
 
         return Follow(shown, columns, BoardMotion.Place(columns, shown.Cursor, shown.SelectedKey, hit, ViewOf(shown)));
     }
@@ -69,7 +71,7 @@ public static partial class ColumnsNavigation
         return LaneRegions.RegionAtRow(tab, row) is { HasHeader: true } region && region.Top == row;
     }
 
-    /// <summary>True when the body cell is on a card (not a column header or an empty cell), in any drawn lane.</summary>
+    /// <summary>True when the body cell is on a card (not a column header or an empty cell), in any lane on screen.</summary>
     public static bool IsCardAt(TabState tab, int width, int column, int row)
     {
         if (LaneRegions.RegionAtRow(tab, row) is not { Folded: false } region)
@@ -79,9 +81,7 @@ public static partial class ColumnsNavigation
 
         var columns = ColumnsOfLane(tab, region.Key);
         var cursor = CursorOfLane(tab, region, columns, width);
-        var hit = BoardHits.At(columns, cursor, region.BoardRows, width, column, row - region.BoardTop, tab.Next is not null);
-
-        return hit is { Card: not null };
+        return HitAt(tab, region, columns, cursor, width, column, row) is { Card: not null };
     }
 
     /// <summary>
@@ -97,9 +97,9 @@ public static partial class ColumnsNavigation
 
         var region = LaneRegions.FocusRegion(tab);
 
-        if (!region.Contains(row)
-            || BoardCards.IsCompact(region.BoardRows, ListLayout.HeaderRows)
-            || BoardHits.Locate(columns, cursor, region.BoardRows, width, column, row - region.BoardTop)
+        if (LaneRegions.RegionAtRow(tab, row)?.Key != region.Key
+            || region.Compact
+            || BoardHits.Locate(columns, cursor, region.Area, width, column, row - region.BoardTop)
                 is not { Row.Kind: CardRowKind.Key, Hit: { Card: { } card } hit }
             || columns[hit.Column].Rows[card] is not { IsListed: false, Subtasks.Count: > 0 } target)
         {
@@ -120,7 +120,7 @@ public static partial class ColumnsNavigation
         var cursor = BoardMotion.Resolve(columns, tab.Cursor, tab.SelectedKey, ViewOf(tab));
 
         if (BoardWindows.For(columns.Count, cursor.Column, width).Count < 2
-            || HitAt(tab, columns, cursor, width, fromColumn, fromRow) is not { Card: not null } source
+            || FocusHit(tab, columns, cursor, width, fromColumn, fromRow) is not { Card: not null } source
             || BoardHits.ColumnAtCell(columns, cursor, width, toColumn) is not { } target)
         {
             return null;
@@ -195,19 +195,23 @@ public static partial class ColumnsNavigation
     /// <summary>The columns the layout draws for the tab's rows.</summary>
     public static IReadOnlyList<BoardColumnGroup> ColumnsOf(TabState tab)
     {
+        // Stacked lanes keep every lane's columns, the current one's among them, so entering a lane builds nothing.
+        if (tab.StackLanes && tab.Swimlane != SwimlaneKind.None && LanesOf(tab).Count > 0)
+        {
+            return tab.Columns.GetLaneColumns(tab, CurrentLaneKey(tab), BuildOfRows);
+        }
+
         return tab.Columns.Get(tab, BuildColumns);
     }
 
     private static IReadOnlyList<BoardColumnGroup> BuildColumns(TabState tab)
     {
-        return BuildLaneColumns(tab, tab.Lane);
+        return BuildOfRows(tab, Swimlanes.Filter(tab.Swimlane, tab.Lane, tab.Rows, tab.QueryLanes?.Assignment));
     }
 
-    private static IReadOnlyList<BoardColumnGroup> BuildLaneColumns(TabState tab, string? laneKey)
+    private static IReadOnlyList<BoardColumnGroup> BuildOfRows(TabState tab, IReadOnlyList<IssueSummary> rows)
     {
-        var lane = Swimlanes.Filter(tab.Swimlane, laneKey, tab.Rows, tab.QueryLanes?.Assignment);
-
-        return BoardColumns.Visible(tab.Board, lane, tab.ExpandedSubtasks, tab.Rows, tab.DoneCutoffDays);
+        return BoardColumns.Visible(tab.Board, rows, tab.ExpandedSubtasks, tab.Rows, tab.DoneCutoffDays);
     }
 
     /// <summary>
@@ -225,13 +229,13 @@ public static partial class ColumnsNavigation
             cursor = BoardMotion.Follow(columns, cursor, first, ViewOf(tab));
         }
 
-        return Follow(tab with { Cursor = null, Marks = [], VisualAnchor = null }, columns, cursor);
+        return Follow(tab with { Cursor = null, Marks = [], VisualAnchor = null, LaneScroll = 0 }, columns, cursor);
     }
 
     /// <summary>The room the tab's board has, for the scroll maths (the same the renderer draws in).</summary>
     public static BoardViewport ViewOf(TabState tab)
     {
-        return new BoardViewport(LaneStrip.BoardRows(tab), tab.ViewWidth);
+        return new BoardViewport(LaneStrip.BoardRows(tab), tab.ViewWidth, LaneRegions.IsStacked(tab));
     }
 
     /// <summary>
@@ -254,7 +258,7 @@ public static partial class ColumnsNavigation
         return tab.Columns.GetLanes(tab);
     }
 
-    private static BoardHit? HitAt(
+    private static BoardHit? FocusHit(
         TabState tab,
         IReadOnlyList<BoardColumnGroup> columns,
         BoardCursor cursor,
@@ -264,15 +268,32 @@ public static partial class ColumnsNavigation
     {
         var region = LaneRegions.FocusRegion(tab);
 
-        if (!region.Contains(row))
+        if (LaneRegions.RegionAtRow(tab, row)?.Key != region.Key)
         {
             return null;
         }
 
-        return BoardHits.At(columns, cursor, region.BoardRows, width, column, row - region.BoardTop, tab.Next is not null);
+        return HitAt(tab, region, columns, cursor, width, column, row);
+    }
+
+    private static BoardHit? HitAt(
+        TabState tab,
+        LaneRegion region,
+        IReadOnlyList<BoardColumnGroup> columns,
+        BoardCursor cursor,
+        int width,
+        int column,
+        int row)
+    {
+        return BoardHits.At(columns, cursor, region.Area, width, column, row - region.BoardTop, tab.Next is not null);
     }
 
     private static TabState Follow(TabState tab, IReadOnlyList<BoardColumnGroup> columns, BoardCursor cursor)
+    {
+        return LaneRegions.Scrolled(Selecting(tab, columns, cursor));
+    }
+
+    private static TabState Selecting(TabState tab, IReadOnlyList<BoardColumnGroup> columns, BoardCursor cursor)
     {
         var moved = tab with { Cursor = cursor };
 

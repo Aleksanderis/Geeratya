@@ -30,26 +30,67 @@ public class LaneRegionsTests
         null);
 
     [Fact]
-    public void GivenThreeLanesAndRoom_WhenStacked_ThenTheBodyUnderTheStripIsSplitEquallyWithAHeaderEach()
+    public void GivenThreeLanesAndRoom_WhenStacked_ThenEveryLaneIsAsTallAsItsLongestColumn()
     {
         var regions = LaneRegions.Regions(Stacked(37));
 
         Assert.Equal(["u1", "u2", "u3"], regions.Select(region => region.Key));
         Assert.Equal([0, 14, 28], regions.Select(region => region.Top));
-        Assert.Equal([13, 13, 12], regions.Select(region => region.Rows));
+        Assert.Equal([13, 13, 8], regions.Select(region => region.Rows));
         Assert.All(regions, region => Assert.True(region.HasHeader));
         Assert.Equal(9, regions[0].BoardRows);
         Assert.Equal(1, regions[0].BoardTop);
+        Assert.Equal(regions[1].Top, regions[0].Top + regions[0].Rows + LaneRegions.GapRows);
     }
 
     [Fact]
-    public void GivenAnUnevenSplit_WhenStacked_ThenTheFirstLanesTakeTheRemainderAndNothingIsLost()
+    public void GivenLanesTallerThanTheScreen_WhenMovingThroughThem_ThenTheyScrollAsOneAndKeepTheirFullHeight()
     {
-        var regions = LaneRegions.Regions(Stacked(39));
+        var tab = Stacked(11);
 
-        Assert.Equal([14, 13, 13], regions.Select(region => region.Rows));
-        Assert.Equal(40, regions.Sum(region => region.Rows));
-        Assert.Equal(regions[1].Top, regions[0].Top + regions[0].Rows + LaneRegions.GapRows);
+        Assert.Equal(0, LaneRegions.Layout(tab).Scroll);
+        Assert.Equal([13, 13, 8], LaneRegions.Regions(tab).Select(region => region.Rows));
+
+        for (var press = 0; press < 10; press++)
+        {
+            tab = ColumnsNavigation.Move(tab, ListMove.Down);
+
+            var layout = LaneRegions.Layout(tab);
+            var region = LaneRegions.FocusRegion(tab);
+            var card = region.BoardTop + 1 + (tab.Cursor!.Card * 5);
+
+            Assert.True(layout.Shows(card), $"press {press}: top row {card}");
+            Assert.True(layout.Shows(card + 4), $"press {press}: bottom row {card + 4}");
+            Assert.Equal(layout.Scroll, tab.LaneScroll);
+        }
+
+        Assert.Equal("C-1", tab.SelectedKey);
+        Assert.True(tab.LaneScroll > 0);
+
+        for (var press = 0; press < 10; press++)
+        {
+            tab = ColumnsNavigation.Move(tab, ListMove.Up);
+        }
+
+        Assert.Equal("A-1", tab.SelectedKey);
+        Assert.Equal(0, tab.LaneScroll);
+    }
+
+    [Fact]
+    public void GivenACardCutOffAtTheBottom_WhenClickingIt_ThenThatCardIsSelectedAndScrolledIntoView()
+    {
+        var tab = Stacked(22);
+        var row = LaneRegions.Regions(tab)[1].BoardTop + 7;
+
+        Assert.Equal(0, LaneRegions.Layout(tab).Scroll);
+        Assert.False(LaneRegions.Layout(tab).Shows(row + 3));
+        Assert.True(ColumnsNavigation.IsCardAt(tab, Width, 5, row));
+
+        var placed = ColumnsNavigation.Place(tab, Width, 5, row);
+
+        Assert.Equal("u2", placed.Lane);
+        Assert.Equal("B-2", placed.SelectedKey);
+        Assert.True(placed.LaneScroll > 0);
     }
 
     [Fact]
@@ -60,11 +101,11 @@ public class LaneRegionsTests
         Assert.True(LaneRegions.StripHidden(tab));
         Assert.False(LaneStrip.IsDrawn(tab));
         Assert.Null(ColumnsNavigation.LaneAt(tab, Width, 3, 0));
-        Assert.Equal(40, LaneRegions.Regions(tab)[^1].Top + LaneRegions.Regions(tab)[^1].Rows);
+        Assert.Equal(36, LaneRegions.Regions(tab)[^1].Top + LaneRegions.Regions(tab)[^1].Rows);
     }
 
     [Fact]
-    public void GivenSomeLanesNotDrawn_WhenStacked_ThenTheStripStaysAsTheListOfAllOfThem()
+    public void GivenLanesThatScroll_WhenStacked_ThenTheStripStaysAsTheListOfAllOfThem()
     {
         var tab = Stacked(21, 5);
 
@@ -91,33 +132,21 @@ public class LaneRegionsTests
     }
 
     [Fact]
-    public void GivenABodyTooShortForTwoLanes_WhenStacked_ThenItFallsBackToTheCurrentLaneAlone()
+    public void GivenABodyTooShortForAFramedLane_WhenStacked_ThenItFallsBackToTheCurrentLaneAlone()
     {
-        var tab = Stacked(9);
+        var tab = Stacked(4);
 
         Assert.False(LaneRegions.IsStacked(tab));
         Assert.False(LaneRegions.FocusRegion(tab).HasHeader);
     }
 
     [Fact]
-    public void GivenMoreLanesThanFit_WhenTheCurrentLaneChanges_ThenThePagesStayFixedAndTheLastEndsAtTheLastLane()
-    {
-        var tab = Stacked(21, 5);
-
-        Assert.Equal(["u0", "u1"], Keys(tab, "u0"));
-        Assert.Equal(["u0", "u1"], Keys(tab, "u1"));
-        Assert.Equal(["u2", "u3"], Keys(tab, "u2"));
-        Assert.Equal(["u3", "u4"], Keys(tab, "u4"));
-    }
-
-    [Fact]
-    public void GivenStackedLanes_WhenAskingForTheScrollRows_ThenTheCurrentLanesShareIsUsedNotTheWholeBody()
+    public void GivenStackedLanes_WhenAskingForTheScrollRows_ThenAScreenUnderTheStripAndAHeaderIsUsed()
     {
         var tab = Stacked(37);
 
-        Assert.Equal(9, LaneStrip.BoardRows(tab));
-        Assert.Equal(9, ColumnsNavigation.ViewOf(tab).VisibleRows);
-        Assert.Equal(1, LaneStrip.Offset(tab));
+        Assert.Equal(35, LaneStrip.BoardRows(tab));
+        Assert.Equal(new BoardViewport(35, Width, true), ColumnsNavigation.ViewOf(tab));
     }
 
     [Fact]
@@ -274,7 +303,7 @@ public class LaneRegionsTests
 
         Assert.True(tab.StackLanes);
         Assert.True(LaneRegions.IsStacked(tab));
-        Assert.Contains("3 lanes open", on.Message, StringComparison.Ordinal);
+        Assert.Contains("3 lanes in one scroll", on.Message, StringComparison.Ordinal);
         Assert.Equal("A-1", tab.SelectedKey);
 
         var off = _reducer.Reduce(on, new ActionRequested(ActionIds.ViewSwimlaneStack)).State;
@@ -286,11 +315,11 @@ public class LaneRegionsTests
     [Fact]
     public void GivenAShortBody_WhenTogglingStackedLanes_ThenTheMessageSaysOnlyOneLaneFits()
     {
-        var state = Active(Grouped(9));
+        var state = Active(Grouped(4));
 
         var on = _reducer.Reduce(state, new ActionRequested(ActionIds.ViewSwimlaneStack)).State;
 
-        Assert.Contains("too short", on.Message, StringComparison.Ordinal);
+        Assert.Contains("too small", on.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -325,11 +354,6 @@ public class LaneRegionsTests
         var ungrouped = Active(Stacked(37) with { Swimlane = SwimlaneKind.None });
 
         Assert.Null(RememberedTabs.Of(ungrouped.Session).Items[0].Stacked);
-    }
-
-    private static IReadOnlyList<string> Keys(TabState tab, string lane)
-    {
-        return [.. LaneRegions.Regions(tab with { Lane = lane }).Select(region => region.Key)];
     }
 
     private static TabState Stacked(int visibleRows, int lanes = 3)

@@ -220,7 +220,7 @@ public static class BoardViewOptions
     }
 
     /// <summary>
-    /// <c>view.swimlane-stack</c>: opens the columns of the lanes that fit at once, stacked, or goes back to the one
+    /// <c>view.swimlane-stack</c>: opens the columns of every lane, stacked in one scroll, or goes back to the one
     /// current lane (#891). Needs a grouping, and says so when there is none.
     /// </summary>
     public static ReduceResult ToggleStackedLanes(AppState state)
@@ -281,12 +281,12 @@ public static class BoardViewOptions
 
         if (!stacked)
         {
-            return "Lanes stacked, but the body is too short for more than one lane at a time.";
+            return "Lanes stacked, but the window is too small for more than one lane at a time.";
         }
 
         var count = LaneRegions.Regions(tab).Count;
 
-        return $"Lanes stacked: {count} lanes open at once ({LaneKeysText}).";
+        return $"Lanes stacked: {count} lanes in one scroll ({LaneKeysText}).";
     }
 
     private static TabState? Check(AppState state)

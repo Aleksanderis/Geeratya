@@ -18,14 +18,13 @@ public static class LaneFolds
     /// <summary>The refusal when the current lane is the only open one.</summary>
     public const string LastOpenText = "Keep one lane open: unfold another lane first (z o).";
 
-    /// <summary>The notice when no drawn lane is folded.</summary>
+    /// <summary>The notice when no lane is folded.</summary>
     public const string NoneFoldedText = "No lane is folded.";
 
     private static readonly IReadOnlyList<Effect> _noEffects = [];
 
     /// <summary>
-    /// <c>lane.fold</c>: folds the current lane and moves to the next open lane below it (above it at the end), among
-    /// the lanes drawn.
+    /// <c>lane.fold</c>: folds the current lane and moves to the next open lane below it (above it at the end).
     /// </summary>
     public static ReduceResult Fold(AppState state)
     {
@@ -51,8 +50,7 @@ public static class LaneFolds
     }
 
     /// <summary>
-    /// <c>lane.unfold</c>: opens the next folded lane below the current one (wrapping) among the lanes drawn, and
-    /// moves to it.
+    /// <c>lane.unfold</c>: opens the next folded lane below the current one (wrapping) and moves to it.
     /// </summary>
     public static ReduceResult Unfold(AppState state)
     {
