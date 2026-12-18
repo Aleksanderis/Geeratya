@@ -54,8 +54,8 @@ public sealed class ColumnsMemo
     }
 
     /// <summary>
-    /// The lanes of the tab's rows for its grouping, built only when the row list or the grouping changed, so the lane
-    /// strip does not pass over every row on each frame (#874).
+    /// The lanes of the rows the columns show for the tab's grouping, built only when the row list, board or grouping
+    /// changed, so the lane strip does not pass over every row on each frame (#874).
     /// </summary>
     internal IReadOnlyList<SwimlaneLane> GetLanes(TabState tab)
     {
@@ -63,15 +63,15 @@ public sealed class ColumnsMemo
 
         var queries = tab.QueryLanes?.Assignment;
 
-        if (last is not null && ReferenceEquals(last.Rows, tab.Rows) && last.Swimlane == tab.Swimlane
-            && ReferenceEquals(last.Queries, queries))
+        if (last is not null && ReferenceEquals(last.Rows, tab.Rows) && ReferenceEquals(last.Board, tab.Board)
+            && last.Swimlane == tab.Swimlane && ReferenceEquals(last.Queries, queries))
         {
             return last.Lanes;
         }
 
-        var lanes = Swimlanes.Lanes(tab.Swimlane, tab.Rows, queries);
+        var lanes = Swimlanes.Lanes(tab.Swimlane, BoardColumns.Shown(tab.Board, tab.Rows), queries);
 
-        _lanes = new LaneEntry(tab.Rows, tab.Swimlane, queries, lanes);
+        _lanes = new LaneEntry(tab.Rows, tab.Board, tab.Swimlane, queries, lanes);
 
         return lanes;
     }
@@ -141,7 +141,7 @@ public sealed class ColumnsMemo
                 tab.Swimlane,
                 tab.QueryLanes?.Assignment,
                 tab.DoneCutoffDays,
-                Swimlanes.Split(tab.Swimlane, tab.Rows, tab.QueryLanes?.Assignment),
+                Swimlanes.Split(tab.Swimlane, BoardColumns.Shown(tab.Board, tab.Rows), tab.QueryLanes?.Assignment),
                 [],
                 []);
             _laneColumns = last;
@@ -247,6 +247,7 @@ public sealed class ColumnsMemo
 
     private sealed record LaneEntry(
         IReadOnlyList<IssueSummary> Rows,
+        BoardConfiguration? Board,
         SwimlaneKind Swimlane,
         QueryAssignment? Queries,
         IReadOnlyList<SwimlaneLane> Lanes);
