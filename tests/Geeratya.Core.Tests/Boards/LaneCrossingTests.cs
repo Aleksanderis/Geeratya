@@ -197,6 +197,35 @@ public class LaneCrossingTests
         Assert.Equal(1, bottom.Cursor!.Column);
     }
 
+    [Fact]
+    public void GivenAShortColumnInATallLastLane_WhenJumping_ThenEachEndIsScrolledFromItsSideOfTheBoard()
+    {
+        IReadOnlyList<IssueSummary> rows =
+        [
+            .. Stacked().Rows,
+            .. Enumerable.Range(3, 20).Select(number => Issue($"C-{number}", "4", "u3", "Cy")),
+        ];
+        var tab = ColumnsNavigation.Resync(
+            Stacked(visibleRows: 9) with { Rows = rows, FoldedLanes = ["u1"], Lane = "u2" });
+
+        var bottom = Press(tab, ActionIds.NavigateBottom, 1);
+        var end = LaneRegions.Layout(bottom);
+        var last = end.Regions[2];
+
+        // As far down as the card allows: its lane header at the top, not just the card at the bottom edge.
+        Assert.Equal("C-1", bottom.SelectedKey);
+        Assert.Equal(end.Strip, last.Top);
+        Assert.Contains(
+            Enumerable.Range(end.Strip, end.Body - end.Strip),
+            row => ColumnsNavigation.IsCardAt(bottom, 100, 5, row));
+
+        var top = Press(bottom, ActionIds.NavigateTop, 1);
+
+        // The folded lane above the first open one shows too.
+        Assert.Equal("B-1", top.SelectedKey);
+        Assert.Equal(0, LaneRegions.Layout(top).Scroll);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
