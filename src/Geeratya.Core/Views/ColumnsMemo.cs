@@ -262,7 +262,10 @@ public sealed class ColumnsMemo
         Dictionary<string, IReadOnlyList<BoardColumnGroup>> ByLane,
         Dictionary<CardTopsKey, IReadOnlyList<int>> Tops);
 
+    // A dictionary key: the properties are read by equality only.
+    // ReSharper disable NotAccessedPositionalProperty.Local
     private readonly record struct CardTopsKey(string Lane, int Column, int CellWidth, bool Compact);
+    // ReSharper restore NotAccessedPositionalProperty.Local
 
     private sealed record BacklogEntry(
         IReadOnlyList<IssueSummary> Rows,
