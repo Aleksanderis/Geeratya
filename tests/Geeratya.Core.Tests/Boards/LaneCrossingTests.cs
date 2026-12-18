@@ -146,6 +146,110 @@ public class LaneCrossingTests
         Assert.Equal("u1", tab.Lane);
     }
 
+    [Fact]
+    public void GivenACursorInAMiddleLane_WhenJumpingTopAndBottom_ThenTheEndsOfTheWholeBoardAreSelectedAndShown()
+    {
+        var middle = Press(Stacked(visibleRows: 9), ActionIds.NavigateDown, 3);
+
+        var bottom = Press(middle, ActionIds.NavigateBottom, 1);
+
+        Assert.Equal("u3", bottom.Lane);
+        Assert.Equal("C-1", bottom.SelectedKey);
+        Assert.True(LaneRegions.Layout(bottom).Shows(LaneRegions.FocusRegion(bottom)));
+
+        var top = Press(bottom, ActionIds.NavigateTop, 1);
+        var layout = LaneRegions.Layout(top);
+
+        Assert.Equal("u1", top.Lane);
+        Assert.Equal("A-1", top.SelectedKey);
+        Assert.Equal(0, layout.Scroll);
+        Assert.True(layout.Shows(layout.Regions[0].Top));
+    }
+
+    [Fact]
+    public void GivenTheLastColumnHasSeveralCards_WhenJumping_ThenTheFirstAndLastOfTheOpenLanesAreTaken()
+    {
+        IReadOnlyList<IssueSummary> rows = [.. Stacked().Rows, Issue("C-3", "4", "u3", "Cy")];
+        var tab = ColumnsNavigation.Resync(Stacked() with { Rows = rows, FoldedLanes = ["u1"], Lane = "u2" });
+        var done = Press(tab, ActionIds.NavigateRight, 1);
+
+        var bottom = Press(done, ActionIds.NavigateBottom, 1);
+
+        Assert.Equal("C-3", bottom.SelectedKey);
+        Assert.Equal(1, bottom.Cursor!.Column);
+
+        var top = Press(bottom, ActionIds.NavigateTop, 1);
+
+        Assert.Equal("u2", top.Lane);
+        Assert.Equal("B-3", top.SelectedKey);
+        Assert.Equal(["u1"], top.FoldedLanes);
+    }
+
+    [Fact]
+    public void GivenTheLastLaneHasNoCardInTheColumn_WhenJumpingBottom_ThenItsNearestColumnIsEntered()
+    {
+        var rows = Stacked().Rows.Where(row => row.Key != "C-1").ToArray();
+        var tab = ColumnsNavigation.Resync(Stacked() with { Rows = rows });
+
+        var bottom = Press(tab, ActionIds.NavigateBottom, 1);
+
+        Assert.Equal("C-2", bottom.SelectedKey);
+        Assert.Equal(1, bottom.Cursor!.Column);
+    }
+
+    [Fact]
+    public void GivenAShortColumnInATallLastLane_WhenJumping_ThenEachEndIsScrolledFromItsSideOfTheBoard()
+    {
+        IReadOnlyList<IssueSummary> rows =
+        [
+            .. Stacked().Rows,
+            .. Enumerable.Range(3, 20).Select(number => Issue($"C-{number}", "4", "u3", "Cy")),
+        ];
+        var tab = ColumnsNavigation.Resync(
+            Stacked(visibleRows: 9) with { Rows = rows, FoldedLanes = ["u1"], Lane = "u2" });
+
+        var bottom = Press(tab, ActionIds.NavigateBottom, 1);
+        var end = LaneRegions.Layout(bottom);
+        var last = end.Regions[2];
+
+        // As far down as the card allows: its lane header at the top, not just the card at the bottom edge.
+        Assert.Equal("C-1", bottom.SelectedKey);
+        Assert.Equal(end.Strip, last.Top);
+        Assert.Contains(
+            Enumerable.Range(end.Strip, end.Body - end.Strip),
+            row => ColumnsNavigation.IsCardAt(bottom, 100, 5, row));
+
+        var top = Press(bottom, ActionIds.NavigateTop, 1);
+
+        // The folded lane above the first open one shows too.
+        Assert.Equal("B-1", top.SelectedKey);
+        Assert.Equal(0, LaneRegions.Layout(top).Scroll);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void GivenMarksOrARankPickup_WhenJumpingBottom_ThenTheCursorStaysInItsLane(bool marked)
+    {
+        var tab = Stacked();
+        tab = marked ? tab with { Marks = ["A-1"] } : tab with { RankPickup = "A-1" };
+
+        var bottom = Press(tab, ActionIds.NavigateBottom, 1);
+
+        Assert.Equal("u1", bottom.Lane);
+        Assert.Equal("A-2", bottom.SelectedKey);
+    }
+
+    [Fact]
+    public void GivenNoStacking_WhenJumping_ThenTheCursorStaysInTheColumnOfTheLane()
+    {
+        var bottom = Press(Stacked() with { StackLanes = false }, ActionIds.NavigateBottom, 1);
+
+        Assert.Equal("u1", bottom.Lane);
+        Assert.Equal("A-2", bottom.SelectedKey);
+        Assert.Equal("A-1", Press(bottom, ActionIds.NavigateTop, 1).SelectedKey);
+    }
+
     private static TabState Press(TabState tab, string action, int times)
     {
         var profile = new Profile("work", "https://work.atlassian.net", "me@work.test");
