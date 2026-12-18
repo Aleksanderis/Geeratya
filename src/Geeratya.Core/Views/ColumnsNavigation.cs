@@ -11,12 +11,12 @@ namespace Geeratya.Core.Views;
 /// </summary>
 public static partial class ColumnsNavigation
 {
-    /// <summary>Moves inside the selected column.</summary>
+    /// <summary>Moves inside the selected column; with stacked lanes some moves go on into another lane.</summary>
     public static TabState Move(TabState tab, ListMove move)
     {
         var columns = ColumnsOf(tab);
 
-        if (CrossLane(tab, columns, move) is { } crossed)
+        if ((CrossLane(tab, columns, move) ?? BoardEnd(tab, columns, move)) is { } crossed)
         {
             return crossed;
         }

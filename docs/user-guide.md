@@ -126,7 +126,7 @@ A board in the columns layout can be split into lanes.
 
 - **Group:** `<space>vs` steps through the groupings (assignee, epic, labels and so on); `<space>vg` or `:lanes <word>` picks one (`:lanes none` turns them off). A board with "Queries" swimlanes in Jira also offers those.
 - **Switch lane:** `]]` and `[[` go to the next and previous lane, or click a lane in the row above the columns.
-- **Stack:** `<space>vl` shows every lane at once, one under another, each with all its cards; the whole board scrolls as one and follows the cursor. The current lane has a double rule beside its name. `j` and `k` carry on into the neighbouring lane at the end of a column (into its nearest column with cards when that one is empty there), except while cards are marked or one is picked up for ranking.
+- **Stack:** `<space>vl` shows every lane at once, one under another, each with all its cards; the whole board scrolls as one and follows the cursor. The current lane has a double rule beside its name. `j` and `k` carry on into the neighbouring lane at the end of a column (into its nearest column with cards when that one is empty there), except while cards are marked or one is picked up for ranking. `gg` (or `Home`) goes to the first card of the first open lane and `G` (or `End`) to the last card of the last one, with the same exceptions.
 - **Fold:** with stacked lanes, `z c` folds the current lane to its header and `z o` opens the next folded one; a click on the `▾` / `▸` does the same.
 
 ## Configuration
