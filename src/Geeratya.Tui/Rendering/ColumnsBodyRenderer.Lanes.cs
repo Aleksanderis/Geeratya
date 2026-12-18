@@ -98,7 +98,7 @@ public sealed partial class ColumnsBodyRenderer
 
     /// <summary>
     /// A lane header: the bold label and a rule to the right edge (#1136). The current lane has the accent role and
-    /// a heavy rule, so it stays distinct without colour; the others a plain bold label and a light rule.
+    /// a double rule, so it stays distinct without colour; the others a plain bold label and a light rule.
     /// </summary>
     private static StyledLine LaneHeaderLine(SwimlaneLane lane, bool current, bool folded, int width)
     {
