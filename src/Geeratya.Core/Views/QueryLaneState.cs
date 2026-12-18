@@ -21,4 +21,10 @@ public sealed record QueryLaneState(QueryLanePhase Phase)
 
     /// <summary>Whether the board has query lanes to group by.</summary>
     public bool Offered => Lanes.Count > 0;
+
+    /// <summary>The same state with its rows to be matched again, also when they have not changed.</summary>
+    public QueryLaneState ToMatchAgain()
+    {
+        return this with { MatchedRows = null };
+    }
 }

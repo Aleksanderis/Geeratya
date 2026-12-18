@@ -22,6 +22,7 @@ public class LiveQueryLaneTests
         Assert.True(company.IsSuccess, company.IsSuccess ? null : $"Jira replied {company.Error.Kind}.");
         Assert.True(team.IsSuccess, team.IsSuccess ? null : $"Jira replied {team.Error.Kind}.");
         Assert.Empty(team.Value);
+        Assert.Contains(company.Value, lane => !lane.IsDefault);
 
         foreach (var lane in company.Value.Where(lane => !lane.IsDefault))
         {

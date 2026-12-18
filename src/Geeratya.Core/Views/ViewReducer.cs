@@ -114,7 +114,7 @@ public static partial class ViewReducer
 
         var remaining = session.Tabs.Where(tab => tab.Id != id).ToArray();
 
-        effects.Add(new CancelTabEffect(id));
+        effects.Add(new CancelTabEffect(id, Closed: true));
 
         if (session.Active != id)
         {

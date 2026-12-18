@@ -34,8 +34,11 @@ public sealed partial class ViewLoadHandler
             () => Unmatched(effect, NoConnectionMessage));
     }
 
-    // Not the tab's own scope: a reload of the tab cancels that one, and a dropped answer would be waited for for ever.
-    private static long QueryLaneScope(TabId tab)
+    /// <summary>
+    /// The runner scope of a tab's lane requests. Not the tab's own one: a reload of the tab cancels that, and a
+    /// dropped answer would be waited for for ever. Cancelled when the tab is closed.
+    /// </summary>
+    public static long QueryLaneScope(TabId tab)
     {
         return -tab.Value;
     }

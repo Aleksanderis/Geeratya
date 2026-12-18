@@ -38,6 +38,8 @@ public sealed class QueryLaneClientTests
     [InlineData("""{"id":4}""")]
     [InlineData("""{"swimlanesConfig":{"swimlanes":[]}}""")]
     [InlineData("""{"swimlanesConfig":{"swimlaneStrategy":"custom"}}""")]
+    [InlineData(
+        """{"swimlanesConfig":{"swimlaneStrategy":"custom","swimlanes":[{"id":1,"name":"A","query":"x","position":0,"isDefault":false},{"id":1,"name":"B","position":1,"isDefault":true}]}}""")]
     [InlineData("""{"swimlanesConfig":{"swimlaneStrategy":"custom","swimlanes":[{"id":1,"position":0}]}}""")]
     [InlineData(
         """{"swimlanesConfig":{"swimlaneStrategy":"custom","swimlanes":[{"id":1,"name":"A","position":0,"isDefault":false}]}}""")]

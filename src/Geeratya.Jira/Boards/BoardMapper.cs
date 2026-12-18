@@ -95,10 +95,9 @@ internal static class BoardMapper
         };
     }
 
-    /// <summary>The agile API has no <c>isLast</c>: the page ends at <c>total</c> or when empty.</summary>
     /// <summary>
     /// The query swimlanes of an edit model, ordered by position; empty for another strategy. Null when the shape is
-    /// not the known one (no swimlanes config, or a query lane without an id, name or position).
+    /// not the known one (no swimlanes config, or a query lane without an id, name or position, or an id used twice).
     /// </summary>
     public static IReadOnlyList<QueryLane>? MapQueryLanes(BoardWire.EditModel wire)
     {
@@ -118,11 +117,12 @@ internal static class BoardMapper
         }
 
         var lanes = new List<QueryLane>(swimlanes.Count);
+        var ids = new HashSet<long>();
 
         foreach (var lane in swimlanes)
         {
             if (lane is not { Id: { } id, Position: { } position } || string.IsNullOrWhiteSpace(lane.Name)
-                || lane.IsDefault is not { } isDefault)
+                || lane.IsDefault is not { } isDefault || !ids.Add(id))
             {
                 return null;
             }
@@ -142,6 +142,7 @@ internal static class BoardMapper
         return lanes;
     }
 
+    /// <summary>The agile API has no <c>isLast</c>: the page ends at <c>total</c> or when empty.</summary>
     public static IssuePage MapIssues(BoardWire.IssuePage wire, StringPool pool, IssueExtraFields? extras = null)
     {
         var items = IssueSummaryMapper.MapIssues(wire.Issues, pool, extras);

@@ -154,6 +154,124 @@ public class QueryLaneReducerTests
     }
 
     [Fact]
+    public void GivenAFailedMatch_WhenQueriesIsChosenAgain_ThenTheMatchIsRetried()
+    {
+        var failed = FailedMatch();
+
+        var stepped = PressKeys(failed, "]", "]");
+        var again = Run(failed, "lanes queries");
+
+        Assert.Equal(QueryLaneReducer.NotReadText, stepped.State.Message);
+        Assert.Single(again.Effects.OfType<MatchQueryLanesEffect>());
+        Assert.Equal(QueryLaneReducer.ReadingText, again.State.Message);
+    }
+
+    [Fact]
+    public void GivenARefreshWithTheSameRows_WhenItEnds_ThenTheCardsAreMatchedAgain()
+    {
+        var grouped = Grouped(("A-3", 3));
+        var refreshing = _reducer.Reduce(grouped, new RefreshRequested(Tab(grouped).Id)).State;
+
+        var page = _reducer.Reduce(refreshing, PageOf(refreshing, "A-1", "A-2", "A-3"));
+
+        Assert.Same(Tab(grouped).Rows, Tab(page.State).Rows);
+        var match = Assert.Single(page.Effects.OfType<MatchQueryLanesEffect>());
+        Assert.True(match.Background);
+    }
+
+    [Fact]
+    public void GivenAnEmptyBoard_WhenGroupingByQueries_ThenItDoesNotSayTheLanesAreBeingRead()
+    {
+        var asked = Run(Loaded(), "lanes queries");
+        var arrived = _reducer.Reduce(asked.State, new QueryLanesLoaded(Tab(asked.State).Id, [_expedite, _rest]));
+        var lanes = Tab(arrived.State).QueryLanes! with { MatchingRows = null };
+        var empty = Tab(arrived.State) with { Rows = [], QueryLanes = lanes };
+        var state = arrived.State with { Session = arrived.State.Session with { Tabs = [empty] } };
+
+        var stepped = PressKeys(state, "]", "]");
+
+        Assert.Equal(BoardViewOptions.NoLanesText, stepped.State.Message);
+    }
+
+    [Fact]
+    public void GivenARememberedLane_WhenTheFirstMatchArrives_ThenThatLaneIsShown()
+    {
+        var onBugs = PressKeys(Grouped(("A-3", 3), ("A-2", 5)), "]", "]").State;
+        var start = AppState.Initial with
+        {
+            Profiles = ProfileCatalog.Empty.With(_work),
+            Session = SiteSession.Empty(_work) with { Startup = StartupPhase.Loading },
+        };
+        var restored = _reducer.Reduce(start, new TabsLoaded(_work, RememberedTabs.Of(onBugs.Session))).State;
+        var sized = _reducer.Reduce(restored, new ViewportChanged(20)).State;
+        var tab = Tab(sized);
+        var configured = _reducer.Reduce(sized, new BoardConfigurationLoaded(tab.Id, tab.RequestId, _configuration));
+        var loaded = _reducer.Reduce(configured.State, PageOf(configured.State, "A-1", "A-2", "A-3")).State;
+        var arrived = _reducer.Reduce(loaded, new QueryLanesLoaded(tab.Id, [_expedite, _bugs, _rest]));
+        var match = Assert.Single(arrived.Effects.OfType<MatchQueryLanesEffect>());
+        var lanes = new Dictionary<string, long> { ["A-3"] = 3, ["A-2"] = 5 };
+
+        var matched = _reducer.Reduce(arrived.State, new QueryLanesMatched(tab.Id, match.Rows, lanes));
+
+        Assert.Equal("Lane 2/3: Bugs", BoardViewOptions.LaneLabel(Tab(matched.State)));
+        Assert.Equal(["A-2"], ShownKeys(Tab(matched.State)));
+    }
+
+    [Fact]
+    public void GivenMarkedCardsAndASelection_WhenTheSelectedCardChangesLane_ThenTheViewFollowsAndHiddenMarksGo()
+    {
+        var grouped = Grouped(("A-3", 3));
+        var marked = PressKeys(PressKeys(grouped, "]", "]").State, "Alt-m").State;
+        var refreshed = Refreshed(marked);
+        var match = Assert.Single(refreshed.Effects.OfType<MatchQueryLanesEffect>());
+        var selected = Tab(refreshed.State).SelectedKey!;
+        var lanes = new Dictionary<string, long> { ["A-3"] = 3, [selected] = 3 };
+
+        var matched = _reducer.Reduce(refreshed.State, new QueryLanesMatched(match.Tab, match.Rows, lanes));
+
+        Assert.NotEmpty(Tab(marked).Marks);
+        Assert.Equal("Lane 1/2: Expedite", BoardViewOptions.LaneLabel(Tab(matched.State)));
+        Assert.Equal(selected, Tab(matched.State).SelectedKey);
+        Assert.All(Tab(matched.State).Marks, key => Assert.Contains(key, ShownKeys(Tab(matched.State))));
+    }
+
+    [Fact]
+    public void GivenTheCursorOnAListedSubtask_WhenTheLanesChange_ThenTheViewStaysInItsParentsLane()
+    {
+        var grouped = Grouped(("A-3", 3));
+        var subtask = new IssueSubtask("A-9", "Child", new IssueStatus("1", "To Do", "new"), "Sub-task");
+        var tab = Tab(grouped);
+        var parent = tab.Rows[2] with { Subtasks = [subtask] };
+        var expanded = tab with
+        {
+            Rows = [tab.Rows[0], tab.Rows[1], parent],
+            ExpandedSubtasks = [parent.Key],
+        };
+        var onChild = ColumnsNavigation.Select(expanded, "A-9");
+        var state = grouped with { Session = grouped.Session with { Tabs = [onChild] } };
+        var refreshed = _reducer.Reduce(state, new KeyPressed("x"));
+        var match = Assert.Single(refreshed.Effects.OfType<MatchQueryLanesEffect>());
+        var lanes = new Dictionary<string, long> { ["A-3"] = 3, ["A-2"] = 5 };
+
+        var matched = _reducer.Reduce(refreshed.State, new QueryLanesMatched(match.Tab, match.Rows, lanes));
+
+        Assert.Equal("A-9", onChild.SelectedKey);
+        Assert.Equal("A-9", Tab(matched.State).SelectedKey);
+        Assert.Equal("Lane 1/3: Expedite", BoardViewOptions.LaneLabel(Tab(matched.State)));
+    }
+
+    [Fact]
+    public void GivenATabWithQueryLanes_WhenItIsClosed_ThenItsCancellationSaysSo()
+    {
+        var grouped = Grouped(("A-3", 3));
+
+        var closed = _reducer.Reduce(grouped, new TabClosed(Tab(grouped).Id));
+
+        var cancel = Assert.Single(closed.Effects.OfType<CancelTabEffect>());
+        Assert.True(cancel.Closed);
+    }
+
+    [Fact]
     public void GivenABoardWithoutQueryLanes_WhenGroupingByQueries_ThenTheGroupingIsDroppedAndSaidSo()
     {
         var asked = Run(Loaded(), "lanes queries");
@@ -206,6 +324,22 @@ public class QueryLaneReducerTests
         Assert.Single(restored.Effects.OfType<LoadQueryLanesEffect>());
     }
 
+    private AppState FailedMatch()
+    {
+        var matching = Matching();
+        var match = matching.Effects.OfType<MatchQueryLanesEffect>().Single();
+        var reply = new QueryLanesMatched(match.Tab, match.Rows, new Dictionary<string, long>(), "No network.");
+
+        return _reducer.Reduce(matching.State, reply).State;
+    }
+
+    private ReduceResult Refreshed(AppState state)
+    {
+        var refreshing = _reducer.Reduce(state, new RefreshRequested(Tab(state).Id)).State;
+
+        return _reducer.Reduce(refreshing, PageOf(refreshing, "A-1", "A-2", "A-3"));
+    }
+
     private static TabState Tab(AppState state)
     {
         return state.Session.Tabs.Single(candidate => candidate.Id == state.Session.Active);
@@ -229,7 +363,10 @@ public class QueryLaneReducerTests
             [],
             null,
             null,
-            "A");
+            "A") with
+        {
+            Updated = _now,
+        };
     }
 
     private static ViewPageLoaded PageOf(AppState state, params string[] keys)

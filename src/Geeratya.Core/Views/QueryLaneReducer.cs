@@ -11,6 +11,7 @@ public static class QueryLaneReducer
 {
     public const string ReadingText = "Swimlanes by queries: reading the board's lanes...";
     public const string NoQueryLanesText = "This board has no query lanes.";
+    public const string NotReadText = "Query lanes were not read: run :lanes queries to try again.";
 
     private static readonly IReadOnlyList<Effect> _noEffects = [];
 
@@ -65,6 +66,21 @@ public static class QueryLaneReducer
         var (loading, effect) = Load(state, tab);
 
         return (loading, [effect]);
+    }
+
+    /// <summary>What a tab grouped by queries says while it has no lanes to show.</summary>
+    internal static string WaitingText(TabState tab)
+    {
+        var failed = tab.QueryLanes
+            is { Phase: QueryLanePhase.Failed }
+            or { Phase: QueryLanePhase.Loaded, MatchingRows: null, MatchedRows: not null };
+
+        if (failed)
+        {
+            return NotReadText;
+        }
+
+        return tab.Rows.Count == 0 && tab.Load is not Loading ? BoardViewOptions.NoLanesText : ReadingText;
     }
 
     /// <summary>
@@ -131,9 +147,8 @@ public static class QueryLaneReducer
         }
 
         var assignment = new QueryAssignment(lanes.Lanes, matched.LaneOfIssue);
-        var next = lanes.Assignment is { } previous && previous.SameAs(assignment)
-            ? tab with { QueryLanes = done }
-            : Regrouped(tab, done with { Assignment = assignment });
+        var same = lanes.Assignment is { } previous && previous.SameAs(assignment);
+        var next = same ? tab with { QueryLanes = done } : Regrouped(tab, done with { Assignment = assignment });
         var stored = ViewReducer.Replace(state, next);
 
         if (tab.Swimlane != SwimlaneKind.Queries)
@@ -141,7 +156,8 @@ public static class QueryLaneReducer
             return stored;
         }
 
-        if (matched.Warning is not null)
+        // Every refresh matches again: a refused lane is said when the lanes change, not each time.
+        if (matched.Warning is not null && !same)
         {
             return Warned(stored, matched.Warning);
         }
@@ -158,14 +174,39 @@ public static class QueryLaneReducer
             return tab with { QueryLanes = lanes };
         }
 
+        // The first answer keeps the lane restored with the tab; without one the first lane is shown.
         if (tab.QueryLanes?.Assignment is null)
         {
-            return ColumnsNavigation.Resync(tab with { QueryLanes = lanes, Lane = null });
+            return ColumnsNavigation.Resync(tab with { QueryLanes = lanes });
         }
 
-        var lane = tab.SelectedKey is { } selected ? lanes.Assignment!.LaneKeyOf(selected) : tab.Lane;
+        var assignment = lanes.Assignment!;
+        var lane = tab.SelectedKey is { } selected ? LaneOf(tab, assignment, selected) : tab.Lane;
 
-        return ColumnsNavigation.Settle(tab with { QueryLanes = lanes, Lane = lane });
+        // Marks and the visual anchor on cards that are no longer shown go.
+        var anchored = tab.VisualAnchor is { } anchor && LaneOf(tab, assignment, anchor) == lane;
+        var moved = tab with
+        {
+            QueryLanes = lanes,
+            Lane = lane,
+            Marks = [.. tab.Marks.Where(key => LaneOf(tab, assignment, key) == lane)],
+            VisualAnchor = anchored ? tab.VisualAnchor : null,
+        };
+
+        return ColumnsNavigation.Settle(moved);
+    }
+
+    // A sub-task listed under an expanded card is not a loaded row: it is in the lane of that card.
+    private static string LaneOf(TabState tab, QueryAssignment assignment, string key)
+    {
+        if (tab.Rows.Any(row => row.Key == key))
+        {
+            return assignment.LaneKeyOf(key);
+        }
+
+        var parent = tab.Rows.FirstOrDefault(row => row.Subtasks.Any(subtask => subtask.Key == key));
+
+        return assignment.LaneKeyOf(parent?.Key ?? key);
     }
 
     private static bool NeedsMatch(AppState state, TabState tab, QueryLaneState lanes)

@@ -184,6 +184,7 @@ public static class BoardViewOptions
                 FoldedLanes = [],
                 LaneCursors = TabState.EmptyLaneCursors,
                 LaneKeys = TabState.EmptyLaneKeys,
+                QueryLanes = tab.QueryLanes?.ToMatchAgain(),
             });
 
         if (!reload)
@@ -209,7 +210,7 @@ public static class BoardViewOptions
 
         if (tab.Swimlane == SwimlaneKind.Queries && tab.QueryLanes?.Assignment is null)
         {
-            return QueryLaneReducer.ReadingText;
+            return QueryLaneReducer.WaitingText(tab);
         }
 
         var count = ColumnsNavigation.LanesOf(tab).Count;
@@ -261,9 +262,9 @@ public static class BoardViewOptions
 
         if (Swimlanes.Step(ColumnsNavigation.LanesOf(tab), tab.Lane, direction) is not { } lane)
         {
-            var reading = tab.Swimlane == SwimlaneKind.Queries && tab.QueryLanes?.Assignment is null;
+            var waiting = tab.Swimlane == SwimlaneKind.Queries && tab.QueryLanes?.Assignment is null;
 
-            return Refused(state, reading ? QueryLaneReducer.ReadingText : NoLanesText);
+            return Refused(state, waiting ? QueryLaneReducer.WaitingText(tab) : NoLanesText);
         }
 
         var moved = ColumnsNavigation.SwitchLane(tab, lane.Key);

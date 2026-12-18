@@ -134,6 +134,8 @@ public static partial class ViewReducer
             IsStale = false,
             LoadedAt = loaded.At,
             Restored = false,
+            // A refresh matches the query lanes again: the rows may be the same while Jira's lanes are not (#1134).
+            QueryLanes = loading.Reason == LoadReason.Refresh ? tab.QueryLanes?.ToMatchAgain() : tab.QueryLanes,
             PendingRows = null,
             ProtectedKeys = [],
             ProtectedRows = [],
