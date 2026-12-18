@@ -31,8 +31,8 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Enter` | Open issue | `item.open` | everyday |
 | `0` | Go to the first column | `nav.first-column` | everyday |
 | `$` | Go to the last column | `nav.last-column` | everyday |
-| `]]` | Next section or swimlane | `detail.section-next` | everyday |
-| `[[` | Previous section or swimlane | `detail.section-previous` | everyday |
+| `]]` | Next lane or section | `detail.section-next` | everyday |
+| `[[` | Previous lane or section | `detail.section-previous` | everyday |
 | `za` | Expand or collapse sub-tasks | `section.toggle` | everyday |
 | `zc` | Fold lane | `lane.fold` | everyday |
 | `zo` | Unfold next lane | `lane.unfold` | everyday |

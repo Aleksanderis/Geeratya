@@ -35,21 +35,21 @@ public class LaneRegionsTests
         var regions = LaneRegions.Regions(Stacked(37));
 
         Assert.Equal(["u1", "u2", "u3"], regions.Select(region => region.Key));
-        Assert.Equal([0, 14, 27], regions.Select(region => region.Top));
-        Assert.Equal([14, 13, 13], regions.Select(region => region.Rows));
+        Assert.Equal([0, 14, 28], regions.Select(region => region.Top));
+        Assert.Equal([13, 13, 12], regions.Select(region => region.Rows));
         Assert.All(regions, region => Assert.True(region.HasHeader));
-        Assert.Equal(10, regions[0].BoardRows);
+        Assert.Equal(9, regions[0].BoardRows);
         Assert.Equal(1, regions[0].BoardTop);
     }
 
     [Fact]
     public void GivenAnUnevenSplit_WhenStacked_ThenTheFirstLanesTakeTheRemainderAndNothingIsLost()
     {
-        var regions = LaneRegions.Regions(Stacked(38));
+        var regions = LaneRegions.Regions(Stacked(39));
 
-        Assert.Equal([14, 14, 13], regions.Select(region => region.Rows));
-        Assert.Equal(41, regions.Sum(region => region.Rows));
-        Assert.Equal(regions[1].Top, regions[0].Top + regions[0].Rows);
+        Assert.Equal([14, 13, 13], regions.Select(region => region.Rows));
+        Assert.Equal(40, regions.Sum(region => region.Rows));
+        Assert.Equal(regions[1].Top, regions[0].Top + regions[0].Rows + LaneRegions.GapRows);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class LaneRegionsTests
         Assert.True(LaneRegions.StripHidden(tab));
         Assert.False(LaneStrip.IsDrawn(tab));
         Assert.Null(ColumnsNavigation.LaneAt(tab, Width, 3, 0));
-        Assert.Equal(40, LaneRegions.Regions(tab).Sum(region => region.Rows));
+        Assert.Equal(40, LaneRegions.Regions(tab)[^1].Top + LaneRegions.Regions(tab)[^1].Rows);
     }
 
     [Fact]
@@ -115,8 +115,8 @@ public class LaneRegionsTests
     {
         var tab = Stacked(37);
 
-        Assert.Equal(10, LaneStrip.BoardRows(tab));
-        Assert.Equal(10, ColumnsNavigation.ViewOf(tab).VisibleRows);
+        Assert.Equal(9, LaneStrip.BoardRows(tab));
+        Assert.Equal(9, ColumnsNavigation.ViewOf(tab).VisibleRows);
         Assert.Equal(1, LaneStrip.Offset(tab));
     }
 

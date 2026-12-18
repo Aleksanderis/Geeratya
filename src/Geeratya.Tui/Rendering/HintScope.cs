@@ -15,6 +15,9 @@ public enum HintScope
 
     /// <summary>The columns layout with the cursor on a card that lists sub-tasks (or on one of them).</summary>
     ColumnsSubtasks,
+
+    /// <summary>The columns layout while a swimlane grouping is on; adds to the hints of its screen (#1136).</summary>
+    ColumnsLanes,
     Detail,
 
     /// <summary>The issue detail with one pane zoomed (#705).</summary>

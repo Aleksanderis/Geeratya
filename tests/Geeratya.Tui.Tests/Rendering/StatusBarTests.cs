@@ -1,3 +1,4 @@
+using Geeratya.Core.Boards;
 using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Profiles;
@@ -344,6 +345,17 @@ public class StatusBarTests
         Assert.Equal(counts.OrderByDescending(count => count), counts);
         Assert.Equal(5, counts[0]);
         Assert.Contains(counts, count => count is > 0 and < 5);
+    }
+
+    [Fact]
+    public void GivenALaneGroupingOnTheColumns_WhenRendering_ThenTheLaneKeysAreHintedAndOnlyThen()
+    {
+        var plain = With(ViewLayout.Columns);
+        var tab = plain.Session.Tabs[0] with { Swimlane = SwimlaneKind.Assignee };
+        var grouped = plain with { Session = plain.Session with { Tabs = [tab] } };
+
+        Assert.Contains("]]/[[ lane", StatusBar.Render(grouped, 150, _keymap));
+        Assert.DoesNotContain("]]/[[ lane", StatusBar.Render(plain, 150, _keymap));
     }
 
     [Fact]

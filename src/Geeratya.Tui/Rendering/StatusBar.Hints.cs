@@ -1,4 +1,5 @@
 using Geeratya.Core.Backlog;
+using Geeratya.Core.Boards;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
@@ -37,6 +38,7 @@ public static partial class StatusBar
         new(InputMode.Normal, ActionIds.SectionToggle, "sub-tasks", HintScope.ColumnsSubtasks),
         new(InputMode.Normal, ActionIds.NavigateLeft, "column", HintScope.Columns, ActionIds.NavigateRight),
         new(InputMode.Normal, ActionIds.NavigateDown, "card", HintScope.Columns, ActionIds.NavigateUp),
+        new(InputMode.Normal, ActionIds.SectionNext, "lane", HintScope.ColumnsLanes, ActionIds.SectionPrevious),
         new(InputMode.Normal, ActionIds.ItemOpen, "open", HintScope.Columns),
         new(InputMode.Normal, ActionIds.ViewLayoutToggle, "list", HintScope.Columns),
         new(InputMode.Normal, ActionIds.IssueOpenInBrowser, "browser", HintScope.Columns),
@@ -76,7 +78,8 @@ public static partial class StatusBar
             return new HintList([], global);
         }
 
-        var screen = TextsOf(ScreenHints, InputMode.Normal, ScopeOf(state), keymap, level);
+        var lanes = ListBodyRenderer.ActiveTab(state) is { Swimlane: not SwimlaneKind.None };
+        var screen = TextsOf(ScreenHints, InputMode.Normal, ScopeOf(state), keymap, level, lanes);
 
         return new HintList(IsSearchTab(state) ? EditSearch(screen) : screen, global);
     }
@@ -145,12 +148,13 @@ public static partial class StatusBar
         InputMode mode,
         HintScope scope,
         KeymapTable keymap,
-        CommandLevel level = CommandLevel.Advanced)
+        CommandLevel level = CommandLevel.Advanced,
+        bool lanes = false)
     {
         var texts = new List<HintChip>();
 
         foreach (var hint in hints.Where(hint =>
-            hint.Mode == mode && Applies(hint.Scope, scope) && IsShownAt(hint, level)))
+            hint.Mode == mode && Applies(hint.Scope, scope, lanes) && IsShownAt(hint, level)))
         {
             var keys = KeysOf(hint, mode, keymap);
 
@@ -173,9 +177,10 @@ public static partial class StatusBar
             || (hint.SecondActionId is { } second && ActionCatalog.IsShownAt(second, level));
     }
 
-    private static bool Applies(HintScope hint, HintScope current)
+    private static bool Applies(HintScope hint, HintScope current, bool lanes)
     {
         return hint == current
+            || (lanes && hint == HintScope.ColumnsLanes && current is HintScope.Columns or HintScope.ColumnsSubtasks)
             || (hint == HintScope.List && current is HintScope.ListOnBoard or HintScope.Backlog)
             || (hint == HintScope.Columns && current == HintScope.ColumnsSubtasks);
     }

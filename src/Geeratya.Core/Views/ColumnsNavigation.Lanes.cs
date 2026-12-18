@@ -1,4 +1,5 @@
 using Geeratya.Core.Boards;
+using Geeratya.Core.Lists;
 using Geeratya.Jira.Search.Models;
 
 namespace Geeratya.Core.Views;
@@ -93,6 +94,62 @@ public static partial class ColumnsNavigation
         var cursor = BoardMotion.Resolve(columns, seed with { Column = column }, keys.GetValueOrDefault(laneKey), ViewOf(next));
 
         return Follow(next, columns, cursor);
+    }
+
+    /// <summary>
+    /// <c>j</c> below the last card of a column, or <c>k</c> above the first, with stacked lanes (#1136): the same
+    /// column of the next or previous lane in lane order that is not folded and has a card there, on its first (going
+    /// down) or last card. Lanes not on the drawn page count too, and the ends do not wrap. Null when the key stays in
+    /// the lane, which it also does with marks or a Visual range, as changing lanes would drop them.
+    /// </summary>
+    private static TabState? CrossLane(TabState tab, IReadOnlyList<BoardColumnGroup> columns, ListMove move)
+    {
+        if (move is not (ListMove.Down or ListMove.Up)
+            || tab.VisualAnchor is not null
+            || tab.Marks.Count > 0
+            || columns.Count == 0
+            || !LaneRegions.IsStacked(tab))
+        {
+            return null;
+        }
+
+        var cursor = BoardMotion.Resolve(columns, tab.Cursor, tab.SelectedKey, ViewOf(tab));
+        var down = move == ListMove.Down;
+        var edge = down ? Math.Max(0, columns[cursor.Column].Rows.Count - 1) : 0;
+
+        if (cursor.Card != edge)
+        {
+            return null;
+        }
+
+        var lanes = LanesOf(tab);
+        var current = CurrentLaneKey(tab);
+        var index = 0;
+
+        while (index < lanes.Count - 1 && lanes[index].Key != current)
+        {
+            index++;
+        }
+
+        var step = down ? 1 : -1;
+
+        for (var each = index + step; each >= 0 && each < lanes.Count; each += step)
+        {
+            var key = lanes[each].Key;
+
+            if (tab.FoldedLanes.Contains(key) || ColumnsOfLane(tab, key)[cursor.Column].Rows.Count == 0)
+            {
+                continue;
+            }
+
+            var entered = SwitchLane(tab with { Cursor = cursor }, key);
+            var shown = ColumnsOf(entered);
+            var end = down ? ListMove.Top : ListMove.Bottom;
+
+            return Follow(entered, shown, BoardMotion.MoveCard(shown, entered.Cursor, entered.SelectedKey, end, ViewOf(entered)));
+        }
+
+        return null;
     }
 
     /// <summary>
