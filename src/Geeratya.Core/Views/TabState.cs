@@ -207,7 +207,7 @@ public sealed record TabState(
 
     /// <summary>
     /// The lanes' columns are open at once, stacked under a header row each (<c>view.swimlane-stack</c>, #891); the
-    /// body is split between the lanes that fit (<see cref="LaneRegions"/>) and <see cref="Lane"/> keeps the cursor.
+    /// lanes are one scrolling document (<see cref="LaneRegions"/>) and <see cref="Lane"/> keeps the cursor.
     /// </summary>
     public bool StackLanes { get; init; }
 
@@ -218,8 +218,21 @@ public sealed record TabState(
     public IReadOnlyList<string> FoldedLanes { get; init; } = [];
 
     /// <summary>
+    /// The cursor was placed by the pointer: the columns and stacked lanes scroll only as far as the card itself needs,
+    /// with no context around it, so it stays under the pointer for the second click of a double-click. The next
+    /// keyboard move brings the context back.
+    /// </summary>
+    public bool PointerCursor { get; init; }
+
+    /// <summary>
+    /// The rows of the stacked lanes scrolled off the top (#1138). The layout moves it as far as the card under the
+    /// cursor needs (<see cref="LaneDocument"/>); this is the place it starts from.
+    /// </summary>
+    public int LaneScroll { get; init; }
+
+    /// <summary>
     /// The cursor each lane last had while it was not the current one (stacked lanes, #891), by lane key, so a lane
-    /// keeps its own column scroll and selected cards. The current lane's cursor is <see cref="Cursor"/>.
+    /// keeps its own selected cards. The current lane's cursor is <see cref="Cursor"/>.
     /// </summary>
     public IReadOnlyDictionary<string, BoardCursor> LaneCursors { get; init; } = EmptyLaneCursors;
 

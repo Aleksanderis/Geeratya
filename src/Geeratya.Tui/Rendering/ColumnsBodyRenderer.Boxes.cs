@@ -138,13 +138,14 @@ public sealed partial class ColumnsBodyRenderer
         }
         else
         {
-            spans.Add(new StyledSpan(TextWidth.Pad(SummaryLine(issue, row, inner), inner), text));
+            spans.Add(new StyledSpan(TextWidth.Pad(SummaryLine(issue, row, state, inner), inner), text));
         }
 
         spans.Add(new StyledSpan(Blank, text));
     }
 
-    private static string SummaryLine(IssueSummary issue, CardRow row, int inner)
+    // The card was measured without the mark of a running write: a summary that wraps only with it ends in an ellipsis.
+    private static string SummaryLine(IssueSummary issue, CardRow row, CardState state, int inner)
     {
         if (row.Kind != CardRowKind.Summary)
         {
@@ -152,6 +153,11 @@ public sealed partial class ColumnsBodyRenderer
         }
 
         var lines = CardText.TwoLines(issue.Summary, inner);
+
+        if (state.OneSummaryRow && lines.Second.Length > 0)
+        {
+            return CardText.Shorten(issue.Summary.Trim(), inner);
+        }
 
         return row.Index == 0 ? lines.First : lines.Second;
     }

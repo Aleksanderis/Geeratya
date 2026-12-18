@@ -80,6 +80,8 @@ Fixed in #758: the grouped columns are memoised per tab (`ColumnsMemo`, entries 
 
 Stacked lanes (#891): several lanes' columns are drawn at once, each from its own memoised columns (`ColumnsMemo.GetLaneColumns`, built once per lane per row-list change, so a key adds no regrouping) and its own cursor, in the rows `LaneRegions` gives (O(lanes), no allocation for the current lane's region). Same bench (`HotPathMeasurements`, 10 000 cards, 4 columns, two assignee lanes, 2500 keys, Release JIT): the plain board is unchanged by the lane code (0.67 ms median / 1.44 p95 against 0.69 / 1.32 above, noise), with assignee lanes and one lane open 1.08 / 1.61, with both lanes stacked 1.04 / 1.57 (acceptance: under 3 ms median). Memory: one extra grouped copy of the row references per lane that is drawn but not current, dropped with the rows.
 
+Stacked lanes in one scroll (#1138): every open lane's columns are built (the rows split by lane in one pass, `Swimlanes.Split`) and every card of the drawn columns measured once per row, board or width change (`ColumnsMemo.GetCardTops`); a key then costs O(lanes) sums and only the rows on screen are composed. Same bench, 10 000 cards, 4 columns, Release JIT, load 4 to 9: two assignee lanes stacked 0.58 ms median / 1.15 p95 (one lane open 0.60 / 1.15); 200 lanes, nav key plus frame 2.13 / 3.65 ms; the layout after a row change with 200 lanes (all columns and heights built again) 5.0 / 7.1 ms. Memory: one grouped copy of the row references per open lane and one `int` per card and measured cell width, dropped with the rows.
+
 ### JSON mapping of a search result (#66)
 
 | Path | Binary | Dataset | Median | p95 |

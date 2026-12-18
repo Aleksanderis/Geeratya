@@ -25,8 +25,8 @@ public static class FlashBoardLabeler
 
     /// <summary>
     /// The labels for <paramref name="text"/> in a body of <paramref name="width"/> by <paramref name="height"/>.
-    /// With stacked lanes (#891) every drawn lane is searched, the current lane's labels first so its cards get the
-    /// first letters.
+    /// With stacked lanes (#891) every lane on screen is searched, the current lane's labels first so its cards get
+    /// the first letters; a card scrolled off has no label.
     /// </summary>
     public static IReadOnlyList<FlashLabel> Compute(TabState tab, string text, int width, int height)
     {
@@ -39,11 +39,14 @@ public static class FlashBoardLabeler
         var blocked = new HashSet<char>();
         var current = ColumnsNavigation.CurrentLaneKey(tab);
 
-        var drawn = LaneRegions.Regions(tab).Where(region => !region.Folded);
+        var layout = LaneRegions.Layout(tab, width);
+        var drawn = layout.Regions.Where(region => !region.Folded && layout.Shows(region));
+        // A negative height is one the host has not reported: the tab's own body counts.
+        var screen = new BoardRowRange(layout.Strip, height < 0 ? layout.Body : Math.Min(layout.Body, height));
 
         foreach (var region in drawn.OrderBy(region => region.Key == current ? 0 : 1))
         {
-            found.AddRange(LabelsOf(tab, region, text, width, height, blocked));
+            found.AddRange(LabelsOf(tab, region, screen, text, width, blocked));
         }
 
         FlashLabeler.AssignLetters(found, blocked);
@@ -54,24 +57,23 @@ public static class FlashBoardLabeler
     private static List<FlashLabel> LabelsOf(
         TabState tab,
         LaneRegion region,
+        BoardRowRange screen,
         string text,
         int width,
-        int height,
         HashSet<char> blocked)
     {
-        var boardHeight = Math.Min(region.BoardBodyRows, height - region.BoardTop);
         var columns = ColumnsNavigation.ColumnsOfLane(tab, region.Key);
+        var framed = region.HasHeader ? screen.To - screen.From : Math.Min(region.BoardBodyRows, screen.To - region.Top);
 
-        if (columns.Count == 0 || !ListViewColumns.IsFramed(width, boardHeight))
+        if (columns.Count == 0 || !ListViewColumns.IsFramed(width, framed))
         {
             return [];
         }
 
-        var boardRows = region.BoardRows;
-        var visible = BoardCards.Visible(boardRows, ListLayout.HeaderRows);
         var cursor = ColumnsNavigation.CursorOfLane(tab, region, columns, width);
         var window = BoardWindows.For(columns.Count, cursor.Column, width);
-        var compact = BoardCards.IsCompact(boardRows, ListLayout.HeaderRows);
+        var compact = region.Compact;
+        var content = region.BoardTop + BoardCards.TopRows;
         var found = new List<FlashLabel>();
 
         for (var position = 0; position < window.Count; position++)
@@ -80,7 +82,11 @@ public static class FlashBoardLabeler
             var cell = window.CellWidth(position);
             var group = columns[column];
 
-            foreach (var card in CardsInView(group, cursor.Scrolls[column], cell, boardRows, compact, visible))
+            var shown = new BoardRowRange(screen.From - content, screen.To - content);
+            var placed = CardsInView(tab, region, group, column, cursor.Scrolls[column], cell, shown);
+
+            // The letter goes on the key row (the whole card when it is one line), which must be on screen.
+            foreach (var card in placed.Where(card => screen.Contains(content + card.KeyRow)).Select(card => card.Card))
             {
                 var fields = FieldsOf(group, card, cell, compact);
 
@@ -101,22 +107,39 @@ public static class FlashBoardLabeler
         return found;
     }
 
-    private static IEnumerable<int> CardsInView(
+    private static IEnumerable<LabelSpot> CardsInView(
+        TabState tab,
+        LaneRegion region,
         BoardColumnGroup group,
+        int column,
         int first,
         int cell,
-        int boardRows,
-        bool compact,
-        int visible)
+        BoardRowRange shown)
     {
-        if (compact)
+        var area = region.Area;
+
+        if (area.Compact)
         {
-            return Enumerable.Range(first, Math.Max(0, Math.Min(group.Rows.Count, first + visible) - first));
+            var count = Math.Max(0, Math.Min(group.Rows.Count, first + area.CardRows) - first);
+
+            return Enumerable.Range(0, count).Select(row => new LabelSpot(first + row, row));
         }
 
-        var rows = BoardCards.CardRows(boardRows, ListLayout.HeaderRows);
+        if (!region.HasHeader)
+        {
+            return BoardColumnLayout.Place(group, first, cell, area.CardRows).Select(SpotOf);
+        }
 
-        return BoardColumnLayout.Place(group, first, cell, rows).Select(static placed => placed.Card);
+        // A stacked lane is as tall as its cards: only those that reach the screen are laid out.
+        var tops = ColumnsNavigation.CardTops(tab, region.Key, column, cell);
+
+        return BoardColumnLayout.Slice(group, cell, tops, Math.Max(0, shown.From), shown.To).Select(SpotOf);
+    }
+
+    // The key row is the last but one: the bottom border or divider closes the card.
+    private static LabelSpot SpotOf(PlacedCard placed)
+    {
+        return new LabelSpot(placed.Card, placed.Top + placed.Rows.Count - 2);
     }
 
     private static FlashLabel LabelOf(BoardColumnGroup group, int column, int card, bool compact)
@@ -174,5 +197,15 @@ public static class FlashBoardLabeler
         var byPosition = left.Column.CompareTo(right.Column);
 
         return byPosition != 0 ? byPosition : left.Row.CompareTo(right.Row);
+    }
+
+    private readonly record struct LabelSpot(int Card, int KeyRow);
+
+    private readonly record struct BoardRowRange(int From, int To)
+    {
+        public bool Contains(int row)
+        {
+            return row >= From && row < To;
+        }
     }
 }

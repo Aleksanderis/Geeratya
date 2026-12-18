@@ -32,7 +32,7 @@ A test parses this table and checks it against `DefaultMouseMap`; two more check
 | Target | Gesture | Action | Part | Effect |
 |---|---|---|---|---|
 | Lists | Wheel up | `nav.up` | A | Moves the selection up 3 rows (like `3k`) |
-| Lists | Wheel down | `nav.down` | A | Moves the selection down 3 rows (like `3j`) |
+| Lists | Wheel down | `nav.down` | A | Moves the selection down 3 rows (like `3j`; on stacked lanes the board scrolls with the cursor, into the next lane) |
 | Detail | Wheel up | `nav.up` | A | Moves the cursor up 3 lines in the pane under the pointer (like `3k`; a pane other than the focused one takes the focus first, #714, `DetailWheeled`) |
 | Detail | Wheel down | `nav.down` | A | Moves the cursor down 3 lines in the pane under the pointer (like `3j`; same focus rule as the wheel up) |
 | Status | Click | `palette.open` | A | Opens the command palette, same as `:` |

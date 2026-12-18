@@ -35,22 +35,16 @@ public static class LaneStrip
 
     /// <summary>
     /// The list rows the current lane's board has: the tab's visible rows less the strip, and with stacked lanes
-    /// (#891) the share of the lane (<see cref="LaneRegions"/>).
+    /// (#891) less a lane header too, a screenful of that lane (<see cref="LaneRegions.ViewRows"/>).
     /// </summary>
     public static int BoardRows(TabState tab)
     {
-        return LaneRegions.FocusRegion(tab).BoardRows;
-    }
-
-    /// <summary>The body row of the current lane's top edge, for converting body rows to board rows.</summary>
-    public static int Offset(TabState tab)
-    {
-        return LaneRegions.FocusRegion(tab).BoardTop;
+        return LaneRegions.ViewRows(tab);
     }
 
     /// <summary>
-    /// Whether the strip row is drawn: while shown, unless every lane is stacked with its own header
-    /// (<see cref="LaneRegions.StripHidden"/>).
+    /// Whether the strip row is drawn: while shown, unless every lane is stacked and on screen with its own
+    /// header (<see cref="LaneRegions.StripHidden"/>).
     /// </summary>
     public static bool IsDrawn(TabState tab)
     {

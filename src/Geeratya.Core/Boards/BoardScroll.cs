@@ -66,7 +66,8 @@ public static class BoardScroll
             return new ListPosition(0, 0);
         }
 
-        var scroll = Math.Clamp(position.Scroll, 0, count - 1);
+        var scroll = viewport.Unscrolled ? position.Selected : position.Scroll;
+        scroll = Math.Clamp(scroll, 0, count - 1);
         var half = ListCursor.Half(Fitting(group, scroll, viewport, cellWidth));
         var selected = ListCursor.Target(position.Selected, move, 1, count, half);
 
@@ -83,7 +84,7 @@ public static class BoardScroll
         var count = group.Rows.Count;
         var rows = viewport.CardRows;
 
-        if (count <= 0 || rows <= 0)
+        if (count <= 0 || rows <= 0 || viewport.Unscrolled)
         {
             return new ListPosition(Math.Clamp(position.Selected, 0, Math.Max(0, count - 1)), 0);
         }
@@ -140,7 +141,7 @@ public static class BoardScroll
     /// <summary>The most cards (up to the scrolloff) that fit on each side of the selected card together with it.</summary>
     private static int Context(BoardColumnGroup group, int selected, BoardViewport viewport, int cellWidth)
     {
-        for (var context = ListMotion.ScrollOff; context > 0; context--)
+        for (var context = viewport.NoContext ? 0 : ListMotion.ScrollOff; context > 0; context--)
         {
             var used = 0;
 

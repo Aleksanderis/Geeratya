@@ -439,3 +439,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 **UI:** The grouping picker (`<space>vg`, `:lanes`) holds a short fixed list (none, assignee, epic, labels, sub-task parent, components, fix versions, and queries when the board has them), no custom fields: supersedes the 2026-12-17 #1115 entry. Why: the owner found 30+ site fields unusable. Components and fix versions still load the board again with that one field, never a request per card. Extras are added only when the owner names them.
 
 **Jira layer:** Query lanes come from the undocumented `GET /rest/greenhopper/1.0/rapidviewconfig/editmodel.json` (owner approved, 2026-12-17), the only such endpoint the app uses; lane membership comes from the documented search (`key in` per lane, first match wins). Read only when the picker opens or a tab is grouped by queries; on failure or an unknown shape the grouping is hidden and the board is unaffected. Why: no documented API exposes a board's swimlanes. Details: `jira-layer.md`, "Query swimlanes".
+
+## 2026-12-18 (stacked lanes scroll as one, #1138)
+
+**UI:** Stacked lanes are one scrolling document: every open lane is as tall as its cards, no lane or column scrolls on its own, the lane strip stays above while the lanes do not fit, and `j`/`k` enter the neighbouring lane in its nearest column with cards (supersedes the equal split and paging of the 2026-11-09 #891 entry and the per-lane scrolls). Why: the owner saw often only one card per lane. The column titles are not pinned: they scroll off with a tall lane.

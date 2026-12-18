@@ -46,31 +46,73 @@ public class LaneCrossingTests
     }
 
     [Fact]
-    public void GivenAFoldedLaneOrAnEmptyColumn_WhenCrossing_ThenItIsSkipped()
+    public void GivenAFoldedLane_WhenCrossing_ThenItIsSkipped()
     {
         var folded = Press(Stacked() with { FoldedLanes = ["u2"] }, ActionIds.NavigateDown, 2);
 
         Assert.Equal("C-1", folded.SelectedKey);
         Assert.Equal(["u2"], folded.FoldedLanes);
-
-        var rows = Stacked().Rows.Where(row => row.Key != "B-3").ToArray();
-        var done = ColumnsNavigation.Resync(Stacked() with { Rows = rows });
-        var right = Press(done, ActionIds.NavigateRight, 1);
-
-        Assert.Equal("C-2", Press(right, ActionIds.NavigateDown, 1).SelectedKey);
     }
 
     [Fact]
-    public void GivenALaneOffTheDrawnPage_WhenCrossingIntoIt_ThenItBecomesCurrent()
+    public void GivenTheNextLaneHasNoCardInTheColumn_WhenPressingDownAndUp_ThenItEntersThatLaneInItsNearestColumn()
     {
-        var tab = Stacked(visibleRows: 18);
+        var rows = Stacked().Rows.Where(row => row.Key is not ("B-3" or "C-1")).ToArray();
+        var tab = ColumnsNavigation.Resync(Stacked() with { Rows = rows });
+        var done = Press(tab, ActionIds.NavigateRight, 1);
 
-        Assert.DoesNotContain(LaneRegions.Regions(tab), region => region.Key == "u3");
+        var second = Press(done, ActionIds.NavigateDown, 1);
+
+        Assert.Equal("u2", second.Lane);
+        Assert.Equal("B-1", second.SelectedKey);
+        Assert.Equal(0, second.Cursor!.Column);
+
+        // Both cards of the second lane, then the third lane has nothing in the first column.
+        var third = Press(second, ActionIds.NavigateDown, 2);
+
+        Assert.Equal("C-2", third.SelectedKey);
+        Assert.Equal(1, third.Cursor!.Column);
+
+        var back = Press(third, ActionIds.NavigateUp, 1);
+
+        Assert.Equal("u2", back.Lane);
+        Assert.Equal("B-2", back.SelectedKey);
+        Assert.Equal(0, back.Cursor!.Column);
+    }
+
+    [Fact]
+    public void GivenTwoColumnsEquallyNear_WhenCrossing_ThenTheLeftOneIsEntered()
+    {
+        var configuration = _configuration with
+        {
+            Columns = [new BoardColumn("To Do", ["1"]), new BoardColumn("Doing", ["2"]), new BoardColumn("Done", ["4"])],
+        };
+        IReadOnlyList<IssueSummary> rows =
+        [
+            Issue("A-1", "2", "u1", "Al"),
+            Issue("B-1", "1", "u2", "Bo"),
+            Issue("B-2", "4", "u2", "Bo"),
+        ];
+        var tab = ColumnsNavigation.Resync(
+            Stacked() with { Board = configuration, Rows = rows, SelectedKey = "A-1" });
+
+        Assert.Equal(1, tab.Cursor!.Column);
+        Assert.Equal("B-1", Press(tab, ActionIds.NavigateDown, 1).SelectedKey);
+    }
+
+    [Fact]
+    public void GivenALaneBelowTheScreen_WhenCrossingIntoIt_ThenItBecomesCurrentAndShows()
+    {
+        var tab = Stacked(visibleRows: 9);
+        var layout = LaneRegions.Layout(tab);
+
+        Assert.False(layout.Shows(layout.Regions[2]));
 
         var moved = Press(tab, ActionIds.NavigateDown, 4);
+        var after = LaneRegions.Layout(moved);
 
         Assert.Equal("C-1", moved.SelectedKey);
-        Assert.Contains(LaneRegions.Regions(moved), region => region.Key == "u3");
+        Assert.True(after.Shows(after.Regions[2]));
     }
 
     [Fact]
@@ -85,15 +127,15 @@ public class LaneCrossingTests
     }
 
     [Fact]
-    public void GivenTheUnmappedColumnInOneLaneOnly_WhenPressingDownAndUp_ThenLanesWithoutItAreSkipped()
+    public void GivenTheUnmappedColumnInOneLaneOnly_WhenPressingDownAndUp_ThenTheNeighboursAreEnteredInTheirLastColumn()
     {
         IReadOnlyList<IssueSummary> rows = [.. Stacked().Rows, Issue("B-9", "99", "u2", "Bo")];
         var tab = ColumnsNavigation.Resync(Stacked() with { Rows = rows });
         var unmapped = ColumnsNavigation.Select(tab, "B-9", "u2");
 
         Assert.Equal(2, unmapped.Cursor!.Column);
-        Assert.Equal("B-9", Press(unmapped, ActionIds.NavigateDown, 1).SelectedKey);
-        Assert.Equal("B-9", Press(unmapped, ActionIds.NavigateUp, 1).SelectedKey);
+        Assert.Equal("C-2", Press(unmapped, ActionIds.NavigateDown, 1).SelectedKey);
+        Assert.Equal("A-3", Press(unmapped, ActionIds.NavigateUp, 1).SelectedKey);
     }
 
     [Fact]

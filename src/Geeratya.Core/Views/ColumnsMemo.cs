@@ -77,13 +77,52 @@ public sealed class ColumnsMemo
     }
 
     /// <summary>
-    /// The columns of one lane (stacked lanes, #891), built by <paramref name="build"/> once per lane until the rows,
-    /// board, folded cards, grouping or cut-off change. Every lane's entry is dropped together.
+    /// The columns of one lane (stacked lanes, #891), built by <paramref name="build"/> from the lane's rows once until
+    /// the rows, board, folded cards, grouping or cut-off change. Every lane's entry is dropped together.
     /// </summary>
     internal IReadOnlyList<BoardColumnGroup> GetLaneColumns(
         TabState tab,
         string laneKey,
-        Func<TabState, string, IReadOnlyList<BoardColumnGroup>> build)
+        Func<TabState, IReadOnlyList<IssueSummary>, IReadOnlyList<BoardColumnGroup>> build)
+    {
+        var last = LaneEntries(tab);
+
+        if (!last.ByLane.TryGetValue(laneKey, out var columns))
+        {
+            columns = build(tab, last.LaneRows.GetValueOrDefault(laneKey) ?? []);
+            last.ByLane[laneKey] = columns;
+        }
+
+        return columns;
+    }
+
+    /// <summary>
+    /// The first row of each card of a stacked lane's column drawn <paramref name="cellWidth"/> cells wide, and the
+    /// rows of the whole column last (#1138): kept with the lane's columns, so a key does not measure every card again.
+    /// The columns of the lane must have been asked for.
+    /// </summary>
+    internal IReadOnlyList<int> GetCardTops(TabState tab, string laneKey, int column, int cellWidth, BoardViewport view)
+    {
+        var last = LaneEntries(tab);
+        var key = new CardTopsKey(laneKey, column, cellWidth, view.Compact);
+
+        if (!last.Tops.TryGetValue(key, out var tops))
+        {
+            var group = last.ByLane[laneKey][column];
+            var measured = new int[group.Rows.Count + 1];
+
+            for (var card = 0; card < group.Rows.Count; card++)
+            {
+                measured[card + 1] = measured[card] + BoardScroll.Height(group, card, view, cellWidth);
+            }
+
+            last.Tops[key] = tops = measured;
+        }
+
+        return tops;
+    }
+
+    private LaneColumnsEntry LaneEntries(TabState tab)
     {
         var last = _laneColumns;
 
@@ -102,17 +141,13 @@ public sealed class ColumnsMemo
                 tab.Swimlane,
                 tab.QueryLanes?.Assignment,
                 tab.DoneCutoffDays,
+                Swimlanes.Split(tab.Swimlane, tab.Rows, tab.QueryLanes?.Assignment),
+                [],
                 []);
             _laneColumns = last;
         }
 
-        if (!last.ByLane.TryGetValue(laneKey, out var columns))
-        {
-            columns = build(tab, laneKey);
-            last.ByLane[laneKey] = columns;
-        }
-
-        return columns;
+        return last;
     }
 
     /// <summary>
@@ -223,7 +258,14 @@ public sealed class ColumnsMemo
         SwimlaneKind Swimlane,
         QueryAssignment? Queries,
         int DoneCutoffDays,
-        Dictionary<string, IReadOnlyList<BoardColumnGroup>> ByLane);
+        IReadOnlyDictionary<string, List<IssueSummary>> LaneRows,
+        Dictionary<string, IReadOnlyList<BoardColumnGroup>> ByLane,
+        Dictionary<CardTopsKey, IReadOnlyList<int>> Tops);
+
+    // A dictionary key: the properties are read by equality only.
+    // ReSharper disable NotAccessedPositionalProperty.Local
+    private readonly record struct CardTopsKey(string Lane, int Column, int CellWidth, bool Compact);
+    // ReSharper restore NotAccessedPositionalProperty.Local
 
     private sealed record BacklogEntry(
         IReadOnlyList<IssueSummary> Rows,
