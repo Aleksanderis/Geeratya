@@ -119,7 +119,7 @@ public sealed partial class AppReducer
             _ when IsDoneCutoffCommand(text) => DoneCutoffPicker.Command(
                 normal,
                 text[PaletteCommands.DoneCutoff.Length..].Trim()),
-            _ when IsLanesCommand(text) => LaneFieldPicker.Command(normal, text[PaletteCommands.Lanes.Length..].Trim()),
+            _ when IsLanesCommand(text) => LanePicker.Command(normal, text[PaletteCommands.Lanes.Length..].Trim()),
             _ when IsQuickFilterCommand(text) => BoardViewOptions.FilterCommand(
                 normal,
                 text["quickfilter".Length..].Trim()),

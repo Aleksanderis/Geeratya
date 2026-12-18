@@ -1,0 +1,17 @@
+{
+  "isLast": true,
+  "issues": [
+    {
+      "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+      "id": "10013",
+      "key": "GCM-6",
+      "self": "https://example.atlassian.net/rest/api/3/issue/10013"
+    },
+    {
+      "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+      "id": "10000",
+      "key": "GCM-1",
+      "self": "https://example.atlassian.net/rest/api/3/issue/10000"
+    }
+  ]
+}

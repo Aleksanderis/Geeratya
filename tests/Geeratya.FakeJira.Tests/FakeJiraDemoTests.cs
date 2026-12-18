@@ -22,6 +22,19 @@ public sealed class FakeJiraDemoTests : IDisposable
     }
 
     [Fact]
+    public async Task GivenTheDemoBoard_WhenItsSwimlanesAreRead_ThenItHasQueryLanesTheSearchCanRun()
+    {
+        var settings = await Json("/rest/greenhopper/1.0/rapidviewconfig/editmodel.json?rapidViewId=20");
+
+        var lanes = settings.GetProperty("swimlanesConfig").GetProperty("swimlanes").EnumerateArray().ToList();
+        var jql = $"({lanes[1].GetProperty("query").GetString()}) AND key in (WAY-1, WAY-2, WAY-3, WAY-4)";
+        var page = await Json($"{Api}/search/jql?jql={Uri.EscapeDataString(jql)}");
+
+        Assert.Equal(["Expedite", "Bugs", "Everything Else"], lanes.Select(lane => lane.GetProperty("name").GetString()));
+        Assert.True(page.GetProperty("issues").GetArrayLength() < 4);
+    }
+
+    [Fact]
     public async Task GivenDemoMode_WhenBoardListed_ThenOnlyTheWayfinderScrumBoardAnswers()
     {
         var boards = await Json($"{Agile}/board?projectKeyOrId=WAY&type=scrum");

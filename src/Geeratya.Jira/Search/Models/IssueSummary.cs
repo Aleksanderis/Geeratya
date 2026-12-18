@@ -49,7 +49,7 @@ public sealed record IssueSummary(
     public double? Estimate { get; init; }
 
     /// <summary>
-    /// The values of the field a swimlane grouping asked for (components, fix versions or a custom select field); empty
+    /// The values of the field a swimlane grouping asked for (components or fix versions); empty
     /// when the issue has none or the field was not requested.
     /// </summary>
     public IReadOnlyList<string> GroupValues { get; init; } = [];

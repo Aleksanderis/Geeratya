@@ -43,7 +43,8 @@ public static partial class ViewReducer
             ViewCacheLoaded cached => CacheLoaded(state, cached),
             BoardConfigurationLoaded configured => ConfigurationLoaded(state, configured),
             QuickFiltersLoaded filters => QuickFiltersArrived(state, filters, effects),
-            LaneFieldsLoaded fields => LaneFieldPicker.Arrived(state, fields),
+            QueryLanesLoaded lanes => QueryLaneReducer.Loaded(state, lanes),
+            QueryLanesMatched matched => QueryLaneReducer.Matched(state, matched),
             SprintLoaded sprint => SprintArrived(state, sprint),
             SprintsLoaded sprints => SprintsReceived(state, sprints),
             BacklogBecameScrum scrum => BecameScrum(state, scrum),
@@ -113,7 +114,7 @@ public static partial class ViewReducer
 
         var remaining = session.Tabs.Where(tab => tab.Id != id).ToArray();
 
-        effects.Add(new CancelTabEffect(id));
+        effects.Add(new CancelTabEffect(id, Closed: true));
 
         if (session.Active != id)
         {

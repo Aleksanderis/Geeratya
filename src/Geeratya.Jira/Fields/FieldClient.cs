@@ -7,21 +7,12 @@ namespace Geeratya.Jira.Fields;
 /// Reads the site's field list (<c>GET /rest/api/3/field</c>) to find the Sprint and estimate fields. Reads only.
 /// The Sprint field is the one whose schema is <c>com.pyxis.greenhopper.jira:gh-sprint</c>; estimate fields are the
 /// ones Jira Software names "Story point estimate" and "Story Points" (a board's own estimation field, from its
-/// configuration, is preferred where the board is known). The custom select-type fields are kept too, as the
-/// fields a swimlane grouping can read.
+/// configuration, is preferred where the board is known).
 /// </summary>
 public sealed class FieldClient(JiraTransport transport)
 {
     public const string FieldPath = "/rest/api/3/field";
     public const string SprintSchema = "com.pyxis.greenhopper.jira:gh-sprint";
-
-    private static readonly string[] _groupSchemas =
-    [
-        "com.atlassian.jira.plugin.system.customfieldtypes:select",
-        "com.atlassian.jira.plugin.system.customfieldtypes:multiselect",
-        "com.atlassian.jira.plugin.system.customfieldtypes:radiobuttons",
-        "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
-    ];
 
     private static readonly string[] _estimateNames = ["Story point estimate", "Story Points"];
 
@@ -42,7 +33,6 @@ public sealed class FieldClient(JiraTransport transport)
     {
         string? sprint = null;
         var estimates = new List<(int Rank, string Id)>();
-        var groups = new List<GroupField>();
 
         foreach (var field in fields ?? [])
         {
@@ -56,12 +46,6 @@ public sealed class FieldClient(JiraTransport transport)
                 sprint = id;
             }
 
-            if (field.Schema?.Custom is { } custom && _groupSchemas.Contains(custom)
-                && !string.IsNullOrWhiteSpace(field.Name))
-            {
-                groups.Add(new GroupField(id, field.Name.Trim()));
-            }
-
             var rank = Array.FindIndex(
                 _estimateNames,
                 name => string.Equals(name, field.Name, StringComparison.OrdinalIgnoreCase));
@@ -72,9 +56,6 @@ public sealed class FieldClient(JiraTransport transport)
             }
         }
 
-        return new IssueExtraFields(sprint, [.. estimates.OrderBy(entry => entry.Rank).Select(entry => entry.Id)])
-        {
-            GroupFields = groups,
-        };
+        return new IssueExtraFields(sprint, [.. estimates.OrderBy(entry => entry.Rank).Select(entry => entry.Id)]);
     }
 }

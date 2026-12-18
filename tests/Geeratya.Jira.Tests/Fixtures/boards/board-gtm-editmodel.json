@@ -1,0 +1,12 @@
+{
+  "id": 3,
+  "name": "GTM board",
+  "canEdit": true,
+  "swimlanesConfig": {
+    "canEdit": true,
+    "rapidViewId": 3,
+    "swimlaneStrategy": "none",
+    "swimlanes": []
+  },
+  "showEpicAsPanel": false
+}

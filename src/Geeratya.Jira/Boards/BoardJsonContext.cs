@@ -9,4 +9,5 @@ namespace Geeratya.Jira.Boards;
 [JsonSerializable(typeof(BoardWire.Configuration))]
 [JsonSerializable(typeof(BoardWire.IssuePage))]
 [JsonSerializable(typeof(BoardWire.QuickFilterList))]
+[JsonSerializable(typeof(BoardWire.EditModel))]
 internal sealed partial class BoardJsonContext : JsonSerializerContext;

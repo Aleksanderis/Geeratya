@@ -10,6 +10,8 @@ namespace Geeratya.FakeJira;
 public sealed partial class FakeJiraRouter
 {
     private const string SearchPath = "/rest/api/3/search/jql";
+    private const string EditModelPath = "/rest/greenhopper/1.0/rapidviewconfig/editmodel.json";
+    private const string BoardIdName = "rapidViewId";
     private const string SprintPrefix = "/rest/agile/1.0/sprint/";
     private const string BoardPrefix = "/rest/agile/1.0/board/";
     private const string BoardIssuesPath = "/rest/agile/1.0/board/4/issue";
@@ -162,6 +164,11 @@ public sealed partial class FakeJiraRouter
         if (path == SearchPath && (method == Get || method == Post))
         {
             return Search(method, query, body);
+        }
+
+        if (method == Get && path == EditModelPath)
+        {
+            return EditModel(query);
         }
 
         if (path == CountPath && _options.GeneratedIssues > 0)
@@ -611,6 +618,11 @@ public sealed partial class FakeJiraRouter
             return recorded;
         }
 
+        if (LaneMatchesOf(jql) is { } laneMatches)
+        {
+            return laneMatches;
+        }
+
         if (KeyListIssuesOf(jql) is { } keyList)
         {
             return keyList;
@@ -630,6 +642,52 @@ public sealed partial class FakeJiraRouter
         var page = token is null ? 0 : FixturePageOf(token);
 
         return new FakeReply(200, ReadFixture(_searchPages[page]));
+    }
+
+    // The recorded swimlane settings: company-managed board 4 has query lanes, team-managed board 3 has none.
+    private FakeReply EditModel(IReadOnlyDictionary<string, string> query)
+    {
+        return query.GetValueOrDefault(BoardIdName) switch
+        {
+            "3" => new FakeReply(200, ReadFixture("boards/board-gtm-editmodel.json")),
+            "4" => new FakeReply(200, ReadFixture("boards/board-gcm-editmodel.json")),
+            _ => new FakeReply(404, ReadFixture(NotFoundFixture)),
+        };
+    }
+
+    /// <summary>
+    /// The search of one query lane (<c>(priority = X) AND key in (A, B)</c>): the listed cards of the recorded board
+    /// pages with that priority. Null for any other JQL.
+    /// </summary>
+    private FakeReply? LaneMatchesOf(string? jql)
+    {
+        if (jql is null || LaneJql().Match(jql) is not { Success: true } match)
+        {
+            return null;
+        }
+
+        var priority = match.Groups[1].Value;
+        var wanted = match.Groups[2].Value
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var found = new JsonArray();
+
+        foreach (var pagePath in _boardIssuePages)
+        {
+            foreach (var issue in JsonNode.Parse(ReadFixture(pagePath))!["issues"]!.AsArray())
+            {
+                var key = issue!["key"]!.GetValue<string>();
+
+                if (wanted.Contains(key) && issue["fields"]?["priority"]?["name"]?.GetValue<string>() == priority)
+                {
+                    found.Add((JsonNode)new JsonObject { ["key"] = key });
+                }
+            }
+        }
+
+        var page = new JsonObject { ["isLast"] = true, ["issues"] = found };
+
+        return new FakeReply(200, Encoding.UTF8.GetBytes(page.ToJsonString()));
     }
 
     /// <summary>
@@ -806,6 +864,9 @@ public sealed partial class FakeJiraRouter
 
         return null;
     }
+
+    [GeneratedRegex(@"^\(priority = (\w+)\) AND key in \(([^)]+)\)$")]
+    private static partial Regex LaneJql();
 
     [GeneratedRegex(@"^\s*(?:issue)?key\s+in\s*\(([^)]+)\)\s*$", RegexOptions.IgnoreCase)]
     private static partial Regex KeyListJql();

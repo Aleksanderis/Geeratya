@@ -219,7 +219,6 @@ public static class StartupReducer
                 && ReferenceEquals(pair.First.Definition, pair.Second.Definition)
                 && ReferenceEquals(pair.First.ActiveQuickFilters, pair.Second.ActiveQuickFilters)
                 && pair.First.Swimlane == pair.Second.Swimlane
-                && pair.First.SwimlaneField == pair.Second.SwimlaneField
                 && pair.First.Lane == pair.Second.Lane
                 && pair.First.StackLanes == pair.Second.StackLanes
                 && pair.First.Name == pair.Second.Name

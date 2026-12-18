@@ -27,7 +27,7 @@ public enum SwimlaneKind
     FixVersions,
 
     /// <summary>
-    /// One lane per value of a chosen custom select-type field (<c>TabState.SwimlaneField</c>, #1115).
+    /// The board's own query lanes in position order, then the default lane (#1134); offered when the board has them.
     /// </summary>
-    Field,
+    Queries,
 }

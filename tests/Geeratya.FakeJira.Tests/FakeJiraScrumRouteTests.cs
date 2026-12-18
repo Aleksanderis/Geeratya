@@ -462,10 +462,37 @@ public sealed class FakeJiraScrumRouteTests : IDisposable
         Assert.Empty(Keys(scrumRecent));
     }
 
+    [Fact]
+    public async Task GivenSwimlaneSettings_WhenRead_ThenTheCompanyBoardHasQueryLanesAndTheTeamBoardNone()
+    {
+        const string settings = "/rest/greenhopper/1.0/rapidviewconfig/editmodel.json?rapidViewId=";
+
+        var company = await Json($"{settings}4");
+        var team = await Json($"{settings}3");
+
+        Assert.Equal("custom", company.GetProperty("swimlanesConfig").GetProperty("swimlaneStrategy").GetString());
+        Assert.Equal("none", team.GetProperty("swimlanesConfig").GetProperty("swimlaneStrategy").GetString());
+    }
+
+    [Fact]
+    public async Task GivenALaneSearch_WhenRun_ThenOnlyTheListedCardsOfThatPriorityComeBack()
+    {
+        var medium = await Search("(priority = Medium) AND key in (GCM-1, GCM-6)");
+        var highest = await Search("(priority = Highest) AND key in (GCM-1, GCM-6)");
+
+        Assert.Equal(["GCM-1", "GCM-6"], Keys(medium).Order());
+        Assert.Empty(Keys(highest));
+    }
+
     public void Dispose()
     {
         _server.Dispose();
         _client.Dispose();
+    }
+
+    private Task<JsonElement> Search(string jql)
+    {
+        return Json($"/rest/api/3/search/jql?jql={Uri.EscapeDataString(jql)}");
     }
 
     private static JsonElement Parse(string text) => JsonDocument.Parse(text).RootElement.Clone();

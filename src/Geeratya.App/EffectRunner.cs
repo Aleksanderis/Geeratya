@@ -177,7 +177,8 @@ public sealed class EffectRunner : IDisposable
     {
         AddAsync<LoadViewPageEffect>((effect, active) => _viewLoads.StartAsync(effect, CacheOf(active)));
         AddAsync<LoadQuickFiltersEffect>((effect, _) => _viewLoads.StartQuickFiltersAsync(effect));
-        AddAsync<LoadLaneFieldsEffect>((effect, _) => _viewLoads.StartLaneFieldsAsync(effect));
+        AddAsync<LoadQueryLanesEffect>((effect, _) => _viewLoads.StartQueryLanesAsync(effect));
+        AddAsync<MatchQueryLanesEffect>((effect, _) => _viewLoads.StartQueryMatchAsync(effect));
         AddAsync<LoadIssueDetailEffect>((effect, active) => _detailLoads.StartAsync(effect, CacheOf(active)));
         AddAsync<LoadIssueCommentsEffect>((effect, active) => _detailLoads.StartAsync(effect, CacheOf(active)));
         AddAsync<LoadRemoteLinksEffect>((effect, active) => _detailLoads.StartAsync(effect, CacheOf(active)));
@@ -193,7 +194,7 @@ public sealed class EffectRunner : IDisposable
         AddAsync<SearchSuggestionsEffect>((effect, _) => _suggestions.StartAsync(effect));
         AddAsync<CheckMentionsEffect>((effect, _) => _mentionCheck.StartAsync(effect));
         Add<CancelSuggestionsEffect>((effect, _) => _suggestions.Cancel(effect.Tab));
-        Add<CancelTabEffect>((effect, _) => _network.CancelScope(effect.Tab.Value));
+        Add<CancelTabEffect>((effect, _) => CancelTab(effect));
         Add<DropSiteCacheEffect>((effect, _) => DropSite(effect.Profile));
     }
 
@@ -253,6 +254,16 @@ public sealed class EffectRunner : IDisposable
         if (outcome is not null)
         {
             _sink.Post(outcome);
+        }
+    }
+
+    private void CancelTab(CancelTabEffect effect)
+    {
+        _network.CancelScope(effect.Tab.Value);
+
+        if (effect.Closed)
+        {
+            _network.CancelScope(ViewLoadHandler.QueryLaneScope(effect.Tab));
         }
     }
 

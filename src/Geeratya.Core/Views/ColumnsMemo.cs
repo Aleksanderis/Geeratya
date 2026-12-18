@@ -1,7 +1,6 @@
 using Geeratya.Core.Backlog;
 using Geeratya.Core.Boards;
 using Geeratya.Jira.Boards.Models;
-using Geeratya.Jira.Fields;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Sprints.Models;
 
@@ -32,6 +31,7 @@ public sealed class ColumnsMemo
             && ReferenceEquals(last.Board, tab.Board)
             && ReferenceEquals(last.Expanded, tab.ExpandedSubtasks)
             && last.Swimlane == tab.Swimlane
+            && ReferenceEquals(last.Queries, tab.QueryLanes?.Assignment)
             && last.Lane == tab.Lane
             && last.DoneCutoffDays == tab.DoneCutoffDays)
         {
@@ -40,7 +40,15 @@ public sealed class ColumnsMemo
 
         var columns = build(tab);
 
-        _last = new Entry(tab.Rows, tab.Board, tab.ExpandedSubtasks, tab.Swimlane, tab.Lane, tab.DoneCutoffDays, columns);
+        _last = new Entry(
+            tab.Rows,
+            tab.Board,
+            tab.ExpandedSubtasks,
+            tab.Swimlane,
+            tab.QueryLanes?.Assignment,
+            tab.Lane,
+            tab.DoneCutoffDays,
+            columns);
 
         return columns;
     }
@@ -53,15 +61,17 @@ public sealed class ColumnsMemo
     {
         var last = _lanes;
 
+        var queries = tab.QueryLanes?.Assignment;
+
         if (last is not null && ReferenceEquals(last.Rows, tab.Rows) && last.Swimlane == tab.Swimlane
-            && last.Field == tab.SwimlaneField)
+            && ReferenceEquals(last.Queries, queries))
         {
             return last.Lanes;
         }
 
-        var lanes = Swimlanes.Lanes(tab.Swimlane, tab.Rows, tab.SwimlaneField?.Name);
+        var lanes = Swimlanes.Lanes(tab.Swimlane, tab.Rows, queries);
 
-        _lanes = new LaneEntry(tab.Rows, tab.Swimlane, tab.SwimlaneField, lanes);
+        _lanes = new LaneEntry(tab.Rows, tab.Swimlane, queries, lanes);
 
         return lanes;
     }
@@ -82,9 +92,17 @@ public sealed class ColumnsMemo
             || !ReferenceEquals(last.Board, tab.Board)
             || !ReferenceEquals(last.Expanded, tab.ExpandedSubtasks)
             || last.Swimlane != tab.Swimlane
+            || !ReferenceEquals(last.Queries, tab.QueryLanes?.Assignment)
             || last.DoneCutoffDays != tab.DoneCutoffDays)
         {
-            last = new LaneColumnsEntry(tab.Rows, tab.Board, tab.ExpandedSubtasks, tab.Swimlane, tab.DoneCutoffDays, []);
+            last = new LaneColumnsEntry(
+                tab.Rows,
+                tab.Board,
+                tab.ExpandedSubtasks,
+                tab.Swimlane,
+                tab.QueryLanes?.Assignment,
+                tab.DoneCutoffDays,
+                []);
             _laneColumns = last;
         }
 
@@ -187,6 +205,7 @@ public sealed class ColumnsMemo
         BoardConfiguration? Board,
         IReadOnlyList<string> Expanded,
         SwimlaneKind Swimlane,
+        QueryAssignment? Queries,
         string? Lane,
         int DoneCutoffDays,
         IReadOnlyList<BoardColumnGroup> Columns);
@@ -194,7 +213,7 @@ public sealed class ColumnsMemo
     private sealed record LaneEntry(
         IReadOnlyList<IssueSummary> Rows,
         SwimlaneKind Swimlane,
-        GroupField? Field,
+        QueryAssignment? Queries,
         IReadOnlyList<SwimlaneLane> Lanes);
 
     private sealed record LaneColumnsEntry(
@@ -202,6 +221,7 @@ public sealed class ColumnsMemo
         BoardConfiguration? Board,
         IReadOnlyList<string> Expanded,
         SwimlaneKind Swimlane,
+        QueryAssignment? Queries,
         int DoneCutoffDays,
         Dictionary<string, IReadOnlyList<BoardColumnGroup>> ByLane);
 

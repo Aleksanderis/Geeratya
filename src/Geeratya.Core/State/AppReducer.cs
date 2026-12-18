@@ -61,7 +61,9 @@ public sealed partial class AppReducer
             ChordEnded(GuardConfirm(state, ProfileReducer.ManagerClosed(state, reduced))));
         var settled = CreateDetailsFit.Synced(StatusMessages.Settle(result.State, TimeOf(command)));
 
-        return new ReduceResult(settled, WithCutoff(result.Effects, settled));
+        var followed = QueryLaneReducer.Follow(result with { State = settled });
+
+        return followed with { Effects = WithCutoff(followed.Effects, followed.State) };
     }
 
     /// <summary>
@@ -93,7 +95,7 @@ public sealed partial class AppReducer
             DoneCutoffDays = state.Settings.DoneCutoffDays,
             DoneCutoffChoice = tab?.DoneCutoffChoice,
             PinnedCutoff = pinned,
-            GroupFieldId = tab is null ? null : Swimlanes.FieldIdOf(tab.Swimlane, tab.SwimlaneField),
+            GroupFieldId = tab is null ? null : Swimlanes.FieldIdOf(tab.Swimlane),
         };
     }
 

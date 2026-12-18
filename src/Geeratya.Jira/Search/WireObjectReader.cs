@@ -344,43 +344,6 @@ internal static class WireObjectReader
         return key;
     }
 
-    /// <summary>
-    /// The text of an option-like object (a select option has <c>value</c>, a component or version <c>name</c>); null
-    /// for anything else or an empty text.
-    /// </summary>
-    public static string? ReadOptionText(ref Utf8JsonReader reader)
-    {
-        if (!StartsObject(ref reader))
-        {
-            return null;
-        }
-
-        string? value = null;
-        string? name = null;
-
-        while (NextProperty(ref reader))
-        {
-            var isValue = reader.ValueTextEquals(WireNames.Value);
-            var isName = reader.ValueTextEquals(WireNames.Name);
-
-            if (!isValue && !isName)
-            {
-                SkipValue(ref reader);
-
-                continue;
-            }
-
-            reader.Read();
-            var text = ReadText(ref reader);
-            value = isValue ? text : value;
-            name = isName ? text : name;
-        }
-
-        var option = string.IsNullOrEmpty(value) ? name : value;
-
-        return string.IsNullOrWhiteSpace(option) ? null : option;
-    }
-
     /// <summary>True on an object start; any other token (a <c>null</c>) is skipped and gives false.</summary>
     private static bool StartsObject(ref Utf8JsonReader reader)
     {

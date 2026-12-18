@@ -199,7 +199,7 @@ public static partial class ColumnsNavigation
 
     private static IReadOnlyList<BoardColumnGroup> BuildLaneColumns(TabState tab, string? laneKey)
     {
-        var lane = Swimlanes.Filter(tab.Swimlane, laneKey, tab.Rows);
+        var lane = Swimlanes.Filter(tab.Swimlane, laneKey, tab.Rows, tab.QueryLanes?.Assignment);
 
         return BoardColumns.Visible(tab.Board, lane, tab.ExpandedSubtasks, tab.Rows, tab.DoneCutoffDays);
     }

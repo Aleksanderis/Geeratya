@@ -19,6 +19,7 @@ public sealed partial class DemoJira
     private const string Api = "/rest/api/3/";
     private const string Agile = "/rest/agile/1.0/";
     private const string Values = "values";
+    private const string EditModel = "/rest/greenhopper/1.0/rapidviewconfig/editmodel.json";
     private const int DefaultPage = 50;
     private static readonly int[] _sprintNumbers = [14, 15, 16];
     private static readonly string[] _statuses = ["To Do", "In Progress", "In Review", "Done"];
@@ -39,6 +40,11 @@ public sealed partial class DemoJira
                 return HandleAgile(method, path[Agile.Length..], query, body);
             }
 
+            if (path == EditModel && query.GetValueOrDefault("rapidViewId") == "20")
+            {
+                return Json(Swimlanes());
+            }
+
             if (!path.StartsWith(Api, StringComparison.Ordinal))
             {
                 return null;
@@ -46,6 +52,35 @@ public sealed partial class DemoJira
 
             return HandleApi(method, path[Api.Length..], query, body);
         }
+    }
+
+    // The demo board's lanes are by query, as a company-managed board with "Queries" swimlanes has them.
+    private static JsonObject Swimlanes()
+    {
+        return new JsonObject
+        {
+            ["id"] = DemoJson.BoardId,
+            ["swimlanesConfig"] = new JsonObject
+            {
+                ["swimlaneStrategy"] = "custom",
+                ["swimlanes"] = new JsonArray(
+                    Lane(1, "Expedite", "priority in (Highest, High)", 0),
+                    Lane(2, "Bugs", "type = Bug", 1),
+                    Lane(3, "Everything Else", string.Empty, 2)),
+            },
+        };
+    }
+
+    private static JsonObject Lane(int id, string name, string query, int position)
+    {
+        return new JsonObject
+        {
+            ["id"] = id,
+            ["name"] = name,
+            ["query"] = query,
+            ["isDefault"] = query.Length == 0,
+            ["position"] = position,
+        };
     }
 
     internal static FakeReply Json(JsonNode node, int status = 200)
