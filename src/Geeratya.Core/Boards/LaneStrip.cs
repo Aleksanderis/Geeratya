@@ -21,7 +21,7 @@ public static class LaneStrip
     private const int MoreMarkWidth = 2;
     private const int MinimumWidth = 8;
 
-    /// <summary>Whether the tab draws the strip: the columns layout with a grouping and rows to group.</summary>
+    /// <summary>Whether the tab draws the strip: the columns layout with a grouping and a lane to list.</summary>
     public static bool IsShown(TabState tab)
     {
         // Query lanes are not there until the first match answered (#1134).
@@ -30,7 +30,7 @@ public static class LaneStrip
 
         return grouped
             && tab.Definition.Layout == ViewLayout.Columns
-            && tab.Rows.Count > 0;
+            && ColumnsNavigation.LanesOf(tab).Count > 0;
     }
 
     /// <summary>

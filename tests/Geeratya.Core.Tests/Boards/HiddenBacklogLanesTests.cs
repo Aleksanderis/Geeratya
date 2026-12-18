@@ -34,6 +34,28 @@ public class HiddenBacklogLanesTests
     }
 
     [Fact]
+    public void GivenAParentWhoseOnlySubtaskIsInTheBacklog_WhenStackingByParent_ThenItsCardIsInTheLeftoverLane()
+    {
+        var parent = new IssueParent("B-2", "Summary");
+        var tab = ColumnsNavigation.Resync(Tab(_configuration, true) with
+        {
+            Rows = [Issue("B-2", "1", "u2"), Issue("B-3", "0", "u2") with { Parent = parent }],
+            Swimlane = SwimlaneKind.Parent,
+        });
+
+        Assert.Equal([(Swimlanes.LeftoverKey, 1)], ColumnsNavigation.LanesOf(tab).Select(lane => (lane.Key, lane.Count)));
+        Assert.Equal(["B-2"], ColumnsNavigation.ColumnsOf(tab).SelectMany(column => column.Rows).Select(row => row.Key));
+    }
+
+    [Fact]
+    public void GivenEveryCardInTheBacklog_WhenGrouping_ThenNoStripRowIsKept()
+    {
+        var tab = Tab(_configuration, false) with { Rows = [Issue("A-1", "0", "u1")] };
+
+        Assert.False(LaneStrip.IsShown(tab));
+    }
+
+    [Fact]
     public void GivenATeamManagedBoard_WhenGrouping_ThenTheBacklogColumnCounts()
     {
         var tab = Tab(_configuration with { Type = BoardType.Simple }, false);
