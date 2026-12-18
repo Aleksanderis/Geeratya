@@ -141,7 +141,7 @@ public static class BoardScroll
     /// <summary>The most cards (up to the scrolloff) that fit on each side of the selected card together with it.</summary>
     private static int Context(BoardColumnGroup group, int selected, BoardViewport viewport, int cellWidth)
     {
-        for (var context = ListMotion.ScrollOff; context > 0; context--)
+        for (var context = viewport.NoContext ? 0 : ListMotion.ScrollOff; context > 0; context--)
         {
             var used = 0;
 

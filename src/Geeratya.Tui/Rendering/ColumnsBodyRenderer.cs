@@ -83,7 +83,8 @@ public sealed partial class ColumnsBodyRenderer : IBodyRenderer
         var area = Math.Max(0, height - ListLayout.HeaderRows - ListLayout.FooterRows);
         var source = ColumnsNavigation.ColumnsOfLane(tab, region.Key);
         var columns = BusyMarks.Mark(source, BusyMarks.Keys(state), glyphs);
-        var cursor = BoardMotion.Resolve(columns, tab.Cursor, tab.SelectedKey, new BoardViewport(area, width));
+        var view = new BoardViewport(area, width, false, tab.PointerCursor);
+        var cursor = BoardMotion.Resolve(columns, tab.Cursor, tab.SelectedKey, view);
         var window = BoardWindows.For(columns.Count, cursor.Column, width);
 
         if (tab.Rows.Count == 0 || columns.Count == 0)

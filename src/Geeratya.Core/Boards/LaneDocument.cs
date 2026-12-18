@@ -115,7 +115,8 @@ public static class LaneDocument
         var last = tops.Count - 2;
         var selected = Math.Clamp(cursor.Card, 0, last);
 
-        for (var context = ListMotion.ScrollOff; context >= 0; context--)
+        // A card the pointer placed keeps its place: no context, not even the lane header.
+        for (var context = tab.PointerCursor ? -1 : ListMotion.ScrollOff; context >= 0; context--)
         {
             var from = Math.Max(0, selected - context);
             var to = Math.Min(last, selected + context);

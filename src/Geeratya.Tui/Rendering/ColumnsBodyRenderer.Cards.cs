@@ -97,7 +97,7 @@ public sealed partial class ColumnsBodyRenderer
         var nextSelected = column == cursor.Column && card + 1 == cursor.Cards[column] && group.IsNested(card + 1);
         var first = spans.Count;
 
-        AddBoxRow(spans, issue, line, part, new CardState(selected, nextSelected, marked, open), inner);
+        AddBoxRow(spans, issue, line, part, new CardState(selected, nextSelected, marked, open, IsOneSummaryRow(found)), inner);
 
         if (selected)
         {
@@ -217,5 +217,10 @@ public sealed partial class ColumnsBodyRenderer
             or TextRole.TypeEpic or TextRole.TypeStory or TextRole.TypeBug or TextRole.TypeTask or TextRole.TypeSubtask
             or TextRole.StatusToDo
             or TextRole.StatusInProgress or TextRole.StatusDone;
+    }
+
+    private static bool IsOneSummaryRow(PlacedCard card)
+    {
+        return card.Rows.Count(static row => row.Kind == CardRowKind.Summary) == 1;
     }
 }

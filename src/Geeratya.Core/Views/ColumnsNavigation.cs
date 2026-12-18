@@ -40,9 +40,7 @@ public static partial class ColumnsNavigation
 
         if (region.HasHeader && row == region.Top)
         {
-            return column < LaneRegions.ChevronCells
-                ? LaneFolds.ToggleAt(tab, region.Key)
-                : SwitchLane(tab, region.Key);
+            return column < LaneRegions.ChevronCells ? LaneFolds.ToggleAt(tab, region.Key) : Entered(tab, region.Key);
         }
 
         if (region.Folded)
@@ -57,12 +55,14 @@ public static partial class ColumnsNavigation
 
         if (found is not { } hit)
         {
-            return LaneRegions.Scrolled(shown);
+            return LaneRegions.Scrolled(shown with { PointerCursor = true });
         }
 
         var columns = ColumnsOf(shown);
+        var view = ViewOf(shown) with { NoContext = true };
+        var placed = BoardMotion.Place(columns, shown.Cursor, shown.SelectedKey, hit, view);
 
-        return Follow(shown, columns, BoardMotion.Place(columns, shown.Cursor, shown.SelectedKey, hit, ViewOf(shown)));
+        return LaneRegions.Scrolled(Selecting(shown, columns, placed) with { PointerCursor = true });
     }
 
     /// <summary>True when the body row is the header row of a stacked lane (#893).</summary>
@@ -99,7 +99,7 @@ public static partial class ColumnsNavigation
 
         if (LaneRegions.RegionAtRow(tab, row)?.Key != region.Key
             || region.Compact
-            || BoardHits.Locate(columns, cursor, region.Area, width, column, row - region.BoardTop)
+            || LocateFocus(tab, region, columns, cursor, width, column, row - region.BoardTop)
                 is not { Row.Kind: CardRowKind.Key, Hit: { Card: { } card } hit }
             || columns[hit.Column].Rows[card] is not { IsListed: false, Subtasks.Count: > 0 } target)
         {
@@ -235,7 +235,11 @@ public static partial class ColumnsNavigation
     /// <summary>The room the tab's board has, for the scroll maths (the same the renderer draws in).</summary>
     public static BoardViewport ViewOf(TabState tab)
     {
-        return new BoardViewport(LaneStrip.BoardRows(tab), tab.ViewWidth, LaneRegions.IsStacked(tab));
+        return new BoardViewport(
+            LaneStrip.BoardRows(tab),
+            tab.ViewWidth,
+            LaneRegions.IsStacked(tab),
+            tab.PointerCursor);
     }
 
     /// <summary>
@@ -256,6 +260,36 @@ public static partial class ColumnsNavigation
     public static IReadOnlyList<SwimlaneLane> LanesOf(TabState tab)
     {
         return tab.Columns.GetLanes(tab);
+    }
+
+    // A click on a lane header: the lane becomes current and scrolls no further than its card needs.
+    private static TabState Entered(TabState tab, string laneKey)
+    {
+        if (laneKey == CurrentLaneKey(tab))
+        {
+            return tab;
+        }
+
+        var entered = Enter(LaneRegions.Scrolled(tab), laneKey);
+
+        return LaneRegions.Scrolled(entered with { PointerCursor = true });
+    }
+
+    private static BoardCardHit? LocateFocus(
+        TabState tab,
+        LaneRegion region,
+        IReadOnlyList<BoardColumnGroup> columns,
+        BoardCursor cursor,
+        int width,
+        int column,
+        int boardRow)
+    {
+        if (region.HasHeader && boardRow > BoardHits.HeaderRow)
+        {
+            return LocateStacked(tab, region, columns, cursor, width, column, boardRow);
+        }
+
+        return BoardHits.Locate(columns, cursor, region.Area, width, column, boardRow);
     }
 
     private static BoardHit? FocusHit(
@@ -285,7 +319,39 @@ public static partial class ColumnsNavigation
         int column,
         int row)
     {
-        return BoardHits.At(columns, cursor, region.Area, width, column, row - region.BoardTop, tab.Next is not null);
+        var boardRow = row - region.BoardTop;
+
+        if (region.HasHeader && !region.Compact && boardRow > BoardHits.HeaderRow)
+        {
+            return LocateStacked(tab, region, columns, cursor, width, column, boardRow)?.Hit;
+        }
+
+        return BoardHits.At(columns, cursor, region.Area, width, column, boardRow, tab.Next is not null);
+    }
+
+    // A stacked lane is as tall as its cards: the card under the row is found from the measured card places, so a
+    // click does not lay out the whole column.
+    private static BoardCardHit? LocateStacked(
+        TabState tab,
+        LaneRegion region,
+        IReadOnlyList<BoardColumnGroup> columns,
+        BoardCursor cursor,
+        int width,
+        int column,
+        int boardRow)
+    {
+        if (BoardHits.ColumnAtCell(columns, cursor, width, column) is not { } chosen)
+        {
+            return null;
+        }
+
+        var window = BoardWindows.For(columns.Count, cursor.Column, width);
+        var cell = window.CellWidth(chosen - window.First);
+        var offset = boardRow - BoardCards.TopRows;
+        var tops = CardTops(tab, region.Key, chosen, cell);
+        var placed = BoardColumnLayout.Slice(columns[chosen], cell, tops, offset, offset + 1);
+
+        return BoardHits.InPlaced(chosen, placed, offset);
     }
 
     private static TabState Follow(TabState tab, IReadOnlyList<BoardColumnGroup> columns, BoardCursor cursor)
@@ -295,7 +361,7 @@ public static partial class ColumnsNavigation
 
     private static TabState Selecting(TabState tab, IReadOnlyList<BoardColumnGroup> columns, BoardCursor cursor)
     {
-        var moved = tab with { Cursor = cursor };
+        var moved = tab with { Cursor = cursor, PointerCursor = false };
 
         if (BoardMotion.SelectedIssue(columns, cursor) is not { } issue)
         {

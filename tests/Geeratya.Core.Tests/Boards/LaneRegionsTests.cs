@@ -93,6 +93,31 @@ public class LaneRegionsTests
         Assert.True(placed.LaneScroll > 0);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void GivenACardAtTheBottomEdge_WhenClickingTheSameCellTwice_ThenTheSameCardStaysUnderThePointer(bool stacked)
+    {
+        var rows = Enumerable.Range(0, 12).Select(index => Issue($"T-{index}", "1", "u1", "Al"))
+            .Append(Issue("U-1", "1", "u2", "Bo"))
+            .ToArray();
+        var tab = ColumnsNavigation.Resync(Stacked(22) with { Rows = rows, SelectedKey = "T-0", StackLanes = stacked });
+
+        for (var row = 3; row < 25; row++)
+        {
+            if (!ColumnsNavigation.IsCardAt(tab, Width, 5, row))
+            {
+                continue;
+            }
+
+            var first = ColumnsNavigation.Place(tab, Width, 5, row);
+            var second = ColumnsNavigation.Place(first, Width, 5, row);
+
+            Assert.Equal(first.SelectedKey, second.SelectedKey);
+            Assert.Equal(first.LaneScroll, second.LaneScroll);
+        }
+    }
+
     [Fact]
     public void GivenEveryLaneDrawnWithItsOwnHeader_WhenStacked_ThenTheStripIsLeftOutAndItsRowGoesToTheLanes()
     {

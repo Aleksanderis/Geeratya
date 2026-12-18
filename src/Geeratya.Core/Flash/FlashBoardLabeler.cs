@@ -82,7 +82,8 @@ public static class FlashBoardLabeler
             var cell = window.CellWidth(position);
             var group = columns[column];
 
-            var placed = CardsInView(group, cursor.Scrolls[column], cell, region.Area);
+            var shown = new BoardRowRange(screen.From - content, screen.To - content);
+            var placed = CardsInView(tab, region, group, column, cursor.Scrolls[column], cell, shown);
 
             // The letter goes on the key row (the whole card when it is one line), which must be on screen.
             foreach (var card in placed.Where(card => screen.Contains(content + card.KeyRow)).Select(card => card.Card))
@@ -106,8 +107,17 @@ public static class FlashBoardLabeler
         return found;
     }
 
-    private static IEnumerable<LabelSpot> CardsInView(BoardColumnGroup group, int first, int cell, BoardArea area)
+    private static IEnumerable<LabelSpot> CardsInView(
+        TabState tab,
+        LaneRegion region,
+        BoardColumnGroup group,
+        int column,
+        int first,
+        int cell,
+        BoardRowRange shown)
     {
+        var area = region.Area;
+
         if (area.Compact)
         {
             var count = Math.Max(0, Math.Min(group.Rows.Count, first + area.CardRows) - first);
@@ -115,8 +125,21 @@ public static class FlashBoardLabeler
             return Enumerable.Range(0, count).Select(row => new LabelSpot(first + row, row));
         }
 
-        return BoardColumnLayout.Place(group, first, cell, area.CardRows)
-            .Select(static placed => new LabelSpot(placed.Card, placed.Top + placed.Rows.Count - 2));
+        if (!region.HasHeader)
+        {
+            return BoardColumnLayout.Place(group, first, cell, area.CardRows).Select(SpotOf);
+        }
+
+        // A stacked lane is as tall as its cards: only those that reach the screen are laid out.
+        var tops = ColumnsNavigation.CardTops(tab, region.Key, column, cell);
+
+        return BoardColumnLayout.Slice(group, cell, tops, Math.Max(0, shown.From), shown.To).Select(SpotOf);
+    }
+
+    // The key row is the last but one: the bottom border or divider closes the card.
+    private static LabelSpot SpotOf(PlacedCard placed)
+    {
+        return new LabelSpot(placed.Card, placed.Top + placed.Rows.Count - 2);
     }
 
     private static FlashLabel LabelOf(BoardColumnGroup group, int column, int card, bool compact)

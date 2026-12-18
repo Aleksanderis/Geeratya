@@ -110,12 +110,18 @@ public static class BoardHits
             window.CellWidth(chosen - window.First),
             area.CardRows);
 
+        return InPlaced(chosen, placed, offset);
+    }
+
+    /// <summary>The card row at <paramref name="offset"/> card rows down <paramref name="column"/>, null between cards.</summary>
+    public static BoardCardHit? InPlaced(int column, IReadOnlyList<PlacedCard> placed, int offset)
+    {
         if (BoardColumnLayout.At(placed, offset) is not { } found)
         {
             return null;
         }
 
-        return new BoardCardHit(new BoardHit(chosen, found.Card), found.Rows[offset - found.Top]);
+        return new BoardCardHit(new BoardHit(column, found.Card), found.Rows[offset - found.Top]);
     }
 
     // The header of a one-column window names the neighbours ("‹ Name n  Title  Name n ›"): a click on a name steps to

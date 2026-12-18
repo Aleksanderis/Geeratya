@@ -1,5 +1,6 @@
 using Geeratya.Core.Boards;
 using Geeratya.Core.Text;
+using Geeratya.Jira.Boards.Models;
 using Geeratya.Jira.Search.Models;
 
 namespace Geeratya.Core.Tests.Boards;
@@ -99,6 +100,7 @@ public class SwimlanesTests
     [InlineData(SwimlaneKind.Epic)]
     [InlineData(SwimlaneKind.Labels)]
     [InlineData(SwimlaneKind.Parent)]
+    [InlineData(SwimlaneKind.Queries)]
     public void GivenAnyGrouping_WhenSplittingAllLanesAtOnce_ThenEveryLaneHasTheRowsFilteringGivesIt(SwimlaneKind kind)
     {
         var rows = new[]
@@ -109,11 +111,15 @@ public class SwimlanesTests
             Row("A-4", "u1", "Al", labels: [" "]),
         };
 
-        var split = Swimlanes.Split(kind, rows);
-        var lanes = Swimlanes.Lanes(kind, rows);
+        var queries = new QueryAssignment(
+            [new QueryLane(1, "Bugs", "type = Bug", false, 0), new QueryLane(2, "Rest", string.Empty, true, 1)],
+            new Dictionary<string, long> { ["A-2"] = 1 });
+
+        var split = Swimlanes.Split(kind, rows, queries);
+        var lanes = Swimlanes.Lanes(kind, rows, queries);
 
         Assert.Equal(lanes.Select(lane => lane.Key).Order(), split.Keys.Order());
-        Assert.All(lanes, lane => Assert.Equal(Swimlanes.Filter(kind, lane.Key, rows), split[lane.Key]));
+        Assert.All(lanes, lane => Assert.Equal(Swimlanes.Filter(kind, lane.Key, rows, queries), split[lane.Key]));
     }
 
     private static IssueSummary Row(
