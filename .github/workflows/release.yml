@@ -188,15 +188,14 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  # Runs even when a build leg is red or cancelled (a runner or queue problem), so an optional
-  # leg cannot hold back the x64 assets (checklist, step 4). always(), not !cancelled(): when
-  # GitHub cancels a leg it could not get a runner for, !cancelled() evidently skips this job (#1129; inferred by
-  # elimination from run 50095583695). A person cancelling the whole run after x64 uploads still gets a draft: harmless.
-  # The guard and build results below still gate it; a half-cancelled run fails the required-archive check.
+  # Runs whatever the build legs did, so an optional leg cannot hold back the x64 assets (checklist,
+  # step 4). Never test needs.build.result here: a leg no runner picks up ("not acquired") makes it a
+  # value outside success/failure/cancelled, and a list of results skips this job (#1140). The
+  # required-archive check below is the gate; a run cancelled by hand still drafts if x64 uploaded.
   release:
     name: checksums and draft release
     needs: [guard, build]
-    if: ${{ always() && needs.guard.result == 'success' && contains(fromJSON('["success","failure","cancelled"]'), needs.build.result) }}
+    if: ${{ always() && needs.guard.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
