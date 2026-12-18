@@ -104,8 +104,7 @@ public sealed partial class Win32ClipboardApi : IWindowsClipboardApi
     private static partial bool EmptyClipboard();
 
     [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool CloseClipboard();
+    private static partial void CloseClipboard();
 
     [LibraryImport("user32.dll", SetLastError = true)]
     private static partial IntPtr SetClipboardData(uint format, IntPtr memory);
@@ -117,9 +116,8 @@ public sealed partial class Win32ClipboardApi : IWindowsClipboardApi
     private static partial IntPtr GlobalLock(IntPtr memory);
 
     [LibraryImport("kernel32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GlobalUnlock(IntPtr memory);
+    private static partial void GlobalUnlock(IntPtr memory);
 
     [LibraryImport("kernel32.dll")]
-    private static partial IntPtr GlobalFree(IntPtr memory);
+    private static partial void GlobalFree(IntPtr memory);
 }

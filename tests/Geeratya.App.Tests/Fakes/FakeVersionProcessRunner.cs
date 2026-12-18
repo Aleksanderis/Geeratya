@@ -9,6 +9,8 @@ public sealed class FakeVersionProcessRunner : IProcessRunner
 
     private readonly Exception? _failure;
 
+    private readonly List<string> _startedContents = [];
+
     public FakeVersionProcessRunner(string standardOutput, int exitCode = 0, Exception? failure = null)
     {
         _result = new ProcessResult(exitCode, standardOutput);
@@ -16,7 +18,7 @@ public sealed class FakeVersionProcessRunner : IProcessRunner
     }
 
     /// <summary>The programs started, with the content of the file at that moment.</summary>
-    public List<string> StartedContents { get; } = [];
+    public IReadOnlyList<string> StartedContents => _startedContents;
 
     public Task<ProcessResult> RunAsync(
         string program,
@@ -24,7 +26,7 @@ public sealed class FakeVersionProcessRunner : IProcessRunner
         string? standardInput,
         CancellationToken cancellationToken)
     {
-        StartedContents.Add(File.ReadAllText(program));
+        _startedContents.Add(File.ReadAllText(program));
 
         if (_failure is not null)
         {

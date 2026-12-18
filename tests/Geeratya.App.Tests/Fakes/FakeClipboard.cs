@@ -7,6 +7,7 @@ public sealed class FakeClipboard : IClipboard
 {
     private readonly ClipboardResult _result;
     private readonly Exception? _failure;
+    private readonly List<string> _copied = [];
 
     public FakeClipboard(ClipboardResult result, Exception? failure = null)
     {
@@ -14,11 +15,11 @@ public sealed class FakeClipboard : IClipboard
         _failure = failure;
     }
 
-    public List<string> Copied { get; } = [];
+    public IReadOnlyList<string> Copied => _copied;
 
     public Task<ClipboardResult> CopyAsync(string text, CancellationToken cancellationToken)
     {
-        Copied.Add(text);
+        _copied.Add(text);
 
         return _failure is null ? Task.FromResult(_result) : Task.FromException<ClipboardResult>(_failure);
     }

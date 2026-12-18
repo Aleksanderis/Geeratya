@@ -11,7 +11,8 @@ public sealed record TextSnapshot(string Text, int Cursor, int? Anchor);
 /// single deleted characters) is one step, cut at a word boundary, at a cursor move and at any other kind of edit;
 /// a paste, a replaced selection and every bigger delete is a step of its own. At most <see cref="MaxSteps"/> steps are
 /// kept. The history belongs to one text: when the text is not the one the last step ended with (something outside
-/// the editing keys set it), undo and redo do nothing rather than restore an older text.
+/// the editing keys set it), undo and redo do nothing rather than restore an older text. Two histories are equal only
+/// while they share their step arrays, so comparing states never walks the steps.
 /// </summary>
 public sealed record TextHistory
 {
@@ -24,9 +25,11 @@ public sealed record TextHistory
     public static TextHistory None { get; } = new();
 
     /// <summary>The states to go back to, oldest first.</summary>
+    // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Global (reference equality is intended)
     public ImmutableArray<TextSnapshot> Undo { get; init; } = [];
 
     /// <summary>The states undo came from, most recently undone last.</summary>
+    // ReSharper disable once TypeWithSuspiciousEqualityIsUsedInRecord.Global (reference equality is intended)
     public ImmutableArray<TextSnapshot> Redo { get; init; } = [];
 
     /// <summary>The text and cursor after the last step, or null before any.</summary>

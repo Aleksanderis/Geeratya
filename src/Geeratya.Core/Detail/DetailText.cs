@@ -123,7 +123,7 @@ public static class DetailText
         }
 
         if (target is { Kind: DetailTargetKind.Comment } && !target.Note
-            && detail.Comments.FirstOrDefault(comment => comment.Id == target.Value) is { } comment)
+            && detail.Comments.FirstOrDefault(candidate => candidate.Id == target.Value) is { } comment)
         {
             return Unwrapped(comment.Body);
         }

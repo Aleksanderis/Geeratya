@@ -15,11 +15,13 @@ public sealed class FakeReleaseServer : HttpMessageHandler
 
     private readonly Dictionary<string, byte[]> _bodies = [];
     private readonly HashSet<string> _interrupted = [];
+    private readonly List<string> _requests = [];
+    private readonly List<HttpRequestHeaders> _headers = [];
     private readonly Dictionary<string, HttpStatusCode> _statuses = [];
 
-    public List<string> Requests { get; } = [];
+    public IReadOnlyList<string> Requests => _requests;
 
-    public List<HttpRequestHeaders> Headers { get; } = [];
+    public IReadOnlyList<HttpRequestHeaders> Headers => _headers;
 
     public static string DownloadUrl(string name)
     {
@@ -58,8 +60,8 @@ public sealed class FakeReleaseServer : HttpMessageHandler
     {
         var url = request.RequestUri!.ToString();
 
-        Requests.Add(url);
-        Headers.Add(request.Headers);
+        _requests.Add(url);
+        _headers.Add(request.Headers);
 
         if (_interrupted.Contains(url))
         {
