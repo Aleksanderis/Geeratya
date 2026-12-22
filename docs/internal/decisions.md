@@ -440,6 +440,10 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 **UI:** Stacked lanes are one scrolling document: every open lane is as tall as its cards, no lane or column scrolls on its own, the lane strip stays above while the lanes do not fit, and `j`/`k` enter the neighbouring lane in its nearest column with cards (supersedes the equal split and paging of the 2026-11-09 #891 entry and the per-lane scrolls). Why: the owner saw often only one card per lane. The column titles are not pinned: they scroll off with a tall lane.
 
+## 2026-12-23
+
+**Stack:** A token file entry wins over the secret store's copy for the same profile, and that copy is deleted once the store can be reached (#1161; narrows the "secret store first" order of 2026-12-22, which still holds when only one of the two has a token). Why: an entry is only written when the store did not take the token, so it is the one saved last; removing needs no unasked write of a token into the keyring and no timestamps.
+
 ## 2026-12-22 (help groups, #1149)
 
 **UI:** Gitunia's help changes are ported with one difference: `Basics` is the first entry of the Help's section menu, not a screen toggled with `m` (the menu already switches). Arrow twins are signs (`j/k/↓/↑`) as in Gitunia; the status line drops a screen hint or the cursor's position sooner for it, which is accepted.

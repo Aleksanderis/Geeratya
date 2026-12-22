@@ -1,6 +1,5 @@
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
-using Geeratya.Platform.Secrets;
 
 namespace Geeratya.App;
 
@@ -72,17 +71,10 @@ public sealed partial class ProfileEffectHandler
         return await KeptAsync(update, leftover, cancellationToken);
     }
 
-    // The token of the old key, wherever it is; a failing secret store matters only when the file has none.
+    // The token of the old key: the filed one is the newer where there are two.
     private async Task<string?> TokenToMoveAsync(string key, string? filed, CancellationToken cancellationToken)
     {
-        try
-        {
-            return await _services.Tokens.Store.GetAsync(key, cancellationToken) ?? filed;
-        }
-        catch (SecretStoreException) when (filed is not null)
-        {
-            return filed;
-        }
+        return filed ?? await _services.Tokens.Store.GetAsync(key, cancellationToken);
     }
 
     // The site or account changed and there is no token to move: the form comes back asking for it.

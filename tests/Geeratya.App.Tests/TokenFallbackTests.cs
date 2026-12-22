@@ -202,6 +202,70 @@ public sealed class TokenFallbackTests : IDisposable
     }
 
     [Fact]
+    public async Task GivenATokenSavedToTheFile_WhenTheStoreAnswersAgain_ThenTheFiledOneIsUsedAndTheOldOneRemoved()
+    {
+        var store = new FakeSecretStore();
+        await store.SetAsync(_work.CredentialKey, "old", CancellationToken.None);
+        var away = Create(new FakeSecretStore(failsOnGet: true, fails: true));
+        await away.Handler.RunAsync(Add(Token, keepInFile: true), CancellationToken.None);
+        var back = Create(store, new ScriptedJiraHandler().Reply(HttpStatusCode.OK, Myself));
+
+        var outcome = await back.Handler.RunAsync(
+            new VerifyProfileEffect(_work, false, true, 1),
+            CancellationToken.None);
+
+        Assert.True(Assert.IsType<ProfileVerified>(outcome).FromFile);
+        Assert.Empty(store.Secrets);
+    }
+
+    [Fact]
+    public async Task GivenAnOldStoredAndANewFiledToken_WhenTheSiteChanges_ThenTheFiledOneMoves()
+    {
+        var store = new FakeSecretStore();
+        var fixture = Create(store);
+        var moved = _work with { SiteUrl = "https://new.atlassian.net" };
+        await store.SetAsync(_work.CredentialKey, "old", CancellationToken.None);
+        await fixture.TokenFile.SetAsync(_work.CredentialKey, Token, CancellationToken.None);
+
+        await fixture.Handler.RunAsync(Edit(_work, moved, null), CancellationToken.None);
+
+        Assert.Equal(Token, store.Secrets[moved.CredentialKey]);
+        Assert.False(store.Secrets.ContainsKey(_work.CredentialKey));
+        Assert.False(File.Exists(FilePath));
+    }
+
+    [Fact]
+    public async Task GivenAFileThatCannotBeChanged_WhenTheStoreTakesANewToken_ThenTheSaveFails()
+    {
+        // Unix permissions: Windows has no token file.
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var store = new FakeSecretStore();
+        var fixture = Create(store);
+        await fixture.TokenFile.SetAsync(_work.CredentialKey, "old", CancellationToken.None);
+        var folder = Path.GetDirectoryName(FilePath)!;
+        var mode = File.GetUnixFileMode(folder);
+        File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+
+        try
+        {
+            var outcome = await fixture.Handler.RunAsync(Edit(_work, _work, Token), CancellationToken.None);
+
+            var failed = Assert.IsType<ProfileOperationFailed>(outcome);
+            Assert.Contains("could not be deleted", failed.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(Token, failed.Message, StringComparison.Ordinal);
+            Assert.Empty(store.Secrets);
+        }
+        finally
+        {
+            File.SetUnixFileMode(folder, mode);
+        }
+    }
+
+    [Fact]
     public async Task GivenAUsableFile_WhenCheckingTheStore_ThenTheFileIsOffered()
     {
         var fixture = Create(new FakeSecretStore(isAvailable: false));
