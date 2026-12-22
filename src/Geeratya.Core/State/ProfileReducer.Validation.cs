@@ -31,20 +31,22 @@ public static partial class ProfileReducer
             ProfileFormField.Name => ValidateName(form.Name.Trim(), form.EditingName, catalog),
             ProfileFormField.SiteUrl => ValidateSite(form.SiteUrl),
             ProfileFormField.Email => ValidateEmail(form.Email.Trim()),
-            _ => ValidateToken(form, state.SecretStoreProblem),
+            _ => ValidateToken(form, state),
         };
     }
 
-    // Where nothing can be stored a typed token is refused (it would be thrown away) and an empty one is the way to
-    // save the profile for GEERATYA_TOKEN.
-    private static string? ValidateToken(ProfileForm form, string? storeProblem)
+    // An empty field saves a new profile without a token where nothing can be stored or GEERATYA_TOKEN can serve it.
+    // A typed token is always tried: the save refuses to drop it, and the store may work by now.
+    private static string? ValidateToken(ProfileForm form, AppState state)
     {
-        if (storeProblem is not null)
+        if (form.IsEdit || !form.Token.Trimmed().IsEmpty)
         {
-            return form.Token.IsEmpty ? null : $"{TokenCannotBeStored} {TokenLeaveEmpty}";
+            return null;
         }
 
-        return form.Token.IsEmpty && !form.IsEdit ? TokenMissing : null;
+        var variableServes = state.EnvironmentToken && state.Profiles.Profiles.Count == 0;
+
+        return state.SecretStoreProblem is not null || variableServes ? null : TokenMissing;
     }
 
     private static FieldProblem? FirstProblem(ProfileForm form, AppState state)

@@ -25,6 +25,16 @@ public class ClipboardReaderTests
     }
 
     [Fact]
+    public void GivenWayland_WhenListingTheReaders_ThenOnlyTextIsAsked()
+    {
+        var environment = new EnvironmentReader(name => name is "WAYLAND_DISPLAY" ? "wayland-0" : null);
+
+        var candidates = ProcessClipboardReader.CandidatesFor(OperatingSystemKind.Linux, environment);
+
+        Assert.Equal(["--no-newline", "--type", "text"], Assert.Single(candidates).Arguments);
+    }
+
+    [Fact]
     public async Task GivenALinuxWithoutADisplay_WhenReading_ThenItSaysNoToolWasFound()
     {
         var reader = Reader(OperatingSystemKind.Linux, FakeProcessRunner.Missing(), display: false);

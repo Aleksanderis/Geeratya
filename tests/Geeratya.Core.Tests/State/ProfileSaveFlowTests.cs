@@ -117,15 +117,13 @@ public class ProfileSaveFlowTests
     }
 
     [Fact]
-    public void GivenNoSecretStore_WhenSavingATypedToken_ThenItIsRefusedBeforeAnythingRuns()
+    public void GivenNoSecretStore_WhenSavingATypedToken_ThenTheSaveStillTriesSoAStoreThatWorksByNowTakesIt()
     {
         var state = WithStoreProblem(Filled("abc"));
 
         var result = _reducer.Reduce(state, Key("Ctrl-s"));
 
-        Assert.Empty(result.Effects);
-        Assert.Equal(ProfileFormField.Token, result.State.Form!.Field);
-        Assert.Contains("cannot store the token", result.State.Form.Error);
+        Assert.Equal("abc", Assert.IsType<AddProfileEffect>(Assert.Single(result.Effects)).Token.Reveal());
     }
 
     [Fact]
@@ -136,6 +134,93 @@ public class ProfileSaveFlowTests
         var result = _reducer.Reduce(state, Key("Ctrl-s"));
 
         Assert.True(Assert.IsType<AddProfileEffect>(Assert.Single(result.Effects)).Token.IsEmpty);
+    }
+
+    [Theory]
+    [InlineData(" ")]
+    [InlineData("  \n ")]
+    public void GivenABlankToken_WhenAdding_ThenItCountsAsEmpty(string token)
+    {
+        var result = _reducer.Reduce(Filled(token), Key("Ctrl-s"));
+
+        Assert.Empty(result.Effects);
+        Assert.Contains("cannot be empty", result.State.Form!.Error);
+    }
+
+    [Fact]
+    public void GivenABlankToken_WhenSavingAnEdit_ThenNoTokenIsSentSoTheStoredOneStays()
+    {
+        var state = AppState.Initial with
+        {
+            Mode = InputMode.Insert,
+            Profiles = ProfileCatalog.Empty.With(_work),
+            Form = ProfileForm.For(_work) with { Token = new SecretText("  ") },
+        };
+
+        var result = _reducer.Reduce(state, Key("Ctrl-s"));
+
+        Assert.Null(Assert.IsType<UpdateProfileEffect>(Assert.Single(result.Effects)).NewToken);
+    }
+
+    [Fact]
+    public void GivenTheVariableAndNoOtherProfile_WhenAddingWithAnEmptyToken_ThenItIsSaved()
+    {
+        var state = _reducer.Reduce(Filled(string.Empty), new SecretStoreChecked(null, true)).State;
+
+        var result = _reducer.Reduce(state, Key("Ctrl-s"));
+
+        Assert.IsType<AddProfileEffect>(Assert.Single(result.Effects));
+    }
+
+    [Fact]
+    public void GivenAStoreThatFailed_WhenTheFormComesBack_ThenItWarnsAndTakesAnEmptyToken()
+    {
+        var sent = _reducer.Reduce(Filled("abc"), Key("Ctrl-s"));
+        var failure = new ProfileOperationFailed("failed")
+        {
+            Reopen = Filled(string.Empty).Form,
+            StoreProblem = "no Secret Service",
+        };
+
+        var back = _reducer.Reduce(sent.State, failure).State;
+        var saved = _reducer.Reduce(back, Key("Ctrl-s"));
+
+        Assert.Equal("no Secret Service", back.SecretStoreProblem);
+        Assert.IsType<AddProfileEffect>(Assert.Single(saved.Effects));
+    }
+
+    [Fact]
+    public void GivenTwoSavesOfOneProfile_WhenTheOlderAnswerComesLast_ThenItIsDropped()
+    {
+        var changed = new ProfilesChanged(ProfileCatalog.Empty.With(_work), "Saved.") { Verify = _work, Stored = true };
+        var first = _reducer.Reduce(AppState.Initial, changed);
+        var second = _reducer.Reduce(first.State, changed);
+        var older = first.Effects.OfType<VerifyProfileEffect>().Single().Ticket;
+        var newer = second.Effects.OfType<VerifyProfileEffect>().Single().Ticket;
+
+        var answered = _reducer.Reduce(
+            second.State,
+            new ProfileVerified(_work, true, false, "Connected as New.", true) { Ticket = newer }).State;
+        var late = _reducer.Reduce(
+            answered,
+            new ProfileVerified(_work, false, true, "old token.", true) { Ticket = older }).State;
+
+        Assert.Equal(answered.Message, late.Message);
+    }
+
+    [Theory]
+    [InlineData(InputMode.Command)]
+    [InlineData(InputMode.Help)]
+    public void GivenATextSurfaceOutsideTheForm_WhenThePasteFails_ThenTheReasonStaysUntilTheNextKey(InputMode mode)
+    {
+        var asked = _reducer.Reduce(AppState.Initial with { Mode = mode, HelpFiltering = mode == InputMode.Help }, Key("Ctrl-v"));
+        var ticket = Assert.IsType<PasteClipboardEffect>(Assert.Single(asked.Effects)).Ticket;
+
+        var failed = _reducer.Reduce(asked.State, new ClipboardPasted(ticket, SecretText.Empty, "no tool")).State;
+        var next = _reducer.Reduce(failed, Key("x")).State;
+
+        Assert.Contains("no tool", failed.PasteProblem);
+        Assert.Null(next.PasteProblem);
     }
 
     [Fact]
@@ -170,7 +255,7 @@ public class ProfileSaveFlowTests
             AppState.Initial,
             new ProfilesChanged(catalog, "Added.") { Verify = _work, Stored = true });
 
-        Assert.Equal(new VerifyProfileEffect(_work, true, true), result.Effects.OfType<VerifyProfileEffect>().Single());
+        Assert.Equal(new VerifyProfileEffect(_work, true, true, 1), result.Effects.OfType<VerifyProfileEffect>().Single());
     }
 
     [Theory]

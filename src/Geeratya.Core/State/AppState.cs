@@ -46,6 +46,15 @@ public sealed record AppState(
     /// <summary>Why the secret store cannot keep a token (the profile form says it), or null.</summary>
     public string? SecretStoreProblem { get; init; }
 
+    /// <summary>Whether <c>GEERATYA_TOKEN</c> is set, looked up with the store when the profile form opens.</summary>
+    public bool EnvironmentToken { get; init; }
+
+    /// <summary>Counts the checks of saved tokens: only the answer to the latest one is shown.</summary>
+    public long VerifyTicket { get; init; }
+
+    /// <summary>Why the last <c>Ctrl-v</c> failed, shown on the status line until the next key or click.</summary>
+    public string? PasteProblem { get; init; }
+
     /// <summary>The paste that waits for the clipboard; any key or click drops it (<see cref="PasteRequests"/>).</summary>
     public long? PasteTicket { get; init; }
 

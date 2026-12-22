@@ -55,7 +55,8 @@ public sealed partial class AppReducer
 
     public ReduceResult Reduce(AppState given, Command command)
     {
-        var state = DropsPaste(command) && given.PasteTicket is not null ? given with { PasteTicket = null } : given;
+        var pasting = given.PasteTicket is not null || given.PasteProblem is not null;
+        var state = pasting && DropsPaste(command) ? given with { PasteTicket = null, PasteProblem = null } : given;
         var reduced = SettingsScreenReducer.RestorePreview(state, ReduceCommand(state, command));
         var result = StartupReducer.Persisted(
             state,
@@ -206,7 +207,11 @@ public sealed partial class AppReducer
             ProfileOperationFailed failed => ProfileReducer.Failed(state, failed),
             ProfileTested tested => ProfileReducer.Tested(state, tested),
             ProfileVerified verified => ProfileReducer.Verified(state, verified),
-            SecretStoreChecked store => Result(state with { SecretStoreProblem = store.Problem }),
+            SecretStoreChecked store => Result(state with
+            {
+                SecretStoreProblem = store.Problem,
+                EnvironmentToken = store.HasEnvironmentToken,
+            }),
             TokenSourcesLoaded sources => Result(state with { TokenSources = sources.Sources }),
             CacheProblem failed => Result(StatusMessages.AddCacheProblem(state, failed.Message)),
             ConnectionFailed failed => ProfileReducer.ConnectionFailed(state, failed),
@@ -253,9 +258,13 @@ public sealed partial class AppReducer
 
         var message = $"Paste failed: {problem}. The terminal's paste (Ctrl-Shift-v) works too.";
 
-        return Result(done.Form is { } form
-            ? done with { Form = form with { Error = message } }
-            : StatusMessages.Warn(done, message));
+        if (done.Form is { } form)
+        {
+            return Result(done with { Form = form with { Error = message } });
+        }
+
+        // Most text surfaces show no notice on their status line, so the reason takes the line itself.
+        return Result(StatusMessages.Warn(done, message) with { PasteProblem = message });
     }
 
     // The editor's suggestion popup follows every key and paste (it opens, narrows or closes with the typing).

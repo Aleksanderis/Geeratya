@@ -143,6 +143,7 @@ public static partial class StatusBar
     {
         return state.Mode switch
         {
+            _ when state.PasteProblem is { } problem => problem,
             InputMode.Command => $":{state.PaletteText}",
             InputMode.Confirm => ConfirmText(state, width, keymap, confirmDialogShown),
             InputMode.Help => string.Empty,

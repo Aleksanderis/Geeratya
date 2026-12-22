@@ -26,11 +26,6 @@ public static partial class ProfileReducer
     private const string BusyMessage = "Still saving the previous profile change; try again in a moment.";
     private const string Usage = "Usage: profile [list] | add | edit [name] | switch <name> | remove <name> | check";
 
-    private const string TokenCannotBeStored = "This computer cannot store the token.";
-
-    private const string TokenLeaveEmpty =
-        "Empty the Token field to save without it and use GEERATYA_TOKEN (one profile only).";
-
     private const string TokenMissing = "The API token cannot be empty.";
 
     private const string TokenForChangedSite =
@@ -168,7 +163,8 @@ public static partial class ProfileReducer
 
         var profile = new Profile(form.Name.Trim(), TryNormalizeSite(form.SiteUrl) ?? form.SiteUrl, form.Email.Trim());
         var original = form.EditingName is null ? null : state.Profiles.Find(form.EditingName);
-        var typed = form.Token.IsEmpty ? null : form.Token.Trimmed();
+        var trimmed = form.Token.Trimmed();
+        var typed = trimmed.IsEmpty ? null : trimmed;
         var allowEnvironment = state.Profiles.Profiles.Count == 1;
 
         if (typed is null && original is null)

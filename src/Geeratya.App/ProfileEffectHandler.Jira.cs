@@ -21,10 +21,12 @@ public sealed partial class ProfileEffectHandler
         }
         catch (SecretStoreException exception)
         {
-            return new SecretStoreChecked(exception.Message);
+            return new SecretStoreChecked(exception.Message, HasEnvironmentToken());
         }
 
-        return new SecretStoreChecked(store.IsAvailable ? null : store.UnavailableReason);
+        var problem = store.IsAvailable ? null : store.UnavailableReason;
+
+        return new SecretStoreChecked(problem, HasEnvironmentToken());
     }
 
     private async Task<Command> TestAsync(TestProfileEffect test, CancellationToken cancellationToken)
@@ -74,7 +76,10 @@ public sealed partial class ProfileEffectHandler
             answer = new JiraAnswer(false, false, $"the secret store failed: {exception.Message}");
         }
 
-        return new ProfileVerified(profile, answer.Succeeded, answer.Refused, answer.Message, verify.Stored);
+        return new ProfileVerified(profile, answer.Succeeded, answer.Refused, answer.Message, verify.Stored)
+        {
+            Ticket = verify.Ticket,
+        };
     }
 
     /// <summary>Asks Jira who the account is with a throwaway transport; the token never leaves this method.</summary>

@@ -54,7 +54,8 @@ public sealed class ProfileSaveOutcomeTests : IDisposable
 
         var failed = Assert.IsType<ProfileOperationFailed>(outcome);
         Assert.Contains("did not return it", failed.Message);
-        Assert.StartsWith("Token NOT stored", failed.Reopen!.Error, StringComparison.Ordinal);
+        Assert.StartsWith("Profile not saved", failed.Reopen!.Error, StringComparison.Ordinal);
+        Assert.NotNull(failed.StoreProblem);
         Assert.Equal(Token, failed.Reopen.Token.Reveal());
         Assert.Empty(fixture.Profiles.Store.Load().Catalog.Profiles);
     }
@@ -124,6 +125,24 @@ public sealed class ProfileSaveOutcomeTests : IDisposable
         Assert.Empty(fixture.Profiles.Store.Load().Catalog.Profiles);
     }
 
+    [Fact]
+    public async Task GivenNoStoredToken_WhenAnEditMovesTheSite_ThenTheFormComesBackAskingForIt()
+    {
+        var fixture = Create(new FakeSecretStore());
+        var moved = _work with { SiteUrl = "https://new.atlassian.net" };
+        var effect = new UpdateProfileEffect(_work, moved, null, ProfileCatalog.Empty.With(moved), false)
+        {
+            Form = ProfileForm.For(_work) with { SiteUrl = moved.SiteUrl },
+        };
+
+        var outcome = await fixture.Handler.RunAsync(effect, CancellationToken.None);
+
+        var failed = Assert.IsType<ProfileOperationFailed>(outcome);
+        Assert.Equal(moved.SiteUrl, failed.Reopen!.SiteUrl);
+        Assert.Equal(ProfileFormField.Token, failed.Reopen.Field);
+        Assert.Contains("paste the token again", failed.Reopen.Error);
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.OK, Myself, true, false, "Connected as Jane Doe.")]
     [InlineData(HttpStatusCode.Unauthorized, "Client must be authenticated.", false, true, "401")]
@@ -139,10 +158,11 @@ public sealed class ProfileSaveOutcomeTests : IDisposable
         await store.SetAsync(_work.CredentialKey, Token, CancellationToken.None);
 
         var outcome = await fixture.Handler.RunAsync(
-            new VerifyProfileEffect(_work, false, true),
+            new VerifyProfileEffect(_work, false, true, 7),
             CancellationToken.None);
 
         var verified = Assert.IsType<ProfileVerified>(outcome);
+        Assert.Equal(7, verified.Ticket);
         Assert.Equal(succeeded, verified.Succeeded);
         Assert.Equal(refused, verified.Refused);
         Assert.Contains(text, verified.Message);

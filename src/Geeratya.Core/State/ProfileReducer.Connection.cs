@@ -51,7 +51,8 @@ public static partial class ProfileReducer
 
         var profile = new Profile(form.Name.Trim(), TryNormalizeSite(form.SiteUrl) ?? form.SiteUrl, form.Email.Trim());
         var original = form.EditingName is null ? null : state.Profiles.Find(form.EditingName);
-        var token = form.Token.IsEmpty ? null : form.Token.Trimmed();
+        var typed = form.Token.Trimmed();
+        var token = typed.IsEmpty ? null : typed;
         var kept = form with { Error = null, Testing = false, TestResult = null, TestFailed = false };
         var busy = state with
         {
@@ -105,7 +106,8 @@ public static partial class ProfileReducer
         {
             var allowEnvironment = changed.Catalog.Profiles.Count == 1;
 
-            effects.Add(new VerifyProfileEffect(saved, allowEnvironment, changed.Stored));
+            next = next with { VerifyTicket = next.VerifyTicket + 1 };
+            effects.Add(new VerifyProfileEffect(saved, allowEnvironment, changed.Stored, next.VerifyTicket));
         }
 
         if (previous == current && !changed.Reconnect)
@@ -196,6 +198,12 @@ public static partial class ProfileReducer
     {
         var next = StatusMessages.Fail(state, failed.Message) with { ProfileBusy = false };
 
+        // A store that failed cannot be counted on: the form says so and takes an empty token.
+        if (failed.StoreProblem is { } storeProblem)
+        {
+            next = next with { SecretStoreProblem = storeProblem };
+        }
+
         if (failed.Reopen is not { } form)
         {
             return Plain(next);
@@ -206,12 +214,12 @@ public static partial class ProfileReducer
         return new ReduceResult(reopened, reopened.Form is null ? [] : TokenSourceEffects(reopened));
     }
 
-    /// <summary>Says what Jira made of the saved token; dropped when that profile has changed since.</summary>
+    /// <summary>Says what Jira made of the saved token; dropped when a later save or change overtook it.</summary>
     public static ReduceResult Verified(AppState state, ProfileVerified verified)
     {
         var profile = verified.Profile;
 
-        if (state.Profiles.Find(profile.Name) != profile)
+        if (verified.Ticket != state.VerifyTicket || state.Profiles.Find(profile.Name) != profile)
         {
             return Plain(state);
         }

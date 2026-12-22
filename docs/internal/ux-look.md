@@ -316,19 +316,25 @@ The add and edit form is one overlay with labelled fields (a form box as above, 
 
 ```
         ╭─ Edit profile · personal ────────────────────────────────╮
-        │ Site URL      https://home.atlassian.net_                │
-        │ Account       me@home.net                                │
-        │ Token source  ( ) OS secret store   (●) Env var  GERA... │
-        │ Token         ●●●●●●●●  kept (type or paste to replace)  │
-        │                                                          │
-        │  Test connection    Save    Cancel                       │
-        │ Connected as Me. Save to keep it.                        │
-        ├──────────────────────────────────────────────────────────┤
-        │ Tab field  Ctrl-t test  Ctrl-s save  Esc close          │
+        │ ╭─ Profile name * ─────────────────────────────────────╮ │
+        │ │ personal                                             │ │
+        │ ╰──────────────────────────────────────────────────────╯ │
+        │ ╭─ Site URL * ─────────────────────────────────────────╮ │
+        │ │ https://home.atlassian.net                           │ │
+        │ ╰──────────────────────────────────────────────────────╯ │
+        │ ╭─ Account email * ────────────────────────────────────╮ │
+        │ │ me@home.net                                          │ │
+        │ ╰──────────────────────────────────────────────────────╯ │
+        │ ╭─ API token (hidden) ──────────────────────── stored ─╮ │
+        │ │ kept (type or paste to replace)                      │ │
+        │ ╰──────────────────────────────────────────────────────╯ │
+        │ Ctrl-v/Ctrl-Shift-v paste token   Ctrl-s save            │
+        │ Test connection   Save   Cancel                          │
+        │ Tab/Shift-Tab field   Ctrl-s save   Esc stop editing     │
         ╰──────────────────────────────────────────────────────────╯
 ```
 
-Labels are a fixed-width muted column; the focused field's value is accent with the cursor; validation (URL shape, email shape) is a `bad` note at the end of the field's line while typing; the buttons are chips (the focused one filled accent) and are mouse targets; the result line is `good` or `bad` with a word (`Connected`, `Failed: 401`). Editing never shows an existing token; "kept" means the stored one stays unless the field is typed in.
+Each field is a box with its label on the top edge (`FieldBox`, as in the other field forms); the focused one has the caret; validation (URL shape, email shape) is a `bad` note under the fields while typing; the buttons are chips (the focused one filled accent) and are mouse targets; the result line is `good` or `bad` with a word (`Connected`, `Failed: 401`). Editing never shows an existing token; "kept" means the stored one stays unless the field is typed in.
 
 ## 8. Differences from Gitunia, and why
 

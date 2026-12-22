@@ -10,7 +10,11 @@ namespace Geeratya.App;
 /// </summary>
 public sealed partial class ProfileEffectHandler : ILocalEffectHandler
 {
-    private const string OrVariableHint = "Or set GEERATYA_TOKEN (works with one profile only).";
+    private const string OrVariableHint = "Or empty the Token field and use GEERATYA_TOKEN (one profile only).";
+    private const string SetVariableHint = "Set GEERATYA_TOKEN to connect.";
+
+    private const string VariableForOneHint =
+        "It cannot connect: GEERATYA_TOKEN works with one profile only.";
 
     // A key no profile has: looking it up only shows whether the store's program is there and answers.
     private const string ProbeKey = "probe";
@@ -59,7 +63,9 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
         }
         catch (SecretStoreException exception)
         {
-            return Failed(effect, $"The secret store failed: {exception.Message}", "Token NOT stored, profile not saved");
+            var failed = Failed(effect, $"The secret store failed: {exception.Message}", "Profile not saved");
+
+            return failed with { StoreProblem = exception.Message };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -136,7 +142,9 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
     {
         var reason = _services.Tokens.Store.UnavailableReason;
 
-        return Failed(effect, $"{reason}. {OrVariableHint}", "Token NOT stored, profile not saved");
+        var failed = Failed(effect, $"{reason}. {OrVariableHint}", "Token NOT stored, profile not saved");
+
+        return failed with { StoreProblem = reason };
     }
 
     // The user saved with an empty token field where no token can be stored: the environment's is used, if any.
@@ -149,7 +157,9 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
             return new ProfilesChanged(catalog, $"{used} Checking it with Jira...") { Verify = profile };
         }
 
-        return new ProfilesChanged(catalog, $"{saved} WITHOUT a token. {OrVariableHint}") { Warning = true };
+        var next = catalog.Profiles.Count == 1 ? SetVariableHint : VariableForOneHint;
+
+        return new ProfilesChanged(catalog, $"{saved} WITHOUT a token. {next}") { Warning = true };
     }
 
     private static ProfileOperationFailed Failed(Effect effect, string message, string outcome)

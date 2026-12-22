@@ -87,7 +87,7 @@ public sealed class ProcessClipboardReader : IClipboardReader
 
         if (environment.Get(WaylandVariable) is not null)
         {
-            commands.Add(new ClipboardCommand("wl-paste", ["--no-newline"]));
+            commands.Add(new ClipboardCommand("wl-paste", ["--no-newline", "--type", "text"]));
         }
 
         if (environment.Get(DisplayVariable) is not null)

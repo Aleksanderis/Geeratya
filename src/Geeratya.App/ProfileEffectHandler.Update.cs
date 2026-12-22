@@ -24,8 +24,7 @@ public sealed partial class ProfileEffectHandler
 
             if (token is null && !HasEnvironmentToken() && store.IsAvailable)
             {
-                return new ProfileOperationFailed(
-                    "The profile was not changed: no API token is stored for it, so type the token again.");
+                return NoTokenToMove(update);
             }
         }
 
@@ -59,6 +58,17 @@ public sealed partial class ProfileEffectHandler
         }
 
         return await KeptAsync(update, leftover, cancellationToken);
+    }
+
+    // The site or account changed and there is no token to move: the form comes back asking for it.
+    private static ProfileOperationFailed NoTokenToMove(UpdateProfileEffect update)
+    {
+        var message = "The profile was not changed: no API token is stored for it, so paste the token again.";
+        var reopened = update.Form is { } form
+            ? form with { Field = ProfileFormField.Token, Navigating = false, Back = 0, Error = message }
+            : null;
+
+        return new ProfileOperationFailed(message) { Reopen = reopened };
     }
 
     // Nothing was typed and the key is the same: say whether there is a token to keep.
