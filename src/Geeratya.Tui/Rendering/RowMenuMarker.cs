@@ -31,7 +31,8 @@ public static class RowMenuMarker
     /// Replaces the last cells of the selected line of <paramref name="body"/> with the marker and returns its cells
     /// (body rows), or null when no marker is drawn: not in Normal mode, an overlay or special screen covers the body,
     /// the cursor is not on an issue (a sprint header), or the row is narrower than <see cref="MinRowWidth"/>. <paramref name="limit"/> is the first column the marker
-    /// may not cover (the right frame of the wide detail overlay), so it never reaches the view around the box.
+    /// may not cover (the right wall of the cursor's pane in an opened issue), so it never lands in another pane
+    /// of the same line or in the view around the box.
     /// </summary>
     public static OverlayRegion? Stamp(List<StyledLine> body, AppState state, int? limit = null)
     {
@@ -246,7 +247,9 @@ public static class RowMenuMarker
 
     private static bool IsSelected(StyledSpan span)
     {
-        return span.Role == TextRole.Selected || (span.Ground & (SpanGround.Selection | SpanGround.Cursor)) != 0;
+        // A focused field block of the Details pane: its bar and the chips on its focused fill are selected too.
+        return span.Role is TextRole.Selected or TextRole.SelectionBar
+            || (span.Ground & (SpanGround.Selection | SpanGround.Cursor | SpanGround.ValueFocus)) != 0;
     }
 
     // The line with the cells [start, end) drawn as the marker, in the style of the span that holds the first of them;

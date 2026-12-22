@@ -2,10 +2,9 @@ namespace Geeratya.Core.Detail;
 
 /// <summary>
 /// Where the wide overlay of the issue detail and the create form sits in the body (<c>docs/internal/ux-screens.md</c>, "Where
-/// it is drawn"): a card, the terminal width minus four columns, centred, at most 160 columns wide, the body height
-/// minus a top margin of four rows (so the column titles and first card rows of the view show above it) and one row
-/// below; the panes sit inside the card's frame and padding. Below 100 columns it fills the body, with no card, no
-/// margin and no backdrop. Pure.
+/// it is drawn"): a card that takes the space there is, two columns of the view left at each side and one row above
+/// and below (the backdrop that closes it on a click); the panes sit inside the card's frame and padding. Below 100
+/// columns it fills the body, with no card, no margin and no backdrop. Pure.
 /// </summary>
 /// <param name="Left">The first column of the panes (inside the card).</param>
 /// <param name="Top">The first body row of the panes.</param>
@@ -14,9 +13,6 @@ namespace Geeratya.Core.Detail;
 /// <param name="Fills">The overlay fills the whole body, so nothing of the view shows behind it.</param>
 public sealed record DetailOverlayGeometry(int Left, int Top, int Width, int Height, bool Fills)
 {
-    /// <summary>The widest overlay card.</summary>
-    public const int MaxWidth = 160;
-
     /// <summary>Terminal widths below this fill the body.</summary>
     public const int FillBelow = 100;
 
@@ -28,9 +24,6 @@ public sealed record DetailOverlayGeometry(int Left, int Top, int Width, int Hei
 
     private const int MarginColumns = 4;
     private const int MarginRows = 2;
-    private const int MinTopRows = 1;
-    private const int TopRows = 4;
-    private const int MinHeight = 10;
 
     /// <summary>The first column of the card (its frame); the panes start <see cref="CardInsetColumns"/> later.</summary>
     public int CardLeft => Fills ? Left : Left - CardInsetColumns;
@@ -52,16 +45,14 @@ public sealed record DetailOverlayGeometry(int Left, int Top, int Width, int Hei
             return new DetailOverlayGeometry(0, 0, Math.Max(0, width), Math.Max(0, bodyHeight), true);
         }
 
-        var cardWidth = Math.Min(width - MarginColumns, MaxWidth);
-        var top = Math.Min(TopRows, Math.Max(MinTopRows, bodyHeight - MinHeight - 1));
-        var cardHeight = bodyHeight - top - 1;
-        var left = (width - cardWidth) / 2;
+        const int left = MarginColumns / 2;
+        const int top = MarginRows / 2;
 
         return new DetailOverlayGeometry(
             left + CardInsetColumns,
             top + CardInsetRows,
-            cardWidth - (2 * CardInsetColumns),
-            Math.Max(0, cardHeight - (2 * CardInsetRows)),
+            width - MarginColumns - (2 * CardInsetColumns),
+            Math.Max(0, bodyHeight - MarginRows - (2 * CardInsetRows)),
             false);
     }
 

@@ -107,7 +107,7 @@ public static class FrameBuilder
             body = Fit(DetailOverlay.Compose(body, shownState, context, width, bodyHeight), width, bodyHeight);
         }
 
-        var marker = helpOpen || settingsOpen || WhichKeyOverlay.Applies(state) ? null : RowMenuMarker.Stamp(body, state, MarkerLimit(detailShown, width, bodyHeight));
+        var marker = helpOpen || settingsOpen || WhichKeyOverlay.Applies(state) ? null : RowMenuMarker.Stamp(body, state, MarkerLimit(shownState, detailShown, width, bodyHeight));
 
         if (helpOpen)
         {
@@ -238,12 +238,24 @@ public static class FrameBuilder
         return FormOverlay.Compose(body, form, context.Keymap, width, height, regions);
     }
 
-    // The wide detail overlay keeps its right frame cell: the marker stops before it and never reaches the view around.
-    private static int? MarkerLimit(bool detailShown, int width, int bodyHeight)
+    // The marker stays inside the pane of the cursor: with the Details sidebar the main column ends before it (a line
+    // holds both panes), and the wide overlay keeps its right frame cell, so it never reaches the view around the box.
+    private static int? MarkerLimit(AppState state, bool detailShown, int width, int bodyHeight)
     {
-        var box = DetailOverlayGeometry.Place(width, bodyHeight);
+        if (!detailShown)
+        {
+            return null;
+        }
 
-        return detailShown && !box.Fills ? box.Left + box.Width - 1 : null;
+        var box = DetailOverlayGeometry.Place(width, bodyHeight);
+        var tab = state.Session.Tabs.First(candidate => candidate.Id == state.Session.Active);
+
+        if (tab.Detail[^1] is { Zoomed: null, SideCursor: null } && DetailLayout.HasSidebar(box.Width))
+        {
+            return box.Left + DetailLayout.MainWidth(box.Width) - 1;
+        }
+
+        return box.Fills ? null : box.Left + box.Width - 1;
     }
 
     private static List<StyledLine> BodyOf(

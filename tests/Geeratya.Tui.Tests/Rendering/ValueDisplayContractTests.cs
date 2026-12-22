@@ -126,7 +126,8 @@ public class ValueDisplayContractTests
     [MemberData(nameof(PlaceData))]
     public async Task GivenAnEmptyPerson_WhenDrawn_ThenTheChipAndTheWordAreTheMutedEmptyValue(string place)
     {
-        var spans = Spans(await FrameAsync(place, 120, 36));
+        // The detail covers the view behind it, so its empty person is its own: an unassigned issue.
+        var spans = Spans(await FrameAsync(place == "details" ? "details-unassigned" : place, 120, 36));
         var chip = ValueText.PersonChip(null, ChipCells);
         var word = ValueText.Empty(true);
         var found = 0;
@@ -349,6 +350,7 @@ public class ValueDisplayContractTests
             "board-long" => await BoardAsync(true),
             "details" => Keys(Detailed(), "Ctrl-l", "j"),
             "details-focused-status" => Keys(Detailed(), "Ctrl-l"),
+            "details-unassigned" => Keys(Detailed(assigned: false), "Ctrl-l"),
             _ => Box(),
         };
     }
@@ -436,7 +438,7 @@ public class ValueDisplayContractTests
         return state with { Session = state.Session with { Tabs = [changed] } };
     }
 
-    private AppState Detailed()
+    private AppState Detailed(bool assigned = true)
     {
         var state = AppState.Initial with
         {
@@ -456,7 +458,7 @@ public class ValueDisplayContractTests
         var listed = _reducer.Reduce(opened.State, new ViewPageLoaded(tab.Id, tab.RequestId, page, _now)).State;
         var shown = _reducer.Reduce(listed, new KeyPressed("Enter")).State;
         var detail = shown.Session.Tabs[0].Detail[0];
-        var loaded = _reducer.Reduce(shown, new IssueDetailLoaded(tab.Id, detail.IssueRequest, Issue(), _now)).State;
+        var loaded = _reducer.Reduce(shown, new IssueDetailLoaded(tab.Id, detail.IssueRequest, Issue(assigned), _now)).State;
         var children = new[]
         {
             Row("VAL-11", "Sub-task one", _todo, null) with { Assignee = new IssueAssignee("a", Ada) },
@@ -475,7 +477,7 @@ public class ValueDisplayContractTests
         return keys.Aggregate(state, (current, key) => _reducer.Reduce(current, new KeyPressed(key, _now)).State);
     }
 
-    private static IssueDetail Issue()
+    private static IssueDetail Issue(bool assigned)
     {
         return new IssueDetail(
             "1",
@@ -484,7 +486,7 @@ public class ValueDisplayContractTests
             _doing,
             _story,
             "High",
-            new IssueAssignee("a", Ada),
+            assigned ? new IssueAssignee("a", Ada) : null,
             null,
             [],
             _now.AddDays(-9),

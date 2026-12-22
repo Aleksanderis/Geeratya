@@ -1,14 +1,11 @@
  1 JQL My open issues x   +                                                                  : commands   <space>g jump 
                                                                                                                         
 ╭─ My open issues ─────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
-│  Key    T Summary                                                                     Status         Assignee        │
-│  GCM-12 T Row summary                                                                 In Progress    Unassigned      │
-│                                                                                                                      │
 │ ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │
 │ │ ╭─ GCM-12 · Task ────────────────────────────────────────────────────────────╮ ╭─ Details ─────────────────────╮ │ │
 │ │ │ Fix login redirect after token refresh                     ... In Progress │ │ Status  moves via transition  │ │ │
 │ │ ╰────────────────────────────────────────────────────────────────────────────╯ │  ● In Progress ▾              │ │ │
-│ │ ╭─ Description ────────────────── 1-7 of 40 · za expand · (edit in browser) ─╮ │                               │ │ │
+│ │ ╭─ Description ────────────────── 1-8 of 40 · za expand · (edit in browser) ─╮ │                               │ │ │
 │ │ │ Heading one                                                               ▲│ │ Priority                      │ │ │
 │ │ │                                                                           █│ │  ▲ High                       │ │ │
 │ │ │ Heading three                                                             ░│ │                               │ │ │
@@ -16,20 +13,23 @@
 │ │ │ Plain, bold, italic, struck, code, a link <https://example.com/page>,     ░│ │   JD  Jane Doe                │ │ │
 │ │ │ emoji 😄 and unicode: żółć 日本語 🚀                                      ░│ │                               │ │ │
 │ │ │ after break                                                               ░│ │ Reporter                      │ │ │
-│ │ │ … 33 more lines                                                           ▼│ │   ON  Ola Nordmann            │ │ │
-│ │ ╰────────────────────────────────────────────────────────────────────────────╯ │                               │ │ │
-│ │ ╭─ Comments 3 ──────────────────────────────────────────────── oldest first ─╮ │ Labels                        │ │ │
-│ │ │ Jane Doe                                                           1 d ago │ │   auth   bug-bash             │ │ │
-│ │ │ Found it: the redirect target is dropped after the refresh.                │ │                               │ │ │
-│ │ │                                                                            │ │ Parent                        │ │ │
-│ │ │ 日本語の作者                                                       3 h ago │ │  GCM-17 Reporting overhaul    │ │ │
-│ │ │ 日本語のコメント。これは長い文章で、折り返しが必要になります。             │ │                               │ │ │
-│ │ │                                                                            │ │ Due None · Updated 2 h ago    │ │ │
+│ │ │                                                                           ░│ │   ON  Ola Nordmann            │ │ │
+│ │ │ … 32 more lines                                                           ▼│ │                               │ │ │
+│ │ ╰────────────────────────────────────────────────────────────────────────────╯ │ Labels                        │ │ │
+│ │ ╭─ Comments 3 ──────────────────────────────────────────────── oldest first ─╮ │   auth   bug-bash             │ │ │
+│ │ │ Jane Doe                                                           1 d ago │ │                               │ │ │
+│ │ │ Found it: the redirect target is dropped after the refresh.                │ │ Parent                        │ │ │
+│ │ │                                                                            │ │  GCM-17 Reporting overhaul    │ │ │
+│ │ │ 日本語の作者                                                       3 h ago │ │                               │ │ │
+│ │ │ 日本語のコメント。これは長い文章で、折り返しが必要になります。             │ │ Due None · Updated 2 h ago    │ │ │
+│ │ │                                                                            │ │                               │ │ │
 │ │ │ Ola Nordmann                                                     5 min ago │ │                               │ │ │
 │ │ │ See also café and 😀 in the second paragraph, which is long enough to      │ │                               │ │ │
 │ │ │ wrap.                                                                      │ │                               │ │ │
 │ │ │                                                                            │ │                               │ │ │
 │ │ ╰────────────────────────────────────────────────────────────────────────────╯ │                               │ │ │
+│ │                                                                                │                               │ │ │
+│ │                                                                                │                               │ │ │
 │ │                                                                                ╰───────────────────────────────╯ │ │
 │ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

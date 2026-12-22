@@ -452,6 +452,10 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 **UI:** The profile form takes the navigate state of the other field forms, and a typed token is never accepted and dropped: without a secret store saving it is refused and only an empty Token field saves (#1150). Why: the owner saved a token that was thrown away with a fading notice.
 
+## 2026-12-22 (the issue popup takes the screen, #1151)
+
+**UI:** The detail and create overlay is the terminal minus 2 columns at each side and 1 row above and below, with no width cap (supersedes the 160-column cap and the 4-row top margin that kept column titles and first cards visible). Why: owner: the popup could be bigger.
+
 ## 2026-12-22
 
 **Stack:** Linux calls libsecret itself instead of running `secret-tool` (#1154, supersedes the `secret-tool` entry of 2026-11-02), so no extra program is needed; items keep the same attributes. Order stays secret store first, then `GEERATYA_TOKEN`, then the token file. Why: owner's decision.
