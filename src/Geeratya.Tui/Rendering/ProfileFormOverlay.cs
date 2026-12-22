@@ -219,7 +219,7 @@ public static class ProfileFormOverlay
 
         if (!editing)
         {
-            return StyledLine.Of(StatusBar.Tail(prompt.Text, width), TextRole.Body);
+            return StyledLine.Of(StatusBar.Tail(prompt.Text, width));
         }
 
         return new StyledLine([.. CaretText.Spans(prompt, width)]);
