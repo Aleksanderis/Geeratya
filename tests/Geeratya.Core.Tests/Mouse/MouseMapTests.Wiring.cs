@@ -9,7 +9,6 @@ namespace Geeratya.Core.Tests.Mouse;
 /// the gesture on that target, so a row cannot sit in the table and the document without doing anything. Rows of a
 /// part that is not wired must say so in the document.
 /// </summary>
-[Trait("Os", "Independent")]
 public partial class MouseMapTests
 {
     private const int Width = 100;

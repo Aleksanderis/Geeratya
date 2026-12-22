@@ -3,6 +3,7 @@ using Geeratya.Core.Mouse;
 
 namespace Geeratya.Core.Tests.Mouse;
 
+[Trait("Os", "Independent")]
 public partial class MouseMapTests
 {
     [Fact]

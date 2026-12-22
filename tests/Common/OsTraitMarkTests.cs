@@ -16,7 +16,7 @@ public sealed class OsTraitMarkTests
     public void GivenTheTestClassesOfThisProject_WhenReadingTheirOsMarks_ThenEachClassHasExactlyOne()
     {
         var offenders = typeof(OsTraitMarkTests).Assembly.GetTypes()
-            .Where(type => !type.IsAbstract && TestMethods(type).Any())
+            .Where(type => (!type.IsAbstract || type.IsSealed) && TestMethods(type).Any()) // Sealed and abstract: static.
             .Select(type => (Type: type, Marks: OsMarks(type)))
             .Where(entry => entry.Marks is not (["Independent"] or ["Platform"]))
             .Select(entry => $"{entry.Type.FullName} [{string.Join(", ", entry.Marks)}]")

@@ -19,9 +19,12 @@ public class OsIndependentGuardTests
         @"SymbolicLink|UnixFileMode";
 
     // A product type that reads or writes a folder of its own.
-    private const string DiskStorePattern =
-        @"\bnew\s+(SiteCaches?|BoardKindStore|HistoryStore|ProfileStore|SavedViewStore|SettingsStore|RememberedTabsStore|" +
-        @"UserKeymapStore|TokenFile|FileStallLog)\(";
+    private const string DiskStores =
+        "(SiteCaches?|BoardKindStore|HistoryStore|ProfileStore|SavedViewStore|SettingsStore|RememberedTabsStore|" +
+        "UserKeymapStore|TokenFile|FileStallLog)";
+
+    // Both "new SettingsStore(folder)" and "SettingsStore store = new(folder)".
+    private const string DiskStorePattern = $@"\bnew\s+{DiskStores}\(|\b{DiskStores}\??\s+\w+\s*=\s*new\(";
 
     private const string EnvironmentPattern =
         @"Environment\.(GetEnvironmentVariable|SetEnvironmentVariable|GetFolderPath|OSVersion|UserName|" +
@@ -69,6 +72,7 @@ public class OsIndependentGuardTests
     [InlineData("Path.Combine(a, b);")]
     [InlineData("Directory.CreateTempSubdirectory();")]
     [InlineData("new SettingsStore(folder);")]
+    [InlineData("SettingsStore store = new(folder);")]
     [InlineData("Environment.GetEnvironmentVariable(a);")]
     [InlineData("Process.Start(a);")]
     [InlineData("new TcpListener(a, b);")]
