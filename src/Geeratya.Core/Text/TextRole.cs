@@ -9,6 +9,9 @@ public enum TextRole
     /// <summary>The hint of an empty field ("What needs to be done?"): muted and italic, so it never reads as typed text.</summary>
     Placeholder,
     Heading,
+
+    /// <summary>A group header inside the Help: bold in the second accent, so it does not read as a key.</summary>
+    GroupHeading,
     Strong,
     Emphasis,
     Code,

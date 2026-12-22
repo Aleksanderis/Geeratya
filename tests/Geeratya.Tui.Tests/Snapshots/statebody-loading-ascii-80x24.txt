@@ -21,4 +21,4 @@
 |                                                                              |
 |                                                                              |
 +------------------------------------------------------------------------------+
-[NORMAL] loading                j/k move  Enter open  ? help  : commands  q back
+[NORMAL] loading            j/k/v/^ move  Enter open  ? help  : commands  q back

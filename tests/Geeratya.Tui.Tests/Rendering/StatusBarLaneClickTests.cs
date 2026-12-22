@@ -13,7 +13,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 [Trait("Os", "Independent")]
 public class StatusBarLaneClickTests
 {
-    private const int Width = 200;
+    private const int Width = 240;
     private const int Height = 30;
     private const string FirstLane = "acc";
     private const string SecondLane = "other";

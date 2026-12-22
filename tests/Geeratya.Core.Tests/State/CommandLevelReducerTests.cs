@@ -40,7 +40,7 @@ public class CommandLevelReducerTests
     public void GivenHelpScrolledFarInAdvanced_WhenSwitchingToEveryday_ThenTheScrollStaysInsideTheShorterHelp()
     {
         var keymap = DefaultKeymap.Load();
-        var allActions = AppState.Initial with { Mode = InputMode.Help, HelpPage = 1 };
+        var allActions = AppState.Initial with { Mode = InputMode.Help, HelpPage = 2 };
         var everydayLines = HelpPages.Lines(allActions, keymap).Count;
         var advancedLines = HelpPages.Lines(
             allActions with { Settings = AppSettings.Default with { CommandLevel = CommandLevel.Advanced } },

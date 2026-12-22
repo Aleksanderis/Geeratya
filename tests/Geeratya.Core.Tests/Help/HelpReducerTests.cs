@@ -86,7 +86,7 @@ public class HelpReducerTests
     [Fact]
     public void GivenTheLastPage_WhenPressingTab_ThenItWrapsToTheFirstPage()
     {
-        var state = Press(Press(Press(Opened(), "Tab"), "Tab"), "Tab");
+        var state = Press(Press(Press(Press(Opened(), "Tab"), "Tab"), "Tab"), "Tab");
 
         Assert.Equal(0, state.HelpPage);
     }

@@ -30,6 +30,10 @@ public class PaneKeyTests
     [InlineData("Ctrl-w j", "description")]
     [InlineData("Ctrl-l", "details")]
     [InlineData("Ctrl-w l", "details")]
+    [InlineData("Ctrl-Down", "description")]
+    [InlineData("Ctrl-w Down", "description")]
+    [InlineData("Ctrl-Right", "details")]
+    [InlineData("Ctrl-w Right", "details")]
     public void GivenNormalMode_WhenAPaneKeyIsPressed_ThenTheFocusMoves(string keys, string expected)
     {
         var state = Press(WithPanes(), keys);
@@ -41,6 +45,8 @@ public class PaneKeyTests
     [InlineData("Ctrl-h")]
     [InlineData("Ctrl-Backspace")]
     [InlineData("Ctrl-w h")]
+    [InlineData("Ctrl-Left")]
+    [InlineData("Ctrl-w Left")]
     public void GivenFocusOnTheSidebar_WhenALeftKeyIsPressed_ThenFocusGoesLeft(string keys)
     {
         var state = Press(WithPanes(), "Ctrl-l");
@@ -151,6 +157,18 @@ public class PaneKeyTests
         var moved = Press(WithForm(Tabbed()), "Ctrl-j");
 
         Assert.Equal(1, moved.Session.Tabs[0].Form!.Focus);
+    }
+
+    [Theory]
+    [InlineData("Ctrl-Down", 1)]
+    [InlineData("Ctrl-Up", 2)]
+    public void GivenANavigatingFormWithoutPanes_WhenACtrlArrowIsPressed_ThenTheFieldStepsLikeCtrlJk(
+        string keys,
+        int focus)
+    {
+        var moved = Press(WithForm(Tabbed(), fields: 3), keys);
+
+        Assert.Equal(focus, moved.Session.Tabs[0].Form!.Focus);
     }
 
     [Fact]
@@ -283,7 +301,7 @@ public class PaneKeyTests
         };
     }
 
-    private AppState WithForm(AppState state)
+    private AppState WithForm(AppState state, int fields = 2)
     {
         var opened = _reducer.Reduce(
             state with { Mode = InputMode.Command, PaletteText = "labels" },
@@ -293,7 +311,16 @@ public class PaneKeyTests
         var two = FormField.Create("labelsText", "Other", FormFieldKind.Text, false, []);
 
         return NavigableFormState.Apply(
-            _reducer.Reduce(opened, new FormMetadataLoaded(tab.Id, tab.Form!.RequestId, [one, two])).State);
+            _reducer.Reduce(
+                opened,
+                new FormMetadataLoaded(tab.Id, tab.Form!.RequestId, Fields(one, two, fields))).State);
+    }
+
+    private static FormField[] Fields(FormField one, FormField two, int count)
+    {
+        var three = FormField.Create("note", "Note", FormFieldKind.Text, false, []);
+
+        return count == 3 ? [one, two, three] : [one, two];
     }
 
     private AppState Tabbed()

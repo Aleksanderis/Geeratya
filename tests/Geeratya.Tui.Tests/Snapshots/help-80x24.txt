@@ -2,23 +2,23 @@
                                                                                 
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────╮
 │ ╭─ Help ───────────────────────────────────────────────────────────────────╮ │
-│ │   Global      │ Issue                                                    │ │
-│ │   All actions │   <space>ic  Create issue                                │ │
-│ │   Commands    │   <space>g   Jump to issue                               │ │
+│ │   Basics      │ Move and switch                                          │ │
+│ │   Global      │   j/k/↓/↑         Move                                   │ │
+│ │   All actions │   h/l/←/→         Left and right                         │ │
+│ │   Commands    │   gg/G            Go to the top, bottom                  │ │
+│ │               │   Enter           Open                                   │ │
+│ │               │   Esc/q           Back, close                            │ │
+│ │               │   q               Quit at the top                        │ │
+│ │               │   Ctrl-hjkl/←↓↑→  Switch pane                            │ │
+│ │               │   Tab/Shift-Tab   Next, previous tab                     │ │
 │ │               │                                                          │ │
-│ │               │ View                                                     │ │
-│ │               │   <space>A   Tab and view menu                           │ │
-│ │               │   <space>r   Refresh                                     │ │
-│ │               │   /          Search issues                               │ │
-│ │               │   <space>vv  Open saved view                             │ │
-│ │               │   <space>vw  Save view                                   │ │
-│ │               │   <space>*   Switch command level                        │ │
-│ │               │                                                          │ │
-│ │               │ Tabs                                                     │ │
-│ │               │   Tab        Next tab  (gt, L)                           │ │
-│ │               │   Shift-Tab  Previous tab  (gT, H)                      ▼│ │
+│ │               │ Commands and help                                        │ │
+│ │               │   :               Command palette                        │ │
+│ │               │   <space>         Key menu                               │ │
+│ │               │   /               Search                                 │ │
+│ │               │   ?               Toggle this help                       │ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
-│ │ j/k move   Tab page   / filter   J/K scroll   Esc close                  │ │
+│ │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close    │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- HELP                        j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP          j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

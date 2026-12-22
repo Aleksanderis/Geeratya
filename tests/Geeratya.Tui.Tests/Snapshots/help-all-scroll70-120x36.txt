@@ -2,14 +2,14 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   <space>T   List tabs                                                      ▲│           │
-│           │   All actions │   Ctrl-w r   Rename tab                                                      │           │
-│           │   Commands    │                                                                              │           │
-│           │               │ Navigate                                                                     │           │
-│           │               │   j          Move down  (Down)                                               │           │
-│           │               │   k          Move up  (Up)                                                   │           │
-│           │               │   h          Move left  (Left)                                               │           │
-│           │               │   l          Move right  (Right)                                             │           │
+│           │   Basics      │   <space>T   List tabs                                                      ▲│           │
+│           │   Global      │   Ctrl-w r   Rename tab                                                      │           │
+│           │   All actions │                                                                              │           │
+│           │   Commands    │ Navigate                                                                     │           │
+│           │               │   j/↓        Move down                                                       │           │
+│           │               │   k/↑        Move up                                                         │           │
+│           │               │   h/←        Move left                                                       │           │
+│           │               │   l/→        Move right                                                      │           │
 │           │               │   gg         Go to the top  (Home)                                           │           │
 │           │               │   G          Go to the bottom  (End)                                         │           │
 │           │               │   Ctrl-d     Page down  (PageDown)                                           │           │
@@ -21,16 +21,16 @@
 │           │               │   ]]         Next lane or section                                            │           │
 │           │               │   [[         Previous lane or section                                        │           │
 │           │               │   za         Expand or collapse sub-tasks                                    │           │
-│           │               │   Ctrl-h     Focus left pane  (Ctrl-Backspace, Ctrl-w h)                     │           │
-│           │               │   Ctrl-j     Focus lower pane  (Ctrl-w j)                                    │           │
-│           │               │   Ctrl-k     Focus upper pane  (Ctrl-w k)                                    │           │
-│           │               │   Ctrl-l     Focus right pane  (Ctrl-w l)                                    │           │
+│           │               │   Ctrl-h/←   Focus left pane  (Ctrl-Backspace, Ctrl-w h/←)                   │           │
+│           │               │   Ctrl-j/↓   Focus lower pane  (Ctrl-w j/↓)                                  │           │
+│           │               │   Ctrl-k/↑   Focus upper pane  (Ctrl-w k/↑)                                  │           │
+│           │               │   Ctrl-l/→   Focus right pane  (Ctrl-w l/→)                                  │           │
 │           │               │   <space>z   Zoom pane                                                       │           │
 │           │               │   i          Edit in place                                                   │           │
 │           │               │   y          Copy selection                                                  │           │
 │           │               │   <space>j   Jump to row                                                    ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

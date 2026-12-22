@@ -19,6 +19,6 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ j/k scroll   Esc close                                                       │
+│ j/k/↓/↑ scroll   Esc close                                                   │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- MESSAGES                                                  j/k scroll  Esc close
+ MESSAGES                                              j/k/↓/↑ scroll  Esc close

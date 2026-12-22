@@ -2,9 +2,9 @@
                                         
 ╭─ Issues 1 ───────────────────────────╮
 │ ╭─ Help ───────────────────────────╮ │
-│ │   Columns     │ Issue            │ │
-│ │   Global      │   <space>o       │ │
-│ │   All actions │         Open in ▼│ │
+│ │   Basics      │ Issue            │ │
+│ │   Columns     │   <space>o       │ │
+│ │   Global      │         Open in ▼│ │
 │ ╰──────────────────────────────────╯ │
 ╰──────────────────────────────────────╯
- HELP      j/k move  Tab page  Esc close
+ HELP            j/k/↓/↑ move  Esc close

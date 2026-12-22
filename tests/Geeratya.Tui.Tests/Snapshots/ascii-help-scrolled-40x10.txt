@@ -2,9 +2,9 @@
                                         
 +- Geeratya ---------------------------+
 | +- Help ---------------------------+ |
-| |   Global      |                 ^| |
-| |   All actions | View             | |
-| |   Commands    |   <space>A      v| |
+| |   Basics      |   gg/G          ^| |
+| |   Global      |         Go to    | |
+| |   All actions |         the     v| |
 | +----------------------------------+ |
 +--------------------------------------+
-[HELP]     j/k move  Tab page  Esc close
+[HELP]           j/k/v/^ move  Esc close

@@ -83,7 +83,7 @@ xattr -d com.apple.quarantine geeratya
 
 Start from the command line (opens as a tab on top of the restored ones): `geeratya GEN-123`, `--board <name>`, `--backlog <name>`, `--jql <query>`, `--filter <name>`, and `--profile <name>` to use another saved profile for the run. `geeratya --help` lists everything, `--version` prints the version.
 
-Lost? `?` shows the keys of the current screen, `:` opens the command palette, `q` closes one level and quits at the main view.
+Lost? `?` shows the basic keys (the next section of the help lists the current screen's), `:` opens the command palette, `q` closes one level and quits at the main view.
 
 ## The screen
 
