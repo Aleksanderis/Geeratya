@@ -199,8 +199,9 @@ internal static partial class DetailReducer
             IssueLoad = LoadState.Idle,
             IssueRequest = 0,
             LoadedAt = loaded.At,
-            Children = null,
-            ChildrenMore = false,
+            // The listed rows stay while they reload, so the cursor stays on its row and keys keep their target (#1148).
+            Children = childrenRequest > 0 ? detail.Children : null,
+            ChildrenMore = childrenRequest > 0 && detail.ChildrenMore,
             ChildrenLoad = childrenRequest > 0 ? new Loading(LoadReason.Open) : LoadState.Idle,
             ChildrenRequest = childrenRequest,
         };

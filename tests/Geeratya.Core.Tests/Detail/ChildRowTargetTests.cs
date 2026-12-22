@@ -9,6 +9,7 @@ using Geeratya.Jira.Comments.Models;
 using Geeratya.Jira.Issues.Models;
 using Geeratya.Jira.Paging;
 using Geeratya.Jira.Search.Models;
+using Geeratya.Jira.Transport;
 
 namespace Geeratya.Core.Tests.Detail;
 
@@ -105,6 +106,63 @@ public class ChildRowTargetTests
         Assert.Contains(done.Effects, effect => effect is LoadIssueDetailEffect { Key: "A-1" });
     }
 
+    [Fact]
+    public void GivenAWriteOnAChild_WhenTheEpicAndItsChildrenReload_ThenTheChildStaysTheTarget()
+    {
+        var (state, epic, children) = Reloading();
+
+        var reloaded = _reducer.Reduce(state, epic).State;
+        Assert.Equal("A-2", IssueTargets.Of(reloaded)!.Key);
+
+        var listed = _reducer.Reduce(reloaded, children(Top(reloaded).ChildrenRequest)).State;
+        Assert.Equal("A-2", IssueTargets.Of(listed)!.Key);
+    }
+
+    [Fact]
+    public void GivenAWriteOnAChild_WhenTheChildrenReloadFails_ThenTheRowsStayWithTheErrorLine()
+    {
+        var (state, epic, _) = Reloading();
+        var reloaded = _reducer.Reduce(state, epic).State;
+        var error = new JiraError(JiraErrorKind.Unexpected, null, "Search broke");
+
+        var failed = _reducer.Reduce(reloaded, new IssueDetailFailed(Active(reloaded).Id, Top(reloaded).ChildrenRequest, error)).State;
+
+        Assert.Equal("A-2", IssueTargets.Of(failed)!.Key);
+        Assert.Contains(Top(failed).Document!.Lines, line => line.PlainText.Contains("Search broke", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void GivenTheCursorOnAChild_WhenPressingTheLabelsKey_ThenTheFormStartsFromItsLabels()
+    {
+        var result = Press(OnLine(Opened(), "A-2"), ":", "l", "a", "b", "e", "l", "s", "Enter");
+
+        var target = Assert.IsType<EditFormTarget>(Active(result.State).Form!.Target);
+        Assert.Equal("A-2", target.Key);
+        Assert.Equal(["kept"], target.Known[FormFieldIds.Labels].Chosen);
+    }
+
+    // Assign to me on the child, confirmed by Jira: the state waits for the epic, the returned replies answer it.
+    private (AppState State, IssueDetailLoaded Epic, Func<long, IssueChildrenLoaded> Children) Reloading()
+    {
+        var asked = Press(OnLine(Opened(), "A-2"), "Space", "i", "m");
+        var operation = Assert.Single(asked.State.Session.Operations);
+        var done = _reducer.Reduce(asked.State, new WriteSucceeded(operation.Id, _now, []));
+        var load = Assert.Single(done.Effects.OfType<LoadIssueDetailEffect>());
+        var tab = Active(done.State).Id;
+        var page = new IssuePage([Summary("A-2", "Child work", _story, _eve)], null, null);
+
+        return (
+            done.State,
+            new IssueDetailLoaded(tab, load.RequestId, Epic(), _now),
+            request => new IssueChildrenLoaded(tab, request, page, _now));
+    }
+
+    private static IssueDetail Epic()
+    {
+        return new IssueDetail(
+            "1", "A-1", "Big work", _todo, _epic, "High", null, _eve, [], _now.AddDays(-3), _now.AddHours(-1), "A", null, null, [], [], []);
+    }
+
     private static TabState Active(AppState state)
     {
         return state.Session.Tabs.Single(tab => tab.Id == state.Session.Active);
@@ -157,9 +215,7 @@ public class ChildRowTargetTests
         var listed = _reducer.Reduce(opened.State, new ViewPageLoaded(tab.Id, tab.RequestId, new IssuePage([row], null, null), _now)).State;
         var shown = Press(listed, "Enter").State;
         var detail = Active(shown).Detail[0];
-        var epic = new IssueDetail(
-            "1", "A-1", "Big work", _todo, _epic, "High", null, _eve, [], _now.AddDays(-3), _now.AddHours(-1), "A", null, null, [], [], []);
-        var loaded = _reducer.Reduce(shown, new IssueDetailLoaded(tab.Id, detail.IssueRequest, epic, _now)).State;
+        var loaded = _reducer.Reduce(shown, new IssueDetailLoaded(tab.Id, detail.IssueRequest, Epic(), _now)).State;
         var commentPage = new OffsetPage<IssueComment>([], 0, DetailPaging.CommentPageSize, 0, true);
         var commented = _reducer.Reduce(loaded, new IssueCommentsLoaded(tab.Id, detail.CommentsRequest, commentPage, _now)).State;
         var children = new IssuePage([Summary("A-2", "Child work", _story, _eve)], null, null);
@@ -169,6 +225,6 @@ public class ChildRowTargetTests
 
     private static IssueSummary Summary(string key, string summary, IssueTypeSummary type, IssueAssignee? assignee)
     {
-        return new IssueSummary("1", key, summary, _todo, type, null, assignee, [], null, null, "A");
+        return new IssueSummary("1", key, summary, _todo, type, null, assignee, ["kept"], null, null, "A");
     }
 }
