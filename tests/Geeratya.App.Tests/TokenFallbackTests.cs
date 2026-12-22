@@ -203,6 +203,128 @@ public sealed class TokenFallbackTests : IDisposable
     }
 
     [Fact]
+    public async Task GivenATokenSavedToTheFile_WhenTheStoreAnswersAgain_ThenTheFiledOneIsUsedAndTheOldOneRemoved()
+    {
+        var store = new FakeSecretStore();
+        await store.SetAsync(_work.CredentialKey, "old", CancellationToken.None);
+        var away = Create(new FakeSecretStore(failsOnGet: true, fails: true));
+        await away.Handler.RunAsync(Add(Token, keepInFile: true), CancellationToken.None);
+        var back = Create(store, new ScriptedJiraHandler().Reply(HttpStatusCode.OK, Myself));
+
+        var outcome = await back.Handler.RunAsync(
+            new VerifyProfileEffect(_work, false, true, 1),
+            CancellationToken.None);
+
+        Assert.True(Assert.IsType<ProfileVerified>(outcome).FromFile);
+        Assert.Empty(store.Secrets);
+    }
+
+    [Fact]
+    public async Task GivenAnOldStoredAndANewFiledToken_WhenTheSiteChanges_ThenTheFiledOneMoves()
+    {
+        var store = new FakeSecretStore();
+        var fixture = Create(store);
+        var moved = _work with { SiteUrl = "https://new.atlassian.net" };
+        await store.SetAsync(_work.CredentialKey, "old", CancellationToken.None);
+        await fixture.TokenFile.SetAsync(_work.CredentialKey, Token, CancellationToken.None);
+
+        await fixture.Handler.RunAsync(Edit(_work, moved, null), CancellationToken.None);
+
+        Assert.Equal(Token, store.Secrets[moved.CredentialKey]);
+        Assert.False(store.Secrets.ContainsKey(_work.CredentialKey));
+        Assert.False(File.Exists(FilePath));
+    }
+
+    [Theory]
+    [InlineData(true, "old", false)]
+    [InlineData(false, "old", false)]
+    [InlineData(true, Token, true)]
+    public async Task GivenAFileThatCannotBeChanged_WhenTheStoreTakesAToken_ThenItIsSavedOnlyIfTheFiledOneIsTheSame(
+        bool readable,
+        string filed,
+        bool saved)
+    {
+        // Unix permissions: Windows has no token file.
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var store = new FakeSecretStore();
+        var fixture = Create(store);
+        await store.SetAsync(_work.CredentialKey, "in use", CancellationToken.None);
+        await fixture.TokenFile.SetAsync(_work.CredentialKey, filed, CancellationToken.None);
+        var folder = Path.GetDirectoryName(FilePath)!;
+        var mode = File.GetUnixFileMode(folder);
+        var fileMode = File.GetUnixFileMode(FilePath);
+
+        if (!readable)
+        {
+            File.SetUnixFileMode(FilePath, UnixFileMode.None);
+        }
+
+        File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+
+        try
+        {
+            var outcome = await fixture.Handler.RunAsync(Edit(_work, _work, Token), CancellationToken.None);
+
+            if (saved)
+            {
+                var changed = Assert.IsType<ProfilesChanged>(outcome);
+                Assert.Contains("token file (not encrypted)", changed.Message, StringComparison.Ordinal);
+                Assert.Equal(Token, store.Secrets[_work.CredentialKey]);
+            }
+            else
+            {
+                var failed = Assert.IsType<ProfileOperationFailed>(outcome);
+                var expected = readable ? "could not be deleted" : "cannot be read";
+                Assert.Contains(expected, failed.Message, StringComparison.Ordinal);
+                Assert.DoesNotContain(Token, failed.Message, StringComparison.Ordinal);
+
+                // Unreadable: the store is not touched. Read-only: the stale copy is taken out again.
+                Assert.Equal(readable ? null : "in use", store.Secrets.GetValueOrDefault(_work.CredentialKey));
+            }
+        }
+        finally
+        {
+            File.SetUnixFileMode(folder, mode);
+            File.SetUnixFileMode(FilePath, fileMode);
+        }
+    }
+
+    [Fact]
+    public async Task GivenADamagedTokenFile_WhenTheStoreWorks_ThenTheTokenIsStored()
+    {
+        var store = new FakeSecretStore();
+        var fixture = Create(store);
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "not json");
+
+        var outcome = await fixture.Handler.RunAsync(Edit(_work, _work, Token), CancellationToken.None);
+
+        Assert.IsType<ProfilesChanged>(outcome);
+        Assert.Equal(Token, store.Secrets[_work.CredentialKey]);
+    }
+
+    [Fact]
+    public async Task GivenASaveWaitingOnTheStore_WhenLookingUp_ThenTheNewTokenSurvives()
+    {
+        var store = new PausingSecretStore();
+        var fixture = Create(store);
+        await fixture.TokenFile.SetAsync(_work.CredentialKey, "old", CancellationToken.None);
+        var saving = fixture.Handler.RunAsync(Edit(_work, _work, Token), CancellationToken.None);
+
+        var resolving = fixture.Profiles.Tokens.ResolveAsync(_work.CredentialKey, false, CancellationToken.None);
+
+        Assert.False(resolving.IsCompleted);
+        store.Release();
+        await saving;
+        Assert.Equal(Token, (await resolving).Token);
+        Assert.Equal(Token, store.Secrets[_work.CredentialKey]);
+    }
+
+    [Fact]
     public async Task GivenAUsableFile_WhenCheckingTheStore_ThenTheFileIsOffered()
     {
         var fixture = Create(new FakeSecretStore(isAvailable: false));
@@ -290,7 +412,7 @@ public sealed class TokenFallbackTests : IDisposable
     }
 
     private Fixture Create(
-        FakeSecretStore store,
+        ISecretStore store,
         HttpMessageHandler? http = null,
         EnvironmentReader? environment = null)
     {

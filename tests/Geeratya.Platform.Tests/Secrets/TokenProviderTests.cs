@@ -72,7 +72,7 @@ public class TokenProviderTests
     }
 
     [Fact]
-    public async Task GivenAllThreeSources_WhenResolving_ThenStoreThenVariableThenFile()
+    public async Task GivenEachSource_WhenResolving_ThenStoreThenVariableThenFile()
     {
         var store = new FakeSecretStore();
         var file = new FakeSecretStore();
@@ -81,6 +81,7 @@ public class TokenProviderTests
 
         var variable = await provider.ResolveAsync("key", allowEnvironment: true, CancellationToken.None);
         var filed = await provider.ResolveAsync("key", allowEnvironment: false, CancellationToken.None);
+        await file.DeleteAsync("key", CancellationToken.None);
         await store.SetAsync("key", "from-store", CancellationToken.None);
         var stored = await provider.ResolveAsync("key", allowEnvironment: true, CancellationToken.None);
 
@@ -88,6 +89,47 @@ public class TokenProviderTests
         Assert.Equal(TokenSource.TokenFile, filed.Source);
         Assert.Equal("from-file", filed.Token);
         Assert.Equal("from-store", stored.Token);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GivenAFiledTokenAndAnOlderStoredOne_WhenResolving_ThenTheStoredOneIsRemoved(bool allowVariable)
+    {
+        var store = new FakeSecretStore();
+        var file = new FakeSecretStore();
+        await store.SetAsync("key", "old", CancellationToken.None);
+        await store.SetAsync("other", "kept", CancellationToken.None);
+        await file.SetAsync("key", "new", CancellationToken.None);
+        var provider = new TokenProvider(store, new EnvironmentReader(_ => "from-environment"), file);
+
+        var resolution = await provider.ResolveAsync("key", allowVariable, CancellationToken.None);
+
+        var expected = allowVariable ? TokenSource.EnvironmentVariable : TokenSource.TokenFile;
+        Assert.Equal(expected, resolution.Source);
+        Assert.Equal(allowVariable ? "from-environment" : "new", resolution.Token);
+        Assert.Null(await store.GetAsync("key", CancellationToken.None));
+        Assert.Equal("kept", await store.GetAsync("other", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task GivenASaveInProgress_WhenResolving_ThenItWaitsAndKeepsTheNewStoredToken()
+    {
+        var store = new FakeSecretStore();
+        var file = new FakeSecretStore();
+        await file.SetAsync("key", "old", CancellationToken.None);
+        var provider = new TokenProvider(store, new EnvironmentReader(_ => null), file);
+        await provider.Gate.WaitAsync();
+
+        var resolving = provider.ResolveAsync("key", allowEnvironment: true, CancellationToken.None);
+
+        Assert.False(resolving.IsCompleted);
+        await store.SetAsync("key", "new", CancellationToken.None);
+        await file.DeleteAsync("key", CancellationToken.None);
+        provider.Gate.Release();
+        var resolution = await resolving;
+        Assert.Equal("new", resolution.Token);
+        Assert.Equal("new", await store.GetAsync("key", CancellationToken.None));
     }
 
     [Fact]

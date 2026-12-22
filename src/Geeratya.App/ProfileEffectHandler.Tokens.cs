@@ -8,6 +8,9 @@ public sealed partial class ProfileEffectHandler
 {
     private const string SecretStoreName = "the secret store";
     private const string TokenFileName = "the token file";
+    private const string StaleFileMessage =
+        "the old token in it could not be deleted and would be used instead of the new one.";
+
     private const string TickFileHint = "Tick \"Keep the token in a file\" (not encrypted)";
 
     private const string FileCopyLeftMessage = " The old copy in the token file could not be deleted.";
@@ -22,21 +25,45 @@ public sealed partial class ProfileEffectHandler
         bool allowFile,
         CancellationToken cancellationToken)
     {
-        var file = _services.Tokens.TokenFile;
-        var useFile = allowFile && file.IsAvailable;
+        // A lookup deleting the store's stale copy must not run between these writes.
+        await _services.Tokens.Gate.WaitAsync(cancellationToken);
 
         try
         {
-            if (await StoreAsync(key, token, cancellationToken))
-            {
-                var removed = await TryDeleteAsync(file, key, cancellationToken);
+            return await WriteAsync(key, token, allowFile, cancellationToken);
+        }
+        finally
+        {
+            _services.Tokens.Gate.Release();
+        }
+    }
 
-                return new KeptToken(TokenSourceKind.SecretStore, removed ? string.Empty : FileCopyLeftMessage);
-            }
+    private async Task<KeptToken> WriteAsync(
+        string key,
+        string token,
+        bool allowFile,
+        CancellationToken cancellationToken)
+    {
+        var file = _services.Tokens.TokenFile;
+        var useFile = allowFile && file.IsAvailable;
+
+        var stored = false;
+
+        // Asked before the store is written: a file that cannot be read may hold an older token that would win.
+        await EnsureFileReadableAsync(key, cancellationToken);
+
+        try
+        {
+            stored = await StoreAsync(key, token, cancellationToken);
         }
         catch (SecretStoreException) when (useFile)
         {
             // The user chose the file for exactly this.
+        }
+
+        if (stored)
+        {
+            return await DropFiledAsync(key, token, cancellationToken);
         }
 
         if (useFile && await file.SetAsync(key, token, cancellationToken))
@@ -45,6 +72,48 @@ public sealed partial class ProfileEffectHandler
         }
 
         return new KeptToken(TokenSourceKind.None);
+    }
+
+    /// <summary>Throws for a file that cannot be read; a damaged one holds no usable token and passes.</summary>
+    private async Task EnsureFileReadableAsync(string key, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _services.Tokens.TokenFile.GetAsync(key, cancellationToken);
+        }
+        catch (TokenFileException exception) when (exception.IsDamaged)
+        {
+            // Saving to the file replaces it, saving to the store does not need it.
+        }
+    }
+
+    /// <summary>
+    /// Removes the file's copy of a token that reached the secret store. A filed token wins over the store, so one that
+    /// stays behind with another value fails the save, and the new token is taken out of the store again. One with the
+    /// same value is where the token is then used from.
+    /// </summary>
+    private async Task<KeptToken> DropFiledAsync(string key, string token, CancellationToken cancellationToken)
+    {
+        if (await TryDeleteAsync(_services.Tokens.TokenFile, key, cancellationToken))
+        {
+            return new KeptToken(TokenSourceKind.SecretStore);
+        }
+
+        var left = await FiledTokenAsync(key, cancellationToken);
+
+        if (left is null)
+        {
+            return new KeptToken(TokenSourceKind.SecretStore, FileCopyLeftMessage);
+        }
+
+        if (left == token)
+        {
+            return new KeptToken(TokenSourceKind.TokenFile, " It could not be removed from the file.");
+        }
+
+        await TryDeleteAsync(_services.Tokens.Store, key, cancellationToken);
+
+        throw new TokenFileException(StaleFileMessage);
     }
 
     /// <summary>

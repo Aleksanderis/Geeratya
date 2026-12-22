@@ -461,3 +461,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 **Stack:** Linux calls libsecret itself instead of running `secret-tool` (#1154, supersedes the `secret-tool` entry of 2026-11-02), so no extra program is needed; items keep the same attributes. Order stays secret store first, then `GEERATYA_TOKEN`, then the token file. Why: owner's decision.
 
 **Stack:** An opt-in, unencrypted token file is the fallback when the secret store cannot be used (#1153, owner's decision; loosens "secret store or env var only"). Linux and macOS only (0600, state folder so it stays out of synced configuration); not on Windows, where Credential Manager is part of the system and a file would need its own ACL code. The box is offered only while the store is unusable, and a save still tries the store first.
+
+## 2026-12-23
+
+**Stack:** A token file entry wins over the secret store's copy for the same profile, and that copy is deleted once the store can be reached (#1161; narrows the "secret store first" order of 2026-12-22, which still holds when only one of the two has a token). Why: an entry is only written when the store did not take the token, so it is the one saved last; removing needs no unasked write of a token into the keyring and no timestamps.

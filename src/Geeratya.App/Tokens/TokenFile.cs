@@ -103,7 +103,9 @@ public sealed class TokenFile : ISecretStore
         catch (JsonException)
         {
             // The parser's message may quote the content, so it is not passed on.
-            throw new TokenFileException($"{_path} is damaged; paste the token again to rewrite it.");
+            var message = $"{_path} is damaged; paste the token again to rewrite it.";
+
+            throw new TokenFileException(message, isDamaged: true);
         }
     }
 
