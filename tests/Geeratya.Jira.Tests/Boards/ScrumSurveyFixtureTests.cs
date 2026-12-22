@@ -22,7 +22,7 @@ public sealed partial class ScrumSurveyFixtureTests
 
         Assert.NotEmpty(files);
 
-        foreach (var (file, text) in files)
+        foreach (var (_, text) in files)
         {
             using var document = JsonDocument.Parse(text);
 
