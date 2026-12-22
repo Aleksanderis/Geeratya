@@ -116,9 +116,9 @@ public static class DeleteReducer
         {
             var shown = tab.Detail[^1];
 
-            if (DetailReducer.SubtaskUnderCursor(shown) is { } subtask)
+            if (IssueTargets.RowUnderCursor(shown) is { } under)
             {
-                return new DeleteTarget(subtask.Key, subtask.Summary);
+                return new DeleteTarget(under.Key, under.Summary);
             }
 
             return new DeleteTarget(shown.Key, shown.Issue?.Summary ?? shown.Row?.Summary ?? string.Empty);

@@ -164,7 +164,7 @@ public static partial class WriteReducer
             : stale;
     }
 
-    // The open issues that list one of the keys as a sub-task.
+    // The open issues that list one of the keys as a sub-task or child.
     private static string[] ParentsOf(AppState state, IReadOnlyList<string> keys)
     {
         return
@@ -172,7 +172,9 @@ public static partial class WriteReducer
             .. state.Session.Tabs
                 .SelectMany(tab => tab.Detail)
                 .Where(detail => detail.Issue?.Subtasks.Any(
-                    stub => keys.Contains(stub.Key, StringComparer.OrdinalIgnoreCase)) == true)
+                        stub => keys.Contains(stub.Key, StringComparer.OrdinalIgnoreCase)) == true
+                    || detail.Children?.Any(
+                        child => keys.Contains(child.Key, StringComparer.OrdinalIgnoreCase)) == true)
                 .Select(detail => detail.Key)
                 .Distinct(StringComparer.OrdinalIgnoreCase),
         ];
