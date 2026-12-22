@@ -25,6 +25,25 @@ public sealed partial class ProfileEffectHandler
         bool allowFile,
         CancellationToken cancellationToken)
     {
+        // A lookup deleting the store's stale copy must not run between these writes.
+        await _services.Tokens.Gate.WaitAsync(cancellationToken);
+
+        try
+        {
+            return await WriteAsync(key, token, allowFile, cancellationToken);
+        }
+        finally
+        {
+            _services.Tokens.Gate.Release();
+        }
+    }
+
+    private async Task<KeptToken> WriteAsync(
+        string key,
+        string token,
+        bool allowFile,
+        CancellationToken cancellationToken)
+    {
         var file = _services.Tokens.TokenFile;
         var useFile = allowFile && file.IsAvailable;
 
@@ -54,16 +73,41 @@ public sealed partial class ProfileEffectHandler
 
     /// <summary>
     /// Removes the file's copy of a token that reached the secret store. A filed token wins over the store, so one that
-    /// stays behind with another value fails the save, and the new token is taken out of the store again.
+    /// stays behind with another value (or cannot be read to compare) fails the save, and the new token is taken out of
+    /// the store again. One with the same value is where the token is then used from.
     /// </summary>
     private async Task<KeptToken> DropFiledAsync(string key, string token, CancellationToken cancellationToken)
     {
-        if (await TryDeleteAsync(_services.Tokens.TokenFile, key, cancellationToken))
+        var file = _services.Tokens.TokenFile;
+
+        if (await TryDeleteAsync(file, key, cancellationToken))
         {
             return new KeptToken(TokenSourceKind.SecretStore);
         }
 
-        if (await FiledTokenAsync(key, cancellationToken) is { } left && left != token)
+        string? left;
+
+        try
+        {
+            left = await file.GetAsync(key, cancellationToken);
+        }
+        catch (TokenFileException exception) when (exception.IsDamaged)
+        {
+            return new KeptToken(TokenSourceKind.SecretStore, FileCopyLeftMessage);
+        }
+        catch (TokenFileException)
+        {
+            await TryDeleteAsync(_services.Tokens.Store, key, cancellationToken);
+
+            throw new TokenFileException(StaleFileMessage);
+        }
+
+        if (left == token)
+        {
+            return new KeptToken(TokenSourceKind.TokenFile, " It could not be removed from the file.");
+        }
+
+        if (left is not null)
         {
             await TryDeleteAsync(_services.Tokens.Store, key, cancellationToken);
 

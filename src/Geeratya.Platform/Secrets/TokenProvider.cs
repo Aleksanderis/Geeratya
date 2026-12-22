@@ -22,6 +22,12 @@ public sealed class TokenProvider
     /// <summary>The fallback file; not available where it is not offered.</summary>
     public ISecretStore TokenFile { get; }
 
+    /// <summary>
+    /// Held while a token is written, and while a lookup deletes the store's stale copy, so that the delete never takes
+    /// a token that was just saved.
+    /// </summary>
+    public SemaphoreSlim Gate { get; } = new(1, 1);
+
     /// <summary>Whether <c>GEERATYA_TOKEN</c> is set (its value is never exposed here).</summary>
     public bool HasEnvironmentToken => _environment.Get(EnvironmentVariable) is not null;
 
@@ -48,9 +54,10 @@ public sealed class TokenProvider
 
         if (filed is not null)
         {
-            await RemoveStaleAsync(credentialKey, cancellationToken);
+            filed = await RemoveStaleAsync(credentialKey, cancellationToken);
         }
-        else
+
+        if (filed is null)
         {
             try
             {
@@ -84,7 +91,29 @@ public sealed class TokenProvider
     }
 
     // The store's copy is older than the filed token. A store that still cannot be reached is tried again next time.
-    private async Task RemoveStaleAsync(string credentialKey, CancellationToken cancellationToken)
+    // The file is read again under the gate: a save may have moved the token to the store meanwhile.
+    private async Task<string?> RemoveStaleAsync(string credentialKey, CancellationToken cancellationToken)
+    {
+        await Gate.WaitAsync(cancellationToken);
+
+        try
+        {
+            var filed = await TokenFile.GetAsync(credentialKey, cancellationToken);
+
+            if (filed is not null)
+            {
+                await TryDeleteStoredAsync(credentialKey, cancellationToken);
+            }
+
+            return filed;
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    private async Task TryDeleteStoredAsync(string credentialKey, CancellationToken cancellationToken)
     {
         try
         {

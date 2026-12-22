@@ -234,8 +234,14 @@ public sealed class TokenFallbackTests : IDisposable
         Assert.False(File.Exists(FilePath));
     }
 
-    [Fact]
-    public async Task GivenAFileThatCannotBeChanged_WhenTheStoreTakesANewToken_ThenTheSaveFails()
+    [Theory]
+    [InlineData(true, "old", false)]
+    [InlineData(false, "old", false)]
+    [InlineData(true, Token, true)]
+    public async Task GivenAFileThatCannotBeChanged_WhenTheStoreTakesAToken_ThenItIsSavedOnlyIfTheFiledOneIsTheSame(
+        bool readable,
+        string filed,
+        bool saved)
     {
         // Unix permissions: Windows has no token file.
         if (OperatingSystem.IsWindows())
@@ -245,23 +251,40 @@ public sealed class TokenFallbackTests : IDisposable
 
         var store = new FakeSecretStore();
         var fixture = Create(store);
-        await fixture.TokenFile.SetAsync(_work.CredentialKey, "old", CancellationToken.None);
+        await fixture.TokenFile.SetAsync(_work.CredentialKey, filed, CancellationToken.None);
         var folder = Path.GetDirectoryName(FilePath)!;
         var mode = File.GetUnixFileMode(folder);
+        var fileMode = File.GetUnixFileMode(FilePath);
+
+        if (!readable)
+        {
+            File.SetUnixFileMode(FilePath, UnixFileMode.None);
+        }
+
         File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
 
         try
         {
             var outcome = await fixture.Handler.RunAsync(Edit(_work, _work, Token), CancellationToken.None);
 
-            var failed = Assert.IsType<ProfileOperationFailed>(outcome);
-            Assert.Contains("could not be deleted", failed.Message, StringComparison.Ordinal);
-            Assert.DoesNotContain(Token, failed.Message, StringComparison.Ordinal);
-            Assert.Empty(store.Secrets);
+            if (saved)
+            {
+                var changed = Assert.IsType<ProfilesChanged>(outcome);
+                Assert.Contains("token file (not encrypted)", changed.Message, StringComparison.Ordinal);
+                Assert.Equal(Token, store.Secrets[_work.CredentialKey]);
+            }
+            else
+            {
+                var failed = Assert.IsType<ProfileOperationFailed>(outcome);
+                Assert.Contains("could not be deleted", failed.Message, StringComparison.Ordinal);
+                Assert.DoesNotContain(Token, failed.Message, StringComparison.Ordinal);
+                Assert.Empty(store.Secrets);
+            }
         }
         finally
         {
             File.SetUnixFileMode(folder, mode);
+            File.SetUnixFileMode(FilePath, fileMode);
         }
     }
 
