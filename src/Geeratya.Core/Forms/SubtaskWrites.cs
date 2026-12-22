@@ -2,15 +2,14 @@ using Geeratya.Core.Detail;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
 using Geeratya.Core.Writes;
-using Geeratya.Jira.Issues.Models;
 using Geeratya.Jira.Search.Models;
 
 namespace Geeratya.Core.Forms;
 
 /// <summary>
-/// Status and assignee of the sub-task under the cursor: a row of the opened issue, or one listed under an expanded
-/// board card (#1054). The issue keys come here when there is one (#1102). Pickers and the status line name the
-/// sub-task by key and summary. Pure.
+/// Status and assignee of the sub-task or child issue under the cursor: a row of the opened issue, or a sub-task listed
+/// under an expanded board card (#1054). The issue keys come here when there is one (#1102). Pickers and the status
+/// line name it by key and summary. Pure.
 /// </summary>
 public static class SubtaskWrites
 {
@@ -53,7 +52,17 @@ public static class SubtaskWrites
         return WriteReducer.Reduce(state, new AssignToMeRequested(found.Tab.Id, found.Key, at, found.Summary));
     }
 
-    /// <summary>True when the cursor is on a sub-task.</summary>
+    /// <summary>True when the cursor is on a sub-task, whose listed row carries no labels.</summary>
+    public static bool LacksLabels(AppState state)
+    {
+        var tab = state.Session.Active is { } id ? ViewReducer.Find(state.Session.Tabs, id) : null;
+
+        return tab?.Detail is [.., var shown]
+            ? IssueTargets.RowUnderCursor(shown) is { IsListed: true }
+            : Applies(state);
+    }
+
+    /// <summary>True when the cursor is on a sub-task or child issue row.</summary>
     public static bool Applies(AppState state)
     {
         return Find(state) is not null;
@@ -70,7 +79,9 @@ public static class SubtaskWrites
 
         if (tab.Detail is [.., var shown])
         {
-            return DetailReducer.SubtaskUnderCursor(shown) is { } subtask ? InDetail(tab, shown, subtask) : null;
+            return IssueTargets.RowUnderCursor(shown) is { } row
+                ? new Found(tab, row.Key, row.Summary, row.Assignee)
+                : null;
         }
 
         // At the view root a sub-task listed under an expanded card of the columns layout is the target (#1054).
@@ -81,15 +92,6 @@ public static class SubtaskWrites
         }
 
         return null;
-    }
-
-    private static Found InDetail(TabState tab, DetailState shown, IssueStub subtask)
-    {
-        var current = shown.Children
-            ?.FirstOrDefault(child => string.Equals(child.Key, subtask.Key, StringComparison.OrdinalIgnoreCase))
-            ?.Assignee;
-
-        return new Found(tab, subtask.Key, subtask.Summary, current);
     }
 
     private sealed record Found(TabState Tab, string Key, string Summary, IssueAssignee? Assignee);

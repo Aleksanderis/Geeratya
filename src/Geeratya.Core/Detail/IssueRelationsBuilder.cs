@@ -96,14 +96,17 @@ internal static class IssueRelationsBuilder
         var content = new PanelContent();
         var heading = new StyledSpan(ChildrenTitle, TextRole.Heading);
 
+        // Rows already listed are drawn while they load again, and stay when that fails.
+        var listed = detail.Children is { Count: > 0 };
+
         switch (detail.ChildrenLoad)
         {
-            case Loading:
+            case Loading when !listed:
                 content.Add(StyledLine.Of(LoadingText, TextRole.Loading));
                 lines.AddPanel(PaneIds.Children, [heading], content, width);
 
                 return;
-            case Failed failed:
+            case Failed failed when !listed:
                 content.Add(StyledLine.Of(failed.Message, TextRole.Error));
                 lines.AddPanel(PaneIds.Children, [heading], content, width);
 
@@ -127,6 +130,11 @@ internal static class IssueRelationsBuilder
             .ToList();
 
         RelationTable.Add(content, rows, inner);
+
+        if (detail.ChildrenLoad is Failed reload)
+        {
+            content.Add(StyledLine.Of(reload.Message, TextRole.Error));
+        }
 
         if (detail.ChildrenMore)
         {

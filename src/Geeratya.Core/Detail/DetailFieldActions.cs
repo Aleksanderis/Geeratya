@@ -26,12 +26,12 @@ internal static class DetailFieldActions
         var tab = ActiveTab(state);
 
         // A listed sub-task carries no labels, and a form without the current ones would overwrite them.
-        if (fieldId == DetailFieldIds.Labels && SubtaskWrites.Applies(state))
+        if (fieldId == DetailFieldIds.Labels && SubtaskWrites.LacksLabels(state))
         {
             return Say(state, SubtaskLabelsText);
         }
 
-        // Status and assignee of a sub-task under the cursor change in place, with its name in the picker.
+        // Status and assignee of a sub-task or child under the cursor change in place, with its name in the picker.
         if (fieldId is DetailFieldIds.Status or DetailFieldIds.Assignee && SubtaskWrites.Applies(state))
         {
             return fieldId == DetailFieldIds.Status ? SubtaskWrites.Transition(state) : SubtaskWrites.Assign(state);
@@ -39,7 +39,7 @@ internal static class DetailFieldActions
 
         if (tab is null || tab.Detail.Count > 0 || state.Session.ProfileName is null)
         {
-            return IssueTargets.OnSubtask(state, opened => Open(opened, fieldId));
+            return IssueTargets.OnIssueRow(state, opened => Open(opened, fieldId));
         }
 
         // A card of the columns layout edits in place: the picker or form opens over the board for the selected card,
