@@ -2,11 +2,11 @@
                                                                                 
 ╭─ A-1 · Task ─────────────────────────────────────────────────────────────────╮
 │ ╭─ Help ───────────────────────────────────────────────────────────────────╮ │
-╰─│   Issue detail │ Issue                                                   │─╯
-╭─│   Global       │   <space>o   Open in browser                            │─╮
-│ │   All actions  │   <space>p   Open parent                                │ │
-│ │   Commands     │   <space>yy  Copy key                                   │ │
-│ │                │   <space>yu  Copy link                                  │ │
+╰─│   Basics       │ Issue                                                   │─╯
+╭─│   Issue detail │   <space>o   Open in browser                            │─╮
+│ │   Global       │   <space>p   Open parent                                │ │
+│ │   All actions  │   <space>yy  Copy key                                   │ │
+│ │   Commands     │   <space>yu  Copy link                                  │ │
 │ │                │   <space>ys  Copy key and summary                       │ │
 │ │                │   <space>ie  Edit title                                 │ │
 │ │                │   <space>w   Assign  (<space>ia)                        │ │
@@ -18,7 +18,7 @@
 ╭─│                │                                                         │─╮
 │ │                │ Comment                                                ▼│ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
-│ │ j/k move   Tab page   / filter   J/K scroll   Esc close                  │ │
+│ │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close    │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- HELP                        j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP          j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

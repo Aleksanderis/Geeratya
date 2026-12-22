@@ -2,10 +2,10 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   <space>sm  Move to sprint                                                 ▲│           │
-│           │   All actions │   <space>sb  Move to backlog                                                 │           │
-│           │   Commands    │                                                                              │           │
-│           │               │ Comment                                                                      │           │
+│           │   Basics      │   <space>sm  Move to sprint                                                 ▲│           │
+│           │   Global      │   <space>sb  Move to backlog                                                 │           │
+│           │   All actions │                                                                              │           │
+│           │   Commands    │ Comment                                                                      │           │
 │           │               │   <space>ma  Add comment                                                     │           │
 │           │               │   <space>me  Edit comment                                                    │           │
 │           │               │   <space>mr  Reply                                                           │           │
@@ -30,7 +30,7 @@
 │           │               │   <space>vf  Cycle quick filter                                              │           │
 │           │               │   <space>vs  Group by lane                                                  ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

@@ -213,12 +213,17 @@ public static partial class FormReducer
             return Result(focused);
         }
 
-        if (action == ActionIds.FormFieldNext || motion == ActionIds.NavigateDown || action == ActionIds.PickerNext)
+        // Ctrl-Down and Ctrl-Up, unbound in Insert mode, reach here only as the pane motions (arrow twins of Ctrl-j/k).
+        if (action == ActionIds.FormFieldNext
+            || motion is ActionIds.NavigateDown or ActionIds.PaneFocusDown
+            || action == ActionIds.PickerNext)
         {
             return Result(Replace(state, tab, form with { Focus = Step(form, 1) }));
         }
 
-        if (action == ActionIds.FormFieldPrevious || motion == ActionIds.NavigateUp || action == ActionIds.PickerPrevious)
+        if (action == ActionIds.FormFieldPrevious
+            || motion is ActionIds.NavigateUp or ActionIds.PaneFocusUp
+            || action == ActionIds.PickerPrevious)
         {
             return Result(Replace(state, tab, form with { Focus = Step(form, -1) }));
         }

@@ -2,9 +2,9 @@
                                         
 ╭─ Geeratya ───────────────────────────╮
 │ ╭─ Help ───────────────────────────╮ │
-│ │   Global      │ Issue            │ │
-│ │   All actions │   <space>ic      │ │
-│ │   Commands    │         Create  ▼│ │
+│ │   Basics      │ Move and switch  │ │
+│ │   Global      │   j/k/↓/↑        │ │
+│ │   All actions │         Move    ▼│ │
 │ ╰──────────────────────────────────╯ │
 ╰──────────────────────────────────────╯
- HELP      j/k move  Tab page  Esc close
+ HELP            j/k/↓/↑ move  Esc close

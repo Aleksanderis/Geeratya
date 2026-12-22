@@ -2,11 +2,11 @@
                                                                                                                         
 ╭─ Sample ─────────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
 │ ╭─────────╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮─────────╮ │
-│ │ ╭─ A-1 ·│   Issue detail │ Issue                                                                       │───────╮ │ │
-│ │ │ Summar│   Global       │   <space>o   Open in browser                                                │ition  │ │ │
-│ │ ╰───────│   All actions  │   <space>p   Open parent                                                    │       │ │ │
-│ │ ╭─ Descr│   Commands     │   <space>yy  Copy key                                                       │       │ │ │
-│ │ │ Loadin│                │   <space>yu  Copy link                                                      │       │ │ │
+│ │ ╭─ A-1 ·│   Basics       │ Issue                                                                       │───────╮ │ │
+│ │ │ Summar│   Issue detail │   <space>o   Open in browser                                                │ition  │ │ │
+│ │ ╰───────│   Global       │   <space>p   Open parent                                                    │       │ │ │
+│ │ ╭─ Descr│   All actions  │   <space>yy  Copy key                                                       │       │ │ │
+│ │ │ Loadin│   Commands     │   <space>yu  Copy link                                                      │       │ │ │
 │ │ │       │                │   <space>ys  Copy key and summary                                           │       │ │ │
 │ │ │       │                │   <space>ie  Edit title                                                     │       │ │ │
 │ │ │       │                │   <space>w   Assign  (<space>ia)                                            │       │ │ │
@@ -26,11 +26,11 @@
 │ │ │       │                │   v          Visual mode                                                    │       │ │ │
 │ │ ╰───────│                │                                                                             │       │ │ │
 │ │         │                │ Navigate                                                                    │       │ │ │
-│ │         │                │   j          Move down  (Down)                                              │       │ │ │
-│ │         │                │   k          Move up  (Up)                                                  │       │ │ │
+│ │         │                │   j/↓        Move down                                                      │       │ │ │
+│ │         │                │   k/↑        Move up                                                        │       │ │ │
 │ │         │                │   gg         Go to the top  (Home)                                         ▼│       │ │ │
 │ │         ├──────────────────────────────────────────────────────────────────────────────────────────────┤       │ │ │
-│ │         │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │───────╯ │ │
+│ │         │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │───────╯ │ │
 │ ╰─────────╰──────────────────────────────────────────────────────────────────────────────────────────────╯─────────╯ │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

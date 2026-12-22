@@ -21,4 +21,4 @@
 |                   |                   | +---------------+ | +--------------+ |
 |                   |                   |                   |                  |
 +-------------------+-------------------+-------------------+------------------+
-[NORMAL] GTM board - 16 iss.    h/l column  j/k card  ? help  : commands  q back
+[NORMAL] GTM-9 To Do - GTM board .    h/l/</> column  ? help  : commands  q back

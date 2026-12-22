@@ -2,10 +2,10 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   :search [words]                                                            │           │
-│           │   All actions │       Search issues by words in a new tab (no words: open the search prompt) │           │
-│           │   Commands    │   :jql [query]                                                               │           │
-│           │               │       Open a JQL query in a new tab (no query: pick from recent ones, or     │           │
+│           │   Basics      │   :search [words]                                                            │           │
+│           │   Global      │       Search issues by words in a new tab (no words: open the search prompt) │           │
+│           │   All actions │   :jql [query]                                                               │           │
+│           │   Commands    │       Open a JQL query in a new tab (no query: pick from recent ones, or     │           │
 │           │               │              edit this tab's query)                                          │           │
 │           │               │   :filter [name]                                                             │           │
 │           │               │       Open a saved filter in a new tab                                       │           │
@@ -30,7 +30,7 @@
 │           │               │       Edit the fields of the selected or shown issue (field form)            │           │
 │           │               │   :status [next|prev]                                                       ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

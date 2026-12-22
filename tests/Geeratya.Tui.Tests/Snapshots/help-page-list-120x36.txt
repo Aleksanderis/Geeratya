@@ -2,11 +2,11 @@
                                                                                                                         
 ╭─ Sample ─────────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
 │  Key T Sum╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮nee        │
-│  A-1 T Sum│   List        │ Issue                                                                        │igned      │
-│           │   Global      │   <space>o   Open in browser                                                 │           │
-│           │   All actions │   <space>yy  Copy key                                                        │           │
-│           │   Commands    │   <space>yu  Copy link                                                       │           │
-│           │               │   <space>ys  Copy key and summary                                            │           │
+│  A-1 T Sum│   Basics      │ Issue                                                                        │igned      │
+│           │   List        │   <space>o   Open in browser                                                 │           │
+│           │   Global      │   <space>yy  Copy key                                                        │           │
+│           │   All actions │   <space>yu  Copy link                                                       │           │
+│           │   Commands    │   <space>ys  Copy key and summary                                            │           │
 │           │               │   <space>ie  Edit title                                                      │           │
 │           │               │   <space>w   Assign  (<space>ia)                                             │           │
 │           │               │   <space>W   Assign to me  (<space>im)                                       │           │
@@ -27,10 +27,10 @@
 │           │               │   <space>l   Toggle list or columns                                          │           │
 │           │               │                                                                              │           │
 │           │               │ Navigate                                                                     │           │
-│           │               │   j          Move down  (Down)                                               │           │
-│           │               │   k          Move up  (Up)                                                  ▼│           │
+│           │               │   j/↓        Move down                                                       │           │
+│           │               │   k/↑        Move up                                                        ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

@@ -17,6 +17,7 @@ public enum PaletteRole
     SuccessChip,
     Stale,
     Heading,
+    GroupHeading,
     Strong,
     Emphasis,
     Code,
