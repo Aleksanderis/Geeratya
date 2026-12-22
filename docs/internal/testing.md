@@ -15,7 +15,7 @@ Strategy and layers. The procedure for writing, recording and running tests is t
 | Fake Jira server | The real binary against recorded data (tmux, screenshots, measurements) | `tools/FakeJira` |
 | Live tests | Behaviour the fake might get wrong, on the dev site only | Opt-in, `Live=true` |
 
-xUnit throughout, one test project per source project, same folder layout as the code. `[Trait("Os", "Independent")]` marks pure classes the Windows leg runs (`testing` skill). `tools/FakeJira` has its own test project, `tests/Geeratya.FakeJira.Tests`, which starts the server on a free loopback port and talks to it with a real `HttpClient`, so those tests are not marked OS independent.
+xUnit throughout, one test project per source project, same folder layout as the code. Every test class is marked `Os=Independent` (logic, Linux only) or `Os=Platform` (Linux and Windows); a test in every project and a source guard keep the marks honest (`testing` skill). `tools/FakeJira` has its own test project, `tests/Geeratya.FakeJira.Tests`, which starts the server on a free loopback port and talks to it with a real `HttpClient`; its route tests are Independent, the start-up, port and parent-watcher tests are Platform.
 
 To regenerate snapshots after adding key rows or palette commands, run `GEERATYA_UPDATE_SNAPSHOTS=1 dotnet test tests/Geeratya.Tui.Tests`. The switch is project-wide for the families that honour it: `help-*`, `popup-*`, `network-*` and the issue detail snapshots. Those tests then write the current output into `tests/Geeratya.Tui.Tests/Snapshots/` instead of asserting; review the diff and commit it. Unset, they assert as usual.
 
@@ -77,7 +77,7 @@ The other write replies sit with their area: transitions (`transitions/`), creat
 
 ## CI
 
-`.github/workflows/ci.yml` runs automatically: the ubuntu job (build, tests, AOT publish, smoke run) on every pull request and push to `main`, the windows job (OS-specific tests only) on push to `main` and manual dispatch (`gh workflow run ci.yml --ref <branch> -f os=windows`). macOS is not run. The workflow has `contents: read` only and uses no secrets, so fork PRs are safe. Local build and tests come first; a PR is not merged while its run is red.
+`.github/workflows/ci.yml` runs automatically: the ubuntu job (build, tests, AOT publish, smoke run) on every pull request and push to `main`, the windows job (`Os=Platform` tests only) on push to `main` and manual dispatch (`gh workflow run ci.yml --ref <branch> -f os=windows`). macOS is not run. The workflow has `contents: read` only and uses no secrets, so fork PRs are safe. Local build and tests come first; a PR is not merged while its run is red.
 
 ## Live tests
 

@@ -15,6 +15,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// The sprint switcher at the three snapshot sizes. To refresh after an intended change, run the tests with
 /// <c>GEERATYA_UPDATE_SNAPSHOTS=1</c> and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class SprintPickerSnapshotTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

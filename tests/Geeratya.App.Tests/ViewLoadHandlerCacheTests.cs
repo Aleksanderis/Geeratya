@@ -11,6 +11,7 @@ using Geeratya.App.Tests.Fakes;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Platform")]
 public sealed class ViewLoadHandlerCacheTests : ICommandSink, IDisposable
 {
     private const string Fresh =

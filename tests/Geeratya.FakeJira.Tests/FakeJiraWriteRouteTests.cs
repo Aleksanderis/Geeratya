@@ -4,6 +4,7 @@ using System.Text.Json;
 
 namespace Geeratya.FakeJira.Tests;
 
+[Trait("Os", "Independent")]
 public sealed class FakeJiraWriteRouteTests : IDisposable
 {
     private const string CreateBody =

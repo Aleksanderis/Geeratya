@@ -9,6 +9,7 @@ using Geeratya.Jira.Writes.Models;
 namespace Geeratya.Jira.Tests.Writes;
 
 /// <summary>The recorded write replies under <c>Fixtures/writes</c> (and the labelled synthetic ones).</summary>
+[Trait("Os", "Independent")]
 public sealed partial class WriteFixtureTests
 {
     private const string FixtureFolder = "writes";
@@ -77,14 +78,12 @@ public sealed partial class WriteFixtureTests
     [Fact]
     public void GivenWriteFixtures_WhenScanned_ThenOnlyScrubbedSiteDataRemains()
     {
-        var folder = Path.Combine(AppContext.BaseDirectory, "Fixtures", FixtureFolder);
-        var files = Directory.GetFiles(folder);
+        var files = FixtureFiles.ReadAll(FixtureFolder);
 
         Assert.NotEmpty(files);
 
-        foreach (var file in files)
+        foreach (var (_, text) in files)
         {
-            var text = File.ReadAllText(file);
 
             foreach (Match match in HostPattern().Matches(text))
             {

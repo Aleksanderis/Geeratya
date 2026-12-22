@@ -13,6 +13,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// The list layout at the three snapshot sizes, with wide characters and a long summary. To refresh after an
 /// intended change, copy the actual frame from the failure into the matching file and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class ListSnapshotTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

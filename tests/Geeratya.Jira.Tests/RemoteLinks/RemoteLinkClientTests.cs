@@ -5,6 +5,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.RemoteLinks;
 
+[Trait("Os", "Independent")]
 public sealed class RemoteLinkClientTests
 {
     private const string GcmPath = "/rest/api/3/issue/GCM-6/remotelink";

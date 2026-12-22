@@ -19,6 +19,7 @@ using Geeratya.Platform.Secrets;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Platform")]
 public sealed class EffectRunnerTests : IDisposable
 {
     /// <summary>The effects the shell itself performs: they touch the terminal or are ordered around the connection.</summary>

@@ -17,6 +17,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// To refresh the snapshots after an intended change, run the tests with <c>GEERATYA_UPDATE_SNAPSHOTS=1</c> and
 /// review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class NetworkStateSnapshotTests
 {
     internal static readonly DateTimeOffset Now = new(2026, 11, 2, 12, 5, 0, TimeSpan.Zero);

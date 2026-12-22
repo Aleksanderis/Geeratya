@@ -2,6 +2,7 @@ using Geeratya.Tui.Rendering.Themes;
 
 namespace Geeratya.Tui.Tests.Rendering.Themes;
 
+[Trait("Os", "Platform")]
 public sealed class ThemeSwitcherTests : IDisposable
 {
     private const string UserTheme = """

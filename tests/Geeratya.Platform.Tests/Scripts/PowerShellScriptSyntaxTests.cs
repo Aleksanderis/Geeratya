@@ -2,6 +2,7 @@ using System.Diagnostics;
 
 namespace Geeratya.Platform.Tests.Scripts;
 
+[Trait("Os", "Platform")]
 public sealed class PowerShellScriptSyntaxTests
 {
     private const string FilesVariable = "GEERATYA_PS_FILES";

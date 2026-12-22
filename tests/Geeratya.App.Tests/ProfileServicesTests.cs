@@ -4,6 +4,7 @@ using Geeratya.Platform.Secrets;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Platform")]
 public class ProfileServicesTests
 {
     [Fact]

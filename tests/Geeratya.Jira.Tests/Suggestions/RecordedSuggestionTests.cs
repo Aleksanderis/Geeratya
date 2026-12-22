@@ -6,6 +6,7 @@ namespace Geeratya.Jira.Tests.Suggestions;
 /// <summary>
 /// Suggestion sources against replies recorded from the dev site (GCM company-managed, GTM team-managed).
 /// </summary>
+[Trait("Os", "Independent")]
 public sealed class RecordedSuggestionTests
 {
     private const string Assignable = "/rest/api/3/user/assignable/search";

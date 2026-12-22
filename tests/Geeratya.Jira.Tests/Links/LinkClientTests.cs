@@ -6,6 +6,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Links;
 
+[Trait("Os", "Independent")]
 public sealed class LinkClientTests
 {
     private const string TypesPath = "/rest/api/3/issueLinkType";

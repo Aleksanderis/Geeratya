@@ -3,6 +3,7 @@ using Geeratya.Platform.Files;
 
 namespace Geeratya.Platform.Tests.Files;
 
+[Trait("Os", "Platform")]
 public sealed class PrivateFilesTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"geeratya-private-{Guid.NewGuid():N}");

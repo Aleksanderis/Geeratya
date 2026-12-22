@@ -5,7 +5,7 @@ using Geeratya.Platform.Tests.Secrets;
 
 namespace Geeratya.Platform.Tests.Browser;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class ProcessBrowserLauncherTests
 {
     private static readonly Uri _url = new("https://work.atlassian.net/browse/ABC-1?a=1&b=2");

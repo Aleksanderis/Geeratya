@@ -7,6 +7,7 @@ using Geeratya.Platform.Updates;
 
 namespace Geeratya.App.Tests.Updates;
 
+[Trait("Os", "Platform")]
 public sealed class UpdateCommandTests : IDisposable
 {
     private const string Archive = "geeratya-1.3.0-linux-x64.tar.gz";

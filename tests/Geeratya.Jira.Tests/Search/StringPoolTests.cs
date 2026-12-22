@@ -4,6 +4,7 @@ using Geeratya.Jira.Tests.Fakes;
 
 namespace Geeratya.Jira.Tests.Search;
 
+[Trait("Os", "Independent")]
 public sealed class StringPoolTests
 {
     private const string Fixture = "search/search-rows-gcm.json";

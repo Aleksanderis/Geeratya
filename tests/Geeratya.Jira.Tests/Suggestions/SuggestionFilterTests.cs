@@ -3,6 +3,7 @@ using Geeratya.Jira.Suggestions.Models;
 
 namespace Geeratya.Jira.Tests.Suggestions;
 
+[Trait("Os", "Independent")]
 public sealed class SuggestionFilterTests
 {
     [Fact]

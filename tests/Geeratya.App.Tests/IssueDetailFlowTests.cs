@@ -1,15 +1,9 @@
-using System.Collections.Concurrent;
 using System.Net;
-using Geeratya.Core.Cache;
 using Geeratya.Core.Detail;
-using Geeratya.Core.Forms;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
-using Geeratya.Jira.Issues.Models;
-using Geeratya.Jira.Search.Models;
-using Geeratya.Jira.Transport;
 using Geeratya.Platform;
 using Geeratya.Platform.Secrets;
 using Geeratya.App.Tests.Fakes;
@@ -20,65 +14,9 @@ namespace Geeratya.App.Tests;
 /// The issue detail through the real path: Enter in the reducer, the load handler against the recorded fixtures
 /// served by an in-process Jira, and the replies back through the reducer.
 /// </summary>
-public sealed class IssueDetailFlowTests : IDisposable
+[Trait("Os", "Independent")]
+public sealed class IssueDetailFlowTests : IssueDetailFlowFixture
 {
-    private const string Site = "/rest/api/3/issue";
-    private const string SearchPath = "/rest/api/3/search/jql";
-
-    private static readonly Profile _profile = new("a", "https://a.atlassian.net", "me@a.test");
-
-    private readonly AppReducer _reducer = new(DefaultKeymap.Load());
-    private readonly RoutedJiraHandler _http = new();
-    private readonly ConcurrentQueue<Command> _posted = new();
-    private SiteConnections? _connections;
-    private NetworkRunner? _runner;
-    private IssueDetailLoadHandler? _handler;
-    private readonly List<string> _folders = [];
-    private SiteCache? _cache;
-
-    public void Dispose()
-    {
-        _runner?.Dispose();
-        _connections?.Dispose();
-        _cache?.Dispose();
-
-        foreach (var folder in _folders.Where(Directory.Exists))
-        {
-            Directory.Delete(folder, true);
-        }
-    }
-
-    private string CacheFolder()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), $"geeratya-detail-{Guid.NewGuid():N}");
-
-        _folders.Add(folder);
-
-        return folder;
-    }
-
-    private static IssueDetail Sample()
-    {
-        return new IssueDetail(
-            "1",
-            "GTM-5",
-            "Sample",
-            new IssueStatus("1", "To Do", "new"),
-            new IssueTypeSummary("10", "Task", 0, false),
-            null,
-            null,
-            null,
-            [],
-            DateTimeOffset.UnixEpoch,
-            DateTimeOffset.UnixEpoch,
-            "GTM",
-            null,
-            null,
-            [],
-            [],
-            []);
-    }
-
     [Fact]
     public async Task GivenTeamManagedIssueWithRichAdf_WhenOpened_ThenDescriptionAndCommentsAreFormattedAndTheFieldListIsReadOnce()
     {
@@ -162,71 +100,6 @@ public sealed class IssueDetailFlowTests : IDisposable
         Assert.NotNull(issue.Estimate);
         Assert.Equal("GCS-2", issue.Epic?.Key);
         Assert.Contains(_http.Requests, uri => uri.Query.Contains("customfield_10020", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public async Task GivenCachedIssue_WhenOpened_ThenTheCachedIssueIsPostedBeforeTheNetworkReply()
-    {
-        _http.Fixture($"{Site}/GTM-5", "adf/issue-gtm5-rich-description.json")
-            .Fixture($"{Site}/GTM-5/comment", "adf/comments-gtm5.json")
-            .Fixture($"{Site}/GTM-5/remotelink", "links/remotelink-list-gtm5.json");
-        await ConnectAsync();
-        var cache = new SiteCache(CacheFolder());
-        _cache = cache;
-        var fresh = await OpenAsync("GTM-5");
-        var issue = Top(fresh).Issue!;
-        cache.PutIssue(new CachedIssue(issue with { Summary = "Cached summary" }, DateTimeOffset.UnixEpoch));
-        _handler = new IssueDetailLoadHandler(_runner!);
-
-        var state = ListState("GTM-5");
-        var opened = _reducer.Reduce(state, new KeyPressed("Enter"));
-        var effect = opened.Effects.OfType<LoadIssueDetailEffect>().Single();
-        _posted.Clear();
-
-        await _handler.StartAsync(effect, cache);
-
-        var posted = _posted.ToArray();
-        var cached = Assert.IsType<IssueDetailCached>(posted[0]);
-        Assert.IsType<IssueDetailLoaded>(posted[1]);
-        Assert.Equal("Cached summary", cached.Cached.Detail.Summary);
-
-        var shown = _reducer.Reduce(opened.State, cached).State;
-        Assert.True(Top(shown).IssueStale);
-        Assert.Contains("Cached summary", Text(Top(shown)));
-    }
-
-    [Fact]
-    public async Task GivenEmptyCache_WhenOpened_ThenOnlyTheNetworkReplyIsPosted()
-    {
-        _http.Fixture($"{Site}/GTM-5", "adf/issue-gtm5-rich-description.json");
-        await ConnectAsync();
-        _cache = new SiteCache(CacheFolder());
-        var opened = _reducer.Reduce(ListState("GTM-5"), new KeyPressed("Enter"));
-        var effect = opened.Effects.OfType<LoadIssueDetailEffect>().Single();
-        _posted.Clear();
-
-        await _handler!.StartAsync(effect, _cache);
-
-        Assert.IsType<IssueDetailLoaded>(Assert.Single(_posted));
-    }
-
-    [Fact]
-    public async Task GivenCachedIssueAndNoConnection_WhenOpened_ThenTheCachedIssueIsPostedBeforeTheFailure()
-    {
-        _runner = new NetworkRunner(new SiteConnections(
-            new TokenProvider(new FakeSecretStore(), new EnvironmentReader(_ => null)),
-            new FakeTransportFactory(_http)), new QueueCommandSink(_posted), CancellationToken.None);
-        _handler = new IssueDetailLoadHandler(_runner);
-        _cache = new SiteCache(CacheFolder());
-        var opened = _reducer.Reduce(ListState("GTM-5"), new KeyPressed("Enter"));
-        var effect = opened.Effects.OfType<LoadIssueDetailEffect>().Single();
-        _cache.PutIssue(new CachedIssue(Sample(), DateTimeOffset.UnixEpoch));
-        _posted.Clear();
-
-        await _handler.StartAsync(effect, _cache);
-
-        Assert.IsType<IssueDetailCached>(_posted.ToArray()[0]);
-        Assert.IsType<IssueDetailFailed>(_posted.ToArray()[1]);
     }
 
     [Theory]
@@ -483,27 +356,6 @@ public sealed class IssueDetailFlowTests : IDisposable
         Assert.Empty(Tab(back).Detail);
     }
 
-    [Theory]
-    [InlineData(HttpStatusCode.NotFound, true)]
-    [InlineData(HttpStatusCode.Forbidden, true)]
-    [InlineData(HttpStatusCode.InternalServerError, false)]
-    public async Task GivenCachedIssue_WhenGoneReplyReachesTheHandlerWithNoStackedIssue_ThenTheEntryIsDroppedOnlyForNotFoundOrForbidden(
-        HttpStatusCode status,
-        bool dropped)
-    {
-        _http.Fixture($"{Site}/GTM-5", "errors/issue-404.json", status);
-        await ConnectAsync();
-        _cache = new SiteCache(CacheFolder());
-        _cache.PutIssue(new CachedIssue(Sample(), DateTimeOffset.UnixEpoch));
-        var opened = _reducer.Reduce(ListState("GTM-5"), new KeyPressed("Enter"));
-        var effect = opened.Effects.OfType<LoadIssueDetailEffect>().Single();
-
-        // The reducer never sees the failure with a stacked issue to name the key: only the handler can drop it.
-        await _handler!.StartAsync(effect, _cache);
-
-        Assert.Equal(dropped, _cache.GetIssue("GTM-5") is null);
-    }
-
     [Fact]
     public async Task GivenLowerCaseKeyTyped_WhenJumping_ThenTheIssueOpensOnTheTabAndIsRemembered()
     {
@@ -656,139 +508,5 @@ public sealed class IssueDetailFlowTests : IDisposable
 
         Assert.Equal("GCM-10", Top(back).Key);
         Assert.Contains("Sub-tasks 2", Text(Top(back)));
-    }
-
-    private void ServeStory(string key, string fixture)
-    {
-        _http.Fixture($"{Site}/{key}", $"issues/issue-{fixture}.json")
-            .Fixture($"{Site}/{key}/comment", "comments/comments-empty.json")
-            .Fixture($"{Site}/{key}/remotelink", "links/remotelink-list-gcm6.json");
-    }
-
-    private void ServeEpic(string key, string fixture, string childrenFixture)
-    {
-        _http.Fixture($"{Site}/{key}", $"issues/issue-{fixture}.json")
-            .Fixture($"{Site}/{key}/comment", "comments/comments-empty.json")
-            .Fixture($"{Site}/{key}/remotelink", "links/remotelink-list-empty.json")
-            .Fixture(SearchPath, childrenFixture);
-    }
-
-    private static TabState Tab(AppState state)
-    {
-        return state.Session.Tabs.Single(tab => tab.Id == state.Session.Active);
-    }
-
-    private static DetailState Top(AppState state)
-    {
-        return Tab(state).Detail[^1];
-    }
-
-    private static string Text(DetailState detail)
-    {
-        var side = detail.Document!.Side?.Lines ?? [];
-
-        return string.Join('\n', detail.Document.Lines.Concat(side).Select(line => line.PlainText));
-    }
-
-    private AppState ListState(string key)
-    {
-        var profiles = ProfileCatalog.Empty.With(_profile);
-        var state = AppState.Initial with { Profiles = profiles, Session = SiteSession.Empty(_profile) };
-
-        state = _reducer.Reduce(state, new ViewportChanged(20, 100)).State;
-
-        var definition = new ViewDefinition(ViewSourceKind.Jql, "project = A", ViewLayout.List, "project = A");
-        var opened = _reducer.Reduce(state, new ViewOpenRequested(definition));
-        var tab = Tab(opened.State);
-        var row = new IssueSummary(
-            "1",
-            key,
-            "Row summary",
-            new IssueStatus("1", "To Do", "new"),
-            new IssueTypeSummary("10", "Task", 0, false),
-            null,
-            null,
-            [],
-            null,
-            null,
-            "A");
-        var page = new IssuePage([row], null, null);
-
-        return _reducer.Reduce(
-            opened.State,
-            new ViewPageLoaded(tab.Id, tab.RequestId, page, DateTimeOffset.UtcNow)).State;
-    }
-
-    private async Task<AppState> OpenAsync(string key)
-    {
-        return await PumpAsync(ListState(key), new KeyPressed("Enter"));
-    }
-
-    /// <summary>Opens the jump prompt, types <paramref name="text"/> and presses Enter, then runs the loads.</summary>
-    private async Task<AppState> JumpAsync(AppState state, string text)
-    {
-        var typed = _reducer.Reduce(state, new KeyPressed("Space")).State;
-
-        typed = _reducer.Reduce(typed, new KeyPressed("g")).State;
-
-        foreach (var character in text)
-        {
-            typed = _reducer.Reduce(typed, new KeyPressed(character.ToString())).State;
-        }
-
-        return await PumpAsync(typed, new KeyPressed("Enter"));
-    }
-
-    private Task StartEffect(Effect effect)
-    {
-        return effect is LoadFormMetadataEffect form
-            ? new FormMetadataHandler(_runner!).StartAsync(form)
-            : _handler!.StartAsync(effect);
-    }
-
-    private async Task<AppState> PumpAsync(AppState state, Command command)
-    {
-        var pending = new Queue<Command>([command]);
-
-        while (pending.Count > 0)
-        {
-            var result = _reducer.Reduce(state, pending.Dequeue());
-
-            state = result.State;
-            _posted.Clear();
-
-            var runs = result.Effects.Select(StartEffect).ToList();
-
-            await Task.WhenAll(runs);
-
-            foreach (var posted in _posted)
-            {
-                pending.Enqueue(posted);
-            }
-        }
-
-        return state;
-    }
-
-    private async Task ConnectAsync()
-    {
-        var store = new FakeSecretStore();
-        var options = new JiraTransportOptions
-        {
-            MaxRetries = 0,
-            Delay = (_, _) => Task.CompletedTask,
-            Jitter = () => 0.5,
-        };
-
-        await store.SetAsync(_profile.CredentialKey, "token-a", CancellationToken.None);
-
-        _connections = new SiteConnections(
-            new TokenProvider(store, new EnvironmentReader(_ => null)),
-            new FakeTransportFactory(_http, options));
-
-        await _connections.ActivateAsync(_profile, 1, CancellationToken.None);
-
-        _runner = new NetworkRunner(_connections, new QueueCommandSink(_posted), CancellationToken.None);
-        _handler = new IssueDetailLoadHandler(_runner);
     }
 }

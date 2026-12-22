@@ -4,6 +4,7 @@ using Geeratya.Core.State;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Platform")]
 public sealed class HistoryEffectHandlerTests : IDisposable
 {
     private static readonly Profile _work = new("work", "https://work.atlassian.net", "me@work.test");

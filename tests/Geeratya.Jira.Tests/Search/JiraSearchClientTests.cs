@@ -9,6 +9,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Search;
 
+[Trait("Os", "Independent")]
 public sealed class JiraSearchClientTests
 {
     private const string SearchPath = JiraSearchClient.SearchPath;

@@ -3,6 +3,7 @@ using Geeratya.Tui.Shutdown;
 
 namespace Geeratya.Tui.Tests.Shutdown;
 
+[Trait("Os", "Platform")]
 public sealed class FileStallLogTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"geeratya-stalls-{Guid.NewGuid():N}");

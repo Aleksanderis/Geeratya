@@ -7,6 +7,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Sprints;
 
+[Trait("Os", "Independent")]
 public sealed class BoardKindResolverTests
 {
     private const string TeamSprintsPath = "/rest/agile/1.0/board/5/sprint";

@@ -14,6 +14,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// The layout help page of each layout at the three snapshot sizes, plus a filtered and the Custom page. To refresh
 /// after an intended change run the tests with <c>GEERATYA_UPDATE_SNAPSHOTS=1</c> and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class HelpPageSnapshotTests
 {
     private static readonly DateTimeOffset _now = new(2026, 11, 3, 12, 0, 0, TimeSpan.Zero);

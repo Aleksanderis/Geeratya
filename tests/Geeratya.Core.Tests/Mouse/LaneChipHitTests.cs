@@ -4,6 +4,7 @@ using Geeratya.Core.Views;
 
 namespace Geeratya.Core.Tests.Mouse;
 
+[Trait("Os", "Independent")]
 public class LaneChipHitTests
 {
     private const int Width = 80;

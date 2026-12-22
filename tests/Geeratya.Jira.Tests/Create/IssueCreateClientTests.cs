@@ -10,6 +10,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Create;
 
+[Trait("Os", "Independent")]
 public sealed class IssueCreateClientTests
 {
     private const string MetaPath = "/rest/api/3/issue/createmeta";

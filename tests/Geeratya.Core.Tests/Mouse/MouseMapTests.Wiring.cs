@@ -57,10 +57,9 @@ public partial class MouseMapTests
     [Fact]
     public void GivenTheDocument_WhenReadingTheWiredFlag_ThenOnlyRowsOfUnwiredPartsSayNotWired()
     {
-        var path = Path.Combine(FindRepositoryRoot(), "docs", "internal", "ux-mouse.md");
         var wrong = new List<string>();
 
-        foreach (var line in File.ReadAllLines(path).Where(static line => line.StartsWith("| ", StringComparison.Ordinal)))
+        foreach (var line in RepositoryFiles.ReadLines("docs", "internal", "ux-mouse.md").Where(static line => line.StartsWith("| ", StringComparison.Ordinal)))
         {
             var cells = line.Trim('|').Split('|').Select(static cell => cell.Trim()).ToArray();
 

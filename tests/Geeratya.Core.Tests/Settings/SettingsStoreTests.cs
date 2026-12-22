@@ -3,6 +3,7 @@ using Geeratya.Core.Settings;
 
 namespace Geeratya.Core.Tests.Settings;
 
+[Trait("Os", "Platform")]
 public sealed class SettingsStoreTests : IDisposable // Dispose removes the temporary settings folder
 {
     private static readonly SettingDefinition _whichKey = SettingsRegistry.Find("hints.whichKey")!;
@@ -284,6 +285,28 @@ public sealed class SettingsStoreTests : IDisposable // Dispose removes the temp
 
         Assert.NotNull(new FileInfo(FilePath).LinkTarget);
         Assert.Equal("{ \"hints\": { \"whichKey\": false } }", File.ReadAllText(target));
+    }
+
+    [Fact]
+    public void GivenAThemeWrittenToTheFile_WhenLoading_ThenItComesBack()
+    {
+        var store = new SettingsStore(_directory);
+
+        store.Write(SettingsRegistry.Find("theme")!, new AppSettings(Theme: "light"));
+
+        Assert.Equal("light", store.Load().Theme);
+    }
+
+    [Fact]
+    public void GivenAnOldFileWithoutATheme_WhenLoading_ThenTheDefaultThemeIsUsed()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(Path.Combine(_directory, SettingsStore.FileName), """{ "statusHints": false }""");
+
+        var settings = new SettingsStore(_directory).Load();
+
+        Assert.Equal(AppSettings.DefaultTheme, settings.Theme);
+        Assert.Equal(HintLevel.Off, settings.StatusHints);
     }
 
     private void Create(string text)

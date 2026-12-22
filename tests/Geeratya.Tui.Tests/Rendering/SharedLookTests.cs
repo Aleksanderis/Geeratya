@@ -9,6 +9,7 @@ using Geeratya.Tui.Rendering.Themes;
 namespace Geeratya.Tui.Tests.Rendering;
 
 /// <summary>The one look of typed text, placeholders, key labels, errors and the caret across surfaces (#996).</summary>
+[Trait("Os", "Independent")]
 public class SharedLookTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

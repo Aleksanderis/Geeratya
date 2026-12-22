@@ -5,6 +5,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Fields;
 
+[Trait("Os", "Independent")]
 public sealed class FieldClientTests
 {
     private const string FieldPath = "/rest/api/3/field";

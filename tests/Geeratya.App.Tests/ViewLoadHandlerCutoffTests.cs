@@ -17,6 +17,7 @@ namespace Geeratya.App.Tests;
 /// The Done cutoff of a Kanban board load (#681): the tab's choice, else Jira's own value through the gateway, else
 /// the setting. Through the reducer, the load handler and a scripted Jira that serves the recorded gateway replies.
 /// </summary>
+[Trait("Os", "Independent")]
 public sealed class ViewLoadHandlerCutoffTests
 {
     private const string NullCutoff = """{"data":{"node":{"completedIssueSearchCutOffInDays":null}}}""";

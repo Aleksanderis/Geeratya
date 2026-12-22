@@ -12,6 +12,7 @@ using Geeratya.Platform.Secrets;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Independent")]
 public sealed class ViewLoadHandlerScrumTests
 {
     private const string NoSprints = """{"errorMessages":["The board does not support sprints"],"errors":{}}""";

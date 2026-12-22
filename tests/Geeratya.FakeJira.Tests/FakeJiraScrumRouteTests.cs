@@ -4,6 +4,7 @@ using System.Text.Json;
 
 namespace Geeratya.FakeJira.Tests;
 
+[Trait("Os", "Independent")]
 public sealed class FakeJiraScrumRouteTests : IDisposable
 {
     private const string Agile = "/rest/agile/1.0";

@@ -11,6 +11,7 @@ namespace Geeratya.Jira.Tests.Live;
 /// <c>GCS</c>, 5 the team-managed <c>GTS</c>) and deletes it at the end, also when a step fails. Sprint writes are
 /// allowed only on these boards (testing skill, "Live dev site").
 /// </summary>
+[Trait("Os", "Independent")]
 public class LiveSprintWriteTests
 {
     private const string SprintPath = "/rest/agile/1.0/sprint";

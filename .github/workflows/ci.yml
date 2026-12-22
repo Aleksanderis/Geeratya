@@ -57,7 +57,7 @@ jobs:
 
       - name: Test (Windows, OS-specific tests only)
         if: runner.os == 'Windows'
-        run: dotnet test --configuration Release --no-build --filter "Os!=Independent"
+        run: dotnet test --configuration Release --no-build --filter "Os=Platform"
 
       - name: Packaging script tests (Linux)
         if: runner.os == 'Linux'

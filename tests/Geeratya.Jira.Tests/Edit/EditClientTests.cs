@@ -10,6 +10,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Edit;
 
+[Trait("Os", "Independent")]
 public sealed class EditClientTests
 {
     private const string GcmIssuePath = "/rest/api/3/issue/GCM-1";

@@ -13,6 +13,7 @@ namespace Geeratya.Jira.Tests.Live;
 /// <c>geeratya-test-&lt;run id&gt;</c>) and tries to delete it at the end; GCM refuses deletes (#19), so a
 /// leftover issue is expected there.
 /// </summary>
+[Trait("Os", "Independent")]
 public class LiveTransitionFieldsTests
 {
     private const string IssuePath = "/rest/api/3/issue";

@@ -6,6 +6,7 @@ using Geeratya.App.Tests.Fakes;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Independent")]
 public sealed class NetworkRunnerTests
 {
     private static readonly Profile _a = new("a", "https://a.atlassian.net", "me@a.test");

@@ -4,6 +4,7 @@ using Geeratya.Core.State;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Platform")]
 public sealed class SettingsEffectHandlerTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), $"geeratya-settings-{Guid.NewGuid():N}");

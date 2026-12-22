@@ -3,7 +3,7 @@ using Geeratya.Platform.Secrets;
 
 namespace Geeratya.Platform.Tests.Secrets;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class MacOsSecretStoreTests
 {
     [Fact]

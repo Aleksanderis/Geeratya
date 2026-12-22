@@ -16,6 +16,7 @@ namespace Geeratya.App.Tests;
 /// The secret store first, the token file only when it cannot be used and the user chose it (#1153). The store and Jira
 /// are fakes; the file is the real one in a temporary folder.
 /// </summary>
+[Trait("Os", "Platform")]
 public sealed class TokenFallbackTests : IDisposable
 {
     private const string Token = "hunter2-secret";

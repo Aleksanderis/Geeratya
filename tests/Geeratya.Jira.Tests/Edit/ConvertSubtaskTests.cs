@@ -6,6 +6,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Edit;
 
+[Trait("Os", "Independent")]
 public sealed class ConvertSubtaskTests
 {
     private const string MovePath = "/rest/api/3/bulk/issues/move";

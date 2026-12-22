@@ -3,6 +3,7 @@ using Geeratya.Core.Text;
 
 namespace Geeratya.Core.Tests.Text;
 
+[Trait("Os", "Independent")]
 public sealed class CaretTextTests
 {
     [Fact]

@@ -5,18 +5,10 @@ using Geeratya.Core.Views;
 
 namespace Geeratya.Core.Tests.State;
 
-public sealed class SettingsReducerTests : IDisposable // Dispose removes the temporary settings folder
+[Trait("Os", "Independent")]
+public sealed class SettingsReducerTests
 {
     private readonly AppReducer _reducer = new(DefaultKeymap.Load());
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), $"geeratya-settings-{Guid.NewGuid():N}");
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_directory))
-        {
-            Directory.Delete(_directory, recursive: true);
-        }
-    }
 
     [Theory]
     [InlineData("hints off", HintLevel.Off, true)]
@@ -256,28 +248,6 @@ public sealed class SettingsReducerTests : IDisposable // Dispose removes the te
         Assert.Equal(AppSettings.DefaultTheme, result.State.Settings.Theme);
         Assert.Empty(result.Effects);
         Assert.Equal("Theme bad not used: x.", result.State.Message);
-    }
-
-    [Fact]
-    public void GivenAThemeWrittenToTheFile_WhenLoading_ThenItComesBack()
-    {
-        var store = new SettingsStore(_directory);
-
-        store.Write(SettingsRegistry.Find("theme")!, new AppSettings(Theme: "light"));
-
-        Assert.Equal("light", store.Load().Theme);
-    }
-
-    [Fact]
-    public void GivenAnOldFileWithoutATheme_WhenLoading_ThenTheDefaultThemeIsUsed()
-    {
-        Directory.CreateDirectory(_directory);
-        File.WriteAllText(Path.Combine(_directory, SettingsStore.FileName), """{ "statusHints": false }""");
-
-        var settings = new SettingsStore(_directory).Load();
-
-        Assert.Equal(AppSettings.DefaultTheme, settings.Theme);
-        Assert.Equal(HintLevel.Off, settings.StatusHints);
     }
 
     [Fact]
