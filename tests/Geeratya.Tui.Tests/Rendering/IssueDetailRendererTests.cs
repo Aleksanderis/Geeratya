@@ -865,7 +865,7 @@ public class IssueDetailRendererTests
 
         if (frame.RowMenuMarker is not { } marker)
         {
-            // Only a row filled with text has no room: an issue row and a Details field always have it.
+            // A row filled with content has no room; issue rows and these fixtures' Details fields always have it.
             Assert.False(NeedsMarker(state), $"{width}x{height}: no marker on {CursorText(state)}");
 
             return 0;
@@ -895,10 +895,19 @@ public class IssueDetailRendererTests
 
     private static bool NeedsMarker(AppState state)
     {
+        var top = Top(state);
         var text = CursorText(state);
 
-        return text.StartsWith("│ GCM-", StringComparison.Ordinal)
-            || (Top(state).SideCursor is not null && !text.Contains("Attachments", StringComparison.Ordinal));
+        if (text.StartsWith("│ GCM-", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        // Details is the sidebar, or a pane of the document when narrow or zoomed.
+        var details = top.SideCursor is not null
+            || top.Document!.SectionIds[top.Document.SectionAt(top.Cursor)] == PaneIds.Details;
+
+        return details && !text.Contains("Attachments", StringComparison.Ordinal);
     }
 
     private static string CursorText(AppState state)
