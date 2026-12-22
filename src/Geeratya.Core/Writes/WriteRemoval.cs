@@ -1,3 +1,4 @@
+using Geeratya.Core.Detail;
 using Geeratya.Core.Selection;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
@@ -14,6 +15,8 @@ public static class WriteRemoval
     public static AppState Apply(AppState state, IReadOnlyList<string> keys)
     {
         var set = new HashSet<string>(keys, StringComparer.OrdinalIgnoreCase);
+        state = DetailReducer.MapChildren(state, row => set.Contains(row.Key) ? null : row);
+
         var tabs = state.Session.Tabs.Select(tab => Without(tab, keys, set)).ToArray();
 
         return state with { Session = state.Session with { Tabs = tabs } };

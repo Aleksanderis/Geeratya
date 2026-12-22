@@ -1,6 +1,7 @@
 using Geeratya.Core.Cache;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
+using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Comments.Models;
 using Geeratya.Jira.Transport;
 
@@ -49,6 +50,45 @@ internal static partial class DetailReducer
                     LoadedAt = loaded.At,
                 }
                 : null);
+    }
+
+    /// <summary>
+    /// Applies a write to the listed child rows of every open issue, so a form opened before the reload starts from
+    /// the new values: <paramref name="map"/> returns the row as it is, changed, or null when it is gone.
+    /// </summary>
+    public static AppState MapChildren(AppState state, Func<IssueSummary, IssueSummary?> map)
+    {
+        var next = state;
+
+        foreach (var tab in state.Session.Tabs)
+        {
+            var stack = tab.Detail.Select(detail => ChildrenMapped(state, tab, detail, map)).ToArray();
+
+            if (!stack.SequenceEqual(tab.Detail, ReferenceEqualityComparer.Instance))
+            {
+                next = ViewReducer.Replace(next, tab with { Detail = stack });
+            }
+        }
+
+        return next;
+    }
+
+    private static DetailState ChildrenMapped(
+        AppState state,
+        TabState tab,
+        DetailState detail,
+        Func<IssueSummary, IssueSummary?> map)
+    {
+        if (detail.Children is not { } children)
+        {
+            return detail;
+        }
+
+        var mapped = children.Select(map).OfType<IssueSummary>().ToArray();
+
+        return mapped.SequenceEqual(children, ReferenceEqualityComparer.Instance)
+            ? detail
+            : Layout(detail with { Children = mapped }, DetailSize.Columns(state), DetailSize.ListRows(state, tab));
     }
 
     /// <summary>The edit metadata arrived: the stacked issue of the tab with that key learns which fields are editable.</summary>

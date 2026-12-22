@@ -135,7 +135,8 @@ public static partial class WriteReducer
     private static ReduceResult CompleteRemoval(AppState state, Operation operation)
     {
         var removed = WriteRemoval.Apply(state, operation.Keys);
-        var parents = ParentsOf(removed, operation.Keys);
+        // Asked before the removal, which takes the deleted children out of their epic's rows.
+        string[] parents = [.. ParentsOf(state, operation.Keys).Except(operation.Keys, StringComparer.OrdinalIgnoreCase)];
         var effects = new List<Effect> { new InvalidateCacheEffect([.. operation.Keys, .. parents]) };
         var finished = Finish(removed, operation, false, effects);
         var origin = ViewReducer.Find(finished.Session.Tabs, operation.Origin);

@@ -304,6 +304,9 @@ public static partial class WriteReducer
         HashSet<string> keys,
         Func<IssueSummary, IssueSummary> map)
     {
+        // The child rows of an open epic are listed rows too (#1148).
+        state = DetailReducer.MapChildren(state, row => keys.Contains(row.Key) ? map(row) : row);
+
         var tabs = state.Session.Tabs;
         TabState[]? changed = null;
 

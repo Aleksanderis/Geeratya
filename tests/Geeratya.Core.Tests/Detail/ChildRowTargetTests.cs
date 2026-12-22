@@ -10,6 +10,7 @@ using Geeratya.Jira.Issues.Models;
 using Geeratya.Jira.Paging;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Transport;
+using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Core.Tests.Detail;
 
@@ -129,6 +130,43 @@ public class ChildRowTargetTests
 
         Assert.Equal("A-2", IssueTargets.Of(failed)!.Key);
         Assert.Contains(Top(failed).Document!.Lines, line => line.PlainText.Contains("Search broke", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void GivenAWriteOnAChild_WhenTheEpicHasNotReloadedYet_ThenTheChildRowHoldsTheNewValue()
+    {
+        var (state, _, _) = Reloading();
+
+        var picker = Press(state, "Space", "i", "a");
+
+        var target = Assert.IsType<AssignFormTarget>(Active(picker.State).Form!.Target);
+        Assert.Equal("acc-me", target.Current!.AccountId);
+    }
+
+    [Fact]
+    public void GivenAWriteOnAChildThatJiraRefuses_WhenItRollsBack_ThenTheChildRowHoldsTheOldValue()
+    {
+        var asked = Press(OnLine(Opened(), "A-2"), "Space", "i", "m");
+        var operation = Assert.Single(asked.State.Session.Operations);
+        var error = new WriteError(WriteErrorKind.Permission, 403, "No", [], []);
+
+        var failed = _reducer.Reduce(asked.State, new WriteFailed(operation.Id, _now, error)).State;
+
+        Assert.Equal(_eve, Assert.Single(Top(failed).Children!).Assignee);
+    }
+
+    [Fact]
+    public void GivenAChildDeleted_WhenTheEpicHasNotReloadedYet_ThenItsRowIsGone()
+    {
+        var asked = Press(OnLine(Opened(), "A-2"), "Space", "i", "d");
+        var counted = _reducer.Reduce(asked.State, new SubtasksCounted(asked.State.Session.PendingDelete!.RequestId, 0, false, _now));
+        var confirmed = Press(counted.State, "y");
+        var operation = Assert.Single(confirmed.State.Session.Operations);
+
+        var done = _reducer.Reduce(confirmed.State, new WriteSucceeded(operation.Id, _now, [])).State;
+
+        Assert.Empty(Top(done).Children!);
+        Assert.DoesNotContain(Top(done).Document!.Lines, line => line.PlainText.Contains("A-2", StringComparison.Ordinal));
     }
 
     [Fact]
