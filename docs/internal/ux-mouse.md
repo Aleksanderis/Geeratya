@@ -72,6 +72,7 @@ A test parses this table and checks it against `DefaultMouseMap`; two more check
 | ProfileTestButton | Click | `profile.test` | O | Profile form: tests the connection with the typed values (nothing is saved), same as `Alt-t` |
 | ProfileSaveButton | Click | `form.submit` | O | Profile form: saves the profile, same as `Ctrl-s` |
 | ProfileCancelButton | Click | `mode.cancel` | O | Profile form: closes it without saving, same as `Esc` |
+| ProfileTokenFile | Click | `profile.token-file` | O | Profile form: ticks or unticks "Keep the token in a file", same as `Alt-k` (shown only when the secret store cannot be used; nothing is written before the save) |
 | FormField | Click | `form.field-next` | O | Field form (also the create form and the profile form): focuses the clicked editable field; in the navigate state of the create form (#650) and of the profile form (#1150) the click also starts editing it, like `Enter`; an open suggestion popup closes without taking its row (`Tab` would take it) |
 | FormMoreFields | Click | `form.more-fields` | O | The `Ctrl-f show more fields` row at the bottom of the create form's Details pane: shows or folds the optional fields |
 | FormChoice | Click | `form.next` | O | Row of the issue type list or of a field's suggestion popup: takes it, same as `Enter` on it |

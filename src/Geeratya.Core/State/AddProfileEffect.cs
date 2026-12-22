@@ -7,4 +7,7 @@ public sealed record AddProfileEffect(Profile Profile, SecretText Token, Profile
 {
     /// <summary>The form as it was saved, brought back with the reason when the save does not work out.</summary>
     public ProfileForm? Form { get; init; }
+
+    /// <summary>The user chose the token file for the case that the secret store cannot take the token.</summary>
+    public bool KeepInFile { get; init; }
 }

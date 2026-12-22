@@ -46,6 +46,9 @@ public sealed record AppState(
     /// <summary>Why the secret store cannot keep a token (the profile form says it), or null.</summary>
     public string? SecretStoreProblem { get; init; }
 
+    /// <summary>Whether a token can be kept in a file when the secret store cannot be used.</summary>
+    public bool TokenFileOffered { get; init; }
+
     /// <summary>Whether <c>GEERATYA_TOKEN</c> is set, looked up with the store when the profile form opens.</summary>
     public bool EnvironmentToken { get; init; }
 

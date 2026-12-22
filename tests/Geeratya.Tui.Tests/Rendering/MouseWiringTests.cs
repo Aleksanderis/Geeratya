@@ -80,6 +80,7 @@ public class MouseWiringTests
             SettingsScreenTests.WithThemeList(),
             ProfileManagerScreenTests.Sample(),
             ProfileFormOverlaySnapshotTests.Editing(),
+            ProfileFormOverlaySnapshotTests.Editing() with { SecretStoreProblem = "none", TokenFileOffered = true },
             ContextMenuOverlayTests.Sample(),
             ConfirmOverlayTests.Open(),
             FormSuggestionOverlayTests.WithForm(FormSuggestionOverlayTests.LabelsForm(PickStatus.Ready)),

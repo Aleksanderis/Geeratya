@@ -118,6 +118,9 @@ public enum MouseTarget
     /// <summary>The Cancel button of the profile form.</summary>
     ProfileCancelButton,
 
+    /// <summary>The "keep the token in a file" box of the profile form.</summary>
+    ProfileTokenFile,
+
     /// <summary>A field of an open field form (a click focuses it).</summary>
     FormField,
 

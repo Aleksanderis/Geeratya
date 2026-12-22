@@ -61,11 +61,13 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
                 _ => null,
             };
         }
+        catch (TokenFileException exception)
+        {
+            return Failed(effect, $"The token file failed: {exception.Message}", "Profile not saved");
+        }
         catch (SecretStoreException exception)
         {
-            var failed = Failed(effect, $"The secret store failed: {exception.Message}", "Profile not saved");
-
-            return failed with { StoreProblem = exception.Message };
+            return StoreFailed(effect, exception);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -83,52 +85,48 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
 
     private async Task<Command> AddAsync(AddProfileEffect add, CancellationToken cancellationToken)
     {
-        var stored = false;
+        var kept = new KeptToken(TokenSourceKind.None);
 
         if (!add.Token.IsEmpty)
         {
-            stored = await StoreAsync(add.Profile.CredentialKey, add.Token.Reveal(), cancellationToken);
+            var token = add.Token.Reveal();
 
-            if (!stored)
+            kept = await KeepAsync(add.Profile.CredentialKey, token, add.KeepInFile, cancellationToken);
+
+            if (kept.Place == TokenSourceKind.None)
             {
                 return NotStored(add);
             }
         }
 
-        var failure = await SaveRollingBackAsync(add.Catalog, add.Profile, stored);
+        var failure = await SaveRollingBackAsync(add.Catalog, add.Profile, kept.Place);
 
         if (failure is not null)
         {
             return failure with { Reopen = add.Form };
         }
 
-        if (stored)
+        if (kept.Place != TokenSourceKind.None)
         {
-            return Saved(add.Catalog, AddedMessage(add), add.Profile, true);
+            var message = $"{AddedMessage(add, kept)}{VariableOverrides(kept, add.Catalog)}";
+
+            return Saved(add.Catalog, message, add.Profile, true);
         }
 
         return WithoutToken(add.Catalog, $"Added profile {add.Profile.Name}", add.Profile);
     }
 
-    /// <summary>
-    /// Stores the token and reads it back, so "stored" is only said of a token that is found again. False when the
-    /// system has no secret store; a store that fails, or loses the value, throws.
-    /// </summary>
-    private async Task<bool> StoreAsync(string key, string token, CancellationToken cancellationToken)
+    // A failed store is offered the file as well, where the user saved a form that can take the choice.
+    private ProfileOperationFailed StoreFailed(Effect effect, SecretStoreException exception)
     {
-        var store = _services.Tokens.Store;
+        var message = $"The secret store failed: {exception.Message}";
 
-        if (!await store.SetAsync(key, token, cancellationToken))
+        if (effect is AddProfileEffect or UpdateProfileEffect && _services.Tokens.TokenFile.IsAvailable)
         {
-            return false;
+            message = $"{message} {TickFileHint} to save it anyway.";
         }
 
-        if (await store.GetAsync(key, cancellationToken) != token)
-        {
-            throw new SecretStoreException(NotReturnedMessage);
-        }
-
-        return true;
+        return Failed(effect, message, "Profile not saved") with { StoreProblem = exception.Message };
     }
 
     /// <summary>A saved profile with a token: Jira is asked about it next.</summary>
@@ -142,7 +140,7 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
     {
         var reason = _services.Tokens.Store.UnavailableReason;
 
-        var failed = Failed(effect, $"{reason}. {OrVariableHint}", "Token NOT stored, profile not saved");
+        var failed = Failed(effect, $"{reason}. {NotStoredHint()}", "Token NOT stored, profile not saved");
 
         return failed with { StoreProblem = reason };
     }
@@ -180,14 +178,14 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
     }
 
     /// <summary>
-    /// Saves the catalog. When the file cannot be written and a token was just stored under the profile's key, the
-    /// token would belong to no profile, so it is deleted again unless another profile of the catalog uses the same
-    /// key. Returns the failure to report, or null when the catalog was saved.
+    /// Saves the catalog. When the file cannot be written and a token was just stored under the profile's key
+    /// (<paramref name="stored"/> says where), the token would belong to no profile, so it is deleted again unless
+    /// another profile of the catalog uses the same key. Returns the failure to report, or null when the catalog was saved.
     /// </summary>
     private async Task<ProfileOperationFailed?> SaveRollingBackAsync(
         ProfileCatalog catalog,
         Profile profile,
-        bool tokenStored)
+        TokenSourceKind stored)
     {
         try
         {
@@ -197,15 +195,18 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            var left = tokenStored && !await TryDeleteOrphanTokenAsync(catalog, profile);
-            var hint = left ? " (a token stored for this profile stays in the secret store)" : string.Empty;
+            var left = stored != TokenSourceKind.None && !await TryDeleteOrphanTokenAsync(catalog, profile, stored);
+            var hint = left ? $" (a token stored for this profile stays in {PlaceText(stored)})" : string.Empty;
 
             return new ProfileOperationFailed($"Could not write the profiles file: {exception.Message}{hint}");
         }
     }
 
     /// <summary>True when no orphan token is left: deleted, or kept because another profile shares the key.</summary>
-    private async Task<bool> TryDeleteOrphanTokenAsync(ProfileCatalog catalog, Profile profile)
+    private async Task<bool> TryDeleteOrphanTokenAsync(
+        ProfileCatalog catalog,
+        Profile profile,
+        TokenSourceKind stored)
     {
         var key = profile.CredentialKey;
 
@@ -216,9 +217,11 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
 
         using var timeout = new CancellationTokenSource(_testTimeout);
 
+        var place = stored == TokenSourceKind.TokenFile ? _services.Tokens.TokenFile : _services.Tokens.Store;
+
         try
         {
-            await _services.Tokens.Store.DeleteAsync(key, timeout.Token);
+            await place.DeleteAsync(key, timeout.Token);
 
             return true;
         }
@@ -259,6 +262,7 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
             {
                 TokenSource.SecretStore => TokenSourceKind.SecretStore,
                 TokenSource.EnvironmentVariable => TokenSourceKind.EnvironmentVariable,
+                TokenSource.TokenFile => TokenSourceKind.TokenFile,
                 _ when !_services.Tokens.Store.IsAvailable => TokenSourceKind.Unavailable,
                 _ => TokenSourceKind.None,
             };
@@ -273,30 +277,18 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
     {
         _services.Store.Save(remove.Catalog);
 
-        var tokenLeft = false;
+        var left = string.Empty;
 
         if (remove.DeleteToken)
         {
-            try
-            {
-                await _services.Tokens.Store.DeleteAsync(remove.Profile.CredentialKey, cancellationToken);
-            }
-            catch (SecretStoreException)
-            {
-                tokenLeft = true;
-            }
+            left = await DeleteTokenAsync(remove.Profile.CredentialKey, "Its token", cancellationToken);
         }
 
         var cacheDeleted = _services.Caches.Delete(remove.Profile);
 
         DeleteHistory(remove.Profile);
 
-        var message = RemovedMessage(remove);
-
-        if (tokenLeft)
-        {
-            message = $"{message} Its token could not be deleted from the secret store.";
-        }
+        var message = $"{RemovedMessage(remove)}{left}";
 
         return new ProfilesChanged(remove.Catalog, cacheDeleted ? message : $"{message} {CacheLeftMessage}");
     }
@@ -348,8 +340,8 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
         return new ProfilesChanged(save.Catalog, save.Message);
     }
 
-    private static string AddedMessage(AddProfileEffect add)
+    private static string AddedMessage(AddProfileEffect add, KeptToken kept)
     {
-        return $"Added profile {add.Profile.Name}; the token is in the secret store.";
+        return $"Added profile {add.Profile.Name}; the token is in {PlaceText(kept.Place)}.{kept.Note}";
     }
 }

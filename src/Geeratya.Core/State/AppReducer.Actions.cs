@@ -123,6 +123,7 @@ public sealed partial class AppReducer
             ActionIds.ProfileAdd => InProfileList(state, ProfileReducer.Add),
             ActionIds.ProfileEdit => InProfileList(state, current => ProfileReducer.EditHighlighted(current)),
             ActionIds.ProfileTest => ProfileReducer.TestConnection(state),
+            ActionIds.ProfileTokenFile => Result(ProfileReducer.ToggleTokenFile(state)),
             ActionIds.FormFieldNext when state.Form is not null => Result(ProfileReducer.Focus(state, 1)),
             ActionIds.FormFieldPrevious when state.Form is not null => Result(ProfileReducer.Focus(state, -1)),
             ActionIds.PickerNext => Result(MovePicker(state, 1)),

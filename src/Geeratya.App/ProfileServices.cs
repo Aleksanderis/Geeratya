@@ -1,4 +1,5 @@
 using Geeratya.Core.BoardKinds;
+using Geeratya.App.Tokens;
 using Geeratya.Core.Cache;
 using Geeratya.Core.History;
 using Geeratya.Core.Keymap;
@@ -55,7 +56,7 @@ public sealed record ProfileServices(
 
         return new ProfileServices(
             new ProfileStore(directories.ConfigDirectory),
-            new TokenProvider(secretStore, environment),
+            new TokenProvider(secretStore, environment, new TokenFile(directories.StateDirectory, operatingSystem)),
             new SiteCaches(directories.CacheDirectory, permissions),
             new HistoryStore(directories.StateDirectory, permissions),
             new BoardKindStore(directories.StateDirectory, permissions),

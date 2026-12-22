@@ -113,6 +113,26 @@ public static partial class ProfileReducer
         return new ReduceResult(opened, [.. TokenSourceEffects(opened), new CheckSecretStoreEffect()]);
     }
 
+    /// <summary>
+    /// Ticks or unticks "keep the token in a file", offered only where the secret store cannot be used. Nothing is
+    /// written here; saving does it.
+    /// </summary>
+    public static AppState ToggleTokenFile(AppState state)
+    {
+        if (state.Form is not { } form || !OffersTokenFile(state, form))
+        {
+            return state;
+        }
+
+        return state with { Form = form with { KeepInFile = !form.KeepInFile, Error = null } };
+    }
+
+    /// <summary>Whether the form shows the token file choice.</summary>
+    public static bool OffersTokenFile(AppState state, ProfileForm form)
+    {
+        return state.TokenFileOffered && (state.SecretStoreProblem is not null || form.KeepInFile);
+    }
+
     /// <summary>Tab and Shift-Tab: moves the focus one field, wrapping around.</summary>
     public static AppState Focus(AppState state, int delta)
     {

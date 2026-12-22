@@ -53,7 +53,11 @@ All files are on the [Releases](https://github.com/Aleksanderis/Geeratya/release
 - macOS archive (Apple silicon): `tar xzf geeratya-<version>-osx-arm64.tar.gz`, then put `geeratya` on your `PATH`. macOS should work but is the least tested system, and the binary is unsigned (see [macOS (Gatekeeper)](#macos-gatekeeper)).
 - From source: see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-Where the token is kept: Linux uses `secret-tool` (libsecret; install it, for example the `libsecret-tools` package), Windows uses Credential Manager, macOS uses the Keychain. The `.deb`, `.rpm` and Arch packages suggest it, but a manual install does not bring it. Without a secret store the profile form says so and does not accept a token; set the environment variable `GEERATYA_TOKEN` instead (it works while exactly one profile exists) and save the profile with the Token field empty.
+Where the token is kept: in the system's own secret store, with no extra program to install. Linux uses the keyring through libsecret (GNOME Keyring, KWallet or another secret service; the `libsecret` library is on every desktop, the packages recommend it), Windows uses Credential Manager, macOS uses the Keychain.
+
+When the secret store cannot be used (no keyring, as on many servers and over SSH, or a locked or refused one), the profile form says why and offers **Keep the token in a file** (Linux and macOS): tick the box with `Alt-k` or a click, then save. The file is `tokens.json` in the state folder (`~/.local/state/geeratya/`, or under `XDG_STATE_HOME`), readable only by you but **not encrypted**. Nothing is written there unless you tick the box. You can instead set the environment variable `GEERATYA_TOKEN` (it works while exactly one profile exists) and save the profile with the Token field empty.
+
+The token is looked up in this order: secret store, `GEERATYA_TOKEN`, file. Saving a token to the secret store later removes the file copy, and removing a profile removes its token from both.
 
 #### Updating
 
@@ -78,7 +82,7 @@ xattr -d com.apple.quarantine geeratya
 ## Start and connect
 
 1. Create an API token at <https://id.atlassian.com/manage-profile/security/api-tokens> (a plain token without scopes; scoped tokens are not supported yet). The token is a secret: never paste it into an issue, a screenshot or a shared terminal log.
-2. Run `geeratya`. Add a profile with `:profile add` (or `Ctrl-a` in the profile manager): a name, the site (`your-site.atlassian.net`), your account email and the token (paste it with `Ctrl-v` or the terminal's paste, usually `Ctrl-Shift-v`). `Ctrl-s` saves and then says whether the token was stored and Jira accepted it; `Alt-t` tests the connection before saving. The token goes to the system secret store; `profiles.json` holds only site and email.
+2. Run `geeratya`. Add a profile with `:profile add` (or `Ctrl-a` in the profile manager): a name, the site (`your-site.atlassian.net`), your account email and the token (paste it with `Ctrl-v` or the terminal's paste, usually `Ctrl-Shift-v`). `Ctrl-s` saves and then says whether the token was stored and Jira accepted it; `Alt-t` tests the connection before saving. The token goes to the system secret store (or, if you choose it because there is none, the token file); `profiles.json` holds only site and email.
 3. Open a board: `:board` (a name picks it), or `geeratya --board <name>`. After the connection check, a first start shows the board picker.
 
 Start from the command line (opens as a tab on top of the restored ones): `geeratya GEN-123`, `--board <name>`, `--backlog <name>`, `--jql <query>`, `--filter <name>`, and `--profile <name>` to use another saved profile for the run. `geeratya --help` lists everything, `--version` prints the version.

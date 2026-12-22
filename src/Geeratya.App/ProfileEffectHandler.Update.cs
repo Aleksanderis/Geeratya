@@ -17,10 +17,11 @@ public sealed partial class ProfileEffectHandler
         var store = _services.Tokens.Store;
         var keyChanged = update.Old.CredentialKey != update.New.CredentialKey;
         var token = update.NewToken?.Reveal();
+        var filed = await FiledTokenAsync(update.Old.CredentialKey, cancellationToken);
 
         if (token is null && keyChanged)
         {
-            token = await store.GetAsync(update.Old.CredentialKey, cancellationToken);
+            token = await TokenToMoveAsync(update.Old.CredentialKey, filed, cancellationToken);
 
             if (token is null && !HasEnvironmentToken() && store.IsAvailable)
             {
@@ -28,12 +29,22 @@ public sealed partial class ProfileEffectHandler
             }
         }
 
-        if (token is not null && !await StoreAsync(update.New.CredentialKey, token, cancellationToken))
+        var kept = new KeptToken(TokenSourceKind.None);
+
+        if (token is not null)
         {
-            return NotStored(update);
+            // A profile whose token is in the file chose the file before.
+            var allowFile = update.KeepInFile || filed is not null;
+
+            kept = await KeepAsync(update.New.CredentialKey, token, allowFile, cancellationToken);
+
+            if (kept.Place == TokenSourceKind.None)
+            {
+                return NotStored(update);
+            }
         }
 
-        var rollback = token is not null && keyChanged;
+        var rollback = keyChanged ? kept.Place : TokenSourceKind.None;
         var failure = await SaveRollingBackAsync(update.Catalog, update.New, rollback);
 
         if (failure is not null)
@@ -50,14 +61,28 @@ public sealed partial class ProfileEffectHandler
 
         var replaced = update.NewToken is not null && update.Catalog.ActiveName == update.New.Name;
 
-        if (token is not null)
+        if (kept.Place != TokenSourceKind.None)
         {
-            var message = $"{UpdatedMessage(update)}{leftover}";
+            var overrides = VariableOverrides(kept, update.Catalog);
+            var message = $"{UpdatedMessage(update, kept)}{overrides}{leftover}";
 
             return Saved(update.Catalog, message, update.New, true) with { Reconnect = replaced };
         }
 
         return await KeptAsync(update, leftover, cancellationToken);
+    }
+
+    // The token of the old key, wherever it is; a failing secret store matters only when the file has none.
+    private async Task<string?> TokenToMoveAsync(string key, string? filed, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _services.Tokens.Store.GetAsync(key, cancellationToken) ?? filed;
+        }
+        catch (SecretStoreException) when (filed is not null)
+        {
+            return filed;
+        }
     }
 
     // The site or account changed and there is no token to move: the form comes back asking for it.
@@ -83,6 +108,13 @@ public sealed partial class ProfileEffectHandler
         if (found == TokenSourceKind.EnvironmentVariable)
         {
             return new ProfilesChanged(update.Catalog, $"Updated profile {name}; the token is GEERATYA_TOKEN.{leftover}");
+        }
+
+        if (found == TokenSourceKind.TokenFile)
+        {
+            var filed = $"Updated profile {name}; the token in the token file is kept.{leftover}";
+
+            return new ProfilesChanged(update.Catalog, filed);
         }
 
         if (!_services.Tokens.Store.IsAvailable)
@@ -114,22 +146,18 @@ public sealed partial class ProfileEffectHandler
         _services.Caches.Delete(update.Old);
         DeleteHistory(update.Old);
 
-        try
-        {
-            await _services.Tokens.Store.DeleteAsync(update.Old.CredentialKey, cancellationToken);
-        }
-        catch (SecretStoreException)
-        {
-            return " The old token could not be deleted from the secret store.";
-        }
-
-        return string.Empty;
+        return await DeleteTokenAsync(update.Old.CredentialKey, "The old token", cancellationToken);
     }
 
-    private static string UpdatedMessage(UpdateProfileEffect update)
+    private static string UpdatedMessage(UpdateProfileEffect update, KeptToken kept)
     {
-        return update.NewToken is null
-            ? $"Updated profile {update.New.Name}; the stored token is kept."
-            : $"Updated profile {update.New.Name}; the new token is in the secret store.";
+        var name = update.New.Name;
+
+        if (update.NewToken is not null)
+        {
+            return $"Updated profile {name}; the new token is in {PlaceText(kept.Place)}.{kept.Note}";
+        }
+
+        return $"Updated profile {name}; the stored token is kept in {PlaceText(kept.Place)}.{kept.Note}";
     }
 }

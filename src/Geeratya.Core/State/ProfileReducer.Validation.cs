@@ -44,6 +44,12 @@ public static partial class ProfileReducer
             return null;
         }
 
+        // A file was asked for: there has to be a token to put in it.
+        if (form.KeepInFile)
+        {
+            return TokenMissing;
+        }
+
         var variableServes = state.EnvironmentToken && state.Profiles.Profiles.Count == 0;
 
         return state.SecretStoreProblem is not null || variableServes ? null : TokenMissing;

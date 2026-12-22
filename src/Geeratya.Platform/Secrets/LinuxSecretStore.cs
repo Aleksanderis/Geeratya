@@ -1,92 +1,117 @@
-using Geeratya.Platform.Processes;
-
 namespace Geeratya.Platform.Secrets;
 
 /// <summary>
-/// libsecret through the <c>secret-tool</c> program. The secret goes to its standard input, never into the
-/// argument list (which other users can read in the process table).
+/// The Linux keyring (GNOME Keyring, KWallet or another secret service) through libsecret. A missing library or service
+/// makes the store unavailable; a locked or refused wallet and a timeout are failures, never "no token stored".
 /// </summary>
 public sealed class LinuxSecretStore : ISecretStore
 {
-    private const string Program = "secret-tool";
-    private const string ServiceAttribute = "service";
-    private const string ServiceName = "geeratya";
-    private const string AccountAttribute = "account";
-    private const string Label = "--label=Geeratya Jira API token";
+    private const string MissingLibraryReason =
+        "libsecret is not installed (sudo apt install libsecret-1-0; Fedora and Arch: libsecret)";
 
-    private readonly IProcessRunner _runner;
+    private const string NoServiceReason =
+        "no keyring (secret service) answers in this session (GNOME Keyring or KWallet provides one)";
 
-    public LinuxSecretStore(IProcessRunner runner)
+    private const string LockedMessage = "the keyring is locked or the unlock request was refused.";
+
+    private const string TimeoutMessage = "the keyring did not answer in time (locked, or a hidden password prompt?).";
+
+    private static readonly TimeSpan _defaultTimeout = TimeSpan.FromSeconds(30);
+
+    private readonly ILibSecret _library;
+    private readonly TimeSpan _timeout;
+
+    public LinuxSecretStore(ILibSecret library, TimeSpan? timeout = null)
     {
-        _runner = runner;
+        _library = library;
+        _timeout = timeout ?? _defaultTimeout;
     }
 
     public bool IsAvailable { get; private set; } = true;
 
-    public string UnavailableReason =>
-        "secret-tool is not installed (sudo apt install libsecret-tools; Fedora and Arch: libsecret)";
+    public string UnavailableReason { get; private set; } = MissingLibraryReason;
 
     public async Task<string?> GetAsync(string key, CancellationToken cancellationToken)
     {
-        string[] arguments = ["lookup", ServiceAttribute, ServiceName, AccountAttribute, key];
-        var result = await RunAsync(arguments, null, cancellationToken);
+        var reply = await CallAsync(token => _library.Lookup(key, token), cancellationToken);
 
-        if (result is not { ExitCode: 0 } || result.StandardOutput.Length == 0)
-        {
-            return null;
-        }
-
-        return result.StandardOutput;
+        return reply.Status == LibSecretStatus.Ok ? reply.Secret : null;
     }
 
     public async Task<bool> SetAsync(string key, string secret, CancellationToken cancellationToken)
     {
-        string[] arguments = ["store", Label, ServiceAttribute, ServiceName, AccountAttribute, key];
-        var result = await RunAsync(arguments, secret, cancellationToken);
+        var reply = await CallAsync(token => _library.Store(key, secret, token), cancellationToken);
 
-        if (result is null)
-        {
-            return false;
-        }
-
-        if (result.ExitCode != 0)
-        {
-            throw new SecretStoreException($"secret-tool could not store the token (exit code {result.ExitCode}).");
-        }
-
-        return true;
+        return reply.Status == LibSecretStatus.Ok;
     }
 
     public async Task DeleteAsync(string key, CancellationToken cancellationToken)
     {
-        string[] arguments = ["clear", ServiceAttribute, ServiceName, AccountAttribute, key];
-
-        await RunAsync(arguments, null, cancellationToken);
+        await CallAsync(token => _library.Delete(key, token), cancellationToken);
     }
 
-    private async Task<ProcessResult?> RunAsync(
-        IReadOnlyList<string> arguments,
-        string? standardInput,
+    // The library blocks, so it gets a thread of its own; the wait ends on the timeout even if the library does not.
+    private async Task<LibSecretReply> CallAsync(
+        Func<CancellationToken, LibSecretReply> call,
         CancellationToken cancellationToken)
     {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+        timeout.CancelAfter(_timeout);
+
+        var token = timeout.Token;
+        LibSecretReply reply;
+
         try
         {
-            var result = await _runner.RunAsync(Program, arguments, standardInput, cancellationToken);
+            var running = Task.Factory.StartNew(
+                () => call(token),
+                CancellationToken.None,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default);
 
-            // Installed since the last try (the user followed the hint).
-            IsAvailable = true;
-
-            return result;
+            reply = await running.WaitAsync(token);
         }
-        catch (ProgramNotFoundException)
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            IsAvailable = false;
-
-            return null;
+            throw new SecretStoreException(TimeoutMessage);
         }
-        catch (TimeoutException)
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return Checked(reply);
+    }
+
+    // Keeps the availability up to date (the user may have followed the hint) and turns failures into exceptions.
+    private LibSecretReply Checked(LibSecretReply reply)
+    {
+        switch (reply.Status)
         {
-            throw new SecretStoreException("secret-tool did not answer (locked keyring or missing prompt?).");
+            case LibSecretStatus.MissingLibrary:
+                IsAvailable = false;
+                UnavailableReason = MissingLibraryReason;
+
+                return reply;
+
+            case LibSecretStatus.NoService:
+                IsAvailable = false;
+                UnavailableReason = NoServiceReason;
+
+                return reply;
+
+            case LibSecretStatus.Locked:
+                throw new SecretStoreException(LockedMessage);
+
+            case LibSecretStatus.Cancelled:
+                throw new SecretStoreException(TimeoutMessage);
+
+            case LibSecretStatus.Failed:
+                throw new SecretStoreException($"the keyring failed: {reply.Detail}");
+
+            default:
+                IsAvailable = true;
+
+                return reply;
         }
     }
 }

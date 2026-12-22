@@ -14,6 +14,7 @@ public sealed partial class ProfileEffectHandler
     private async Task<Command> CheckStoreAsync(CancellationToken cancellationToken)
     {
         var store = _services.Tokens.Store;
+        var fileOffered = _services.Tokens.TokenFile.IsAvailable;
 
         try
         {
@@ -21,12 +22,12 @@ public sealed partial class ProfileEffectHandler
         }
         catch (SecretStoreException exception)
         {
-            return new SecretStoreChecked(exception.Message, HasEnvironmentToken());
+            return new SecretStoreChecked(exception.Message, HasEnvironmentToken(), fileOffered);
         }
 
         var problem = store.IsAvailable ? null : store.UnavailableReason;
 
-        return new SecretStoreChecked(problem, HasEnvironmentToken());
+        return new SecretStoreChecked(problem, HasEnvironmentToken(), fileOffered);
     }
 
     private async Task<Command> TestAsync(TestProfileEffect test, CancellationToken cancellationToken)
@@ -35,12 +36,22 @@ public sealed partial class ProfileEffectHandler
 
         if (token is null && test.StoredKey is not null)
         {
-            var resolved = await _services.Tokens.ResolveAsync(
-                test.StoredKey,
-                test.AllowEnvironment,
-                cancellationToken);
+            try
+            {
+                var resolved = await _services.Tokens.ResolveAsync(
+                    test.StoredKey,
+                    test.AllowEnvironment,
+                    cancellationToken);
 
-            token = resolved.Token;
+                token = resolved.Token;
+            }
+            catch (SecretStoreException exception)
+            {
+                // The test must end: a failure reported elsewhere would leave the form "testing".
+                var failure = $"Failed: the stored token cannot be read: {exception.Message}";
+
+                return new ProfileTested(test.Profile, false, failure);
+            }
         }
 
         if (string.IsNullOrWhiteSpace(token))
@@ -59,6 +70,7 @@ public sealed partial class ProfileEffectHandler
     {
         var profile = verify.Profile;
         JiraAnswer answer;
+        var source = TokenSource.None;
 
         try
         {
@@ -67,6 +79,7 @@ public sealed partial class ProfileEffectHandler
                 verify.AllowEnvironment,
                 cancellationToken);
 
+            source = resolved.Source;
             answer = string.IsNullOrWhiteSpace(resolved.Token)
                 ? new JiraAnswer(false, false, "no token was found for it.")
                 : await AskJiraAsync(profile, resolved.Token, cancellationToken);
@@ -76,9 +89,13 @@ public sealed partial class ProfileEffectHandler
             answer = new JiraAnswer(false, false, $"the secret store failed: {exception.Message}");
         }
 
-        return new ProfileVerified(profile, answer.Succeeded, answer.Refused, answer.Message, verify.Stored)
+        // GEERATYA_TOKEN is looked up before the file, so a saved token may not be the one that was checked.
+        var stored = verify.Stored && source != TokenSource.EnvironmentVariable;
+
+        return new ProfileVerified(profile, answer.Succeeded, answer.Refused, answer.Message, stored)
         {
             Ticket = verify.Ticket,
+            FromFile = source == TokenSource.TokenFile,
         };
     }
 

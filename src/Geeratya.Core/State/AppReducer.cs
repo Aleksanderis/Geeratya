@@ -211,6 +211,7 @@ public sealed partial class AppReducer
             {
                 SecretStoreProblem = store.Problem,
                 EnvironmentToken = store.HasEnvironmentToken,
+                TokenFileOffered = store.TokenFileOffered,
             }),
             TokenSourcesLoaded sources => Result(state with { TokenSources = sources.Sources }),
             CacheProblem failed => Result(StatusMessages.AddCacheProblem(state, failed.Message)),

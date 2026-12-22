@@ -11,4 +11,7 @@ public sealed record ProfileVerified(Profile Profile, bool Succeeded, bool Refus
 {
     /// <summary>The ticket of the <see cref="VerifyProfileEffect"/> this answers.</summary>
     public long Ticket { get; init; }
+
+    /// <summary>The checked token came from the token file.</summary>
+    public bool FromFile { get; init; }
 }

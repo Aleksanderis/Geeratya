@@ -83,6 +83,10 @@ The other write replies sit with their area: transitions (`transitions/`), creat
 
 Only on the owner's dev site, opt-in, never part of the review or CI gate; rules and environment in the `testing` skill. `LiveWriteRoundTripTests` creates a `GTM` task labelled `geeratya-test-<run id>`, edits it, adds, edits and deletes a comment, transitions it, reads the result back and deletes the issue in a `finally`; it skips without the environment.
 
+## Keyring tests
+
+Tests use fake secret stores and a temporary folder for the token file; none touches the real keyring by default. `GEERATYA_KEYRING_TESTS=1 dotnet test tests/Geeratya.Platform.Tests --filter NativeLibSecretTests` (Linux) runs `NativeLibSecret` against the keyring of the running session with a throwaway account and a dummy value that it deletes. To try locked, refused or hanging wallets, run it on a private bus (`dbus-run-session`) with a stand-in `org.freedesktop.secrets`, never against the owner's stored entries.
+
 ## Seeded dev-site data
 
 `scripts/seed-dev-site.sh` (details in the `testing` skill) fills the four sandbox projects; every issue carries `geeratya-seed` plus `geeratya-seed-<project>-<slug>`, and a second run adds nothing.
