@@ -311,7 +311,9 @@ public class PaneKeyTests
         var two = FormField.Create("labelsText", "Other", FormFieldKind.Text, false, []);
 
         return NavigableFormState.Apply(
-            _reducer.Reduce(opened, new FormMetadataLoaded(tab.Id, tab.Form!.RequestId, Fields(one, two, fields))).State);
+            _reducer.Reduce(
+                opened,
+                new FormMetadataLoaded(tab.Id, tab.Form!.RequestId, Fields(one, two, fields))).State);
     }
 
     private static FormField[] Fields(FormField one, FormField two, int count)
