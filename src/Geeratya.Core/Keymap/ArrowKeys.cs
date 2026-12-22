@@ -72,7 +72,7 @@ public static class ArrowKeys
         return string.Join('/', bound.Select(static entry => Merged(entry.Keys, entry.Arrow)));
     }
 
-    /// <summary>The shown keys with their arrow twin, <c>j/↓</c>; <paramref name="arrow"/> null shows the keys alone.</summary>
+    /// <summary>The shown keys with their twin, <c>j/↓</c>; a null <paramref name="arrow"/> shows them alone.</summary>
     public static string Merged(string keys, string? arrow)
     {
         var shown = KeyNotation.Display(keys);
