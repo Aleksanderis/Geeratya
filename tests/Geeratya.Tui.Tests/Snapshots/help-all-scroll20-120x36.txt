@@ -2,10 +2,10 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │ Comment                                                                     ▲│           │
-│           │   All actions │   <space>ma  Add comment                                                     │           │
-│           │   Commands    │   <space>me  Edit comment                                                    │           │
-│           │               │   <space>mr  Reply                                                           │           │
+│           │   Basics      │ Comment                                                                     ▲│           │
+│           │   Global      │   <space>ma  Add comment                                                     │           │
+│           │   All actions │   <space>me  Edit comment                                                    │           │
+│           │   Commands    │   <space>mr  Reply                                                           │           │
 │           │               │   <space>mo  Reverse comment order                                           │           │
 │           │               │                                                                              │           │
 │           │               │ Rank                                                                         │           │
@@ -30,7 +30,7 @@
 │           │               │   /          Search issues                                                   │           │
 │           │               │   <space>vv  Open saved view                                                ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

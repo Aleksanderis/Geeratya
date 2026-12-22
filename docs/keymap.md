@@ -37,14 +37,22 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `zc` | Fold lane | `lane.fold` | everyday |
 | `zo` | Unfold next lane | `lane.unfold` | everyday |
 | `Ctrl-h` | Focus left pane | `pane.focus-left` | everyday |
+| `Ctrl-Left` | Focus left pane | `pane.focus-left` | everyday |
 | `Ctrl-Backspace` | Focus left pane | `pane.focus-left` | everyday |
 | `Ctrl-w h` | Focus left pane | `pane.focus-left` | everyday |
+| `Ctrl-w <Left>` | Focus left pane | `pane.focus-left` | everyday |
 | `Ctrl-j` | Focus lower pane | `pane.focus-down` | everyday |
+| `Ctrl-Down` | Focus lower pane | `pane.focus-down` | everyday |
 | `Ctrl-w j` | Focus lower pane | `pane.focus-down` | everyday |
+| `Ctrl-w <Down>` | Focus lower pane | `pane.focus-down` | everyday |
 | `Ctrl-k` | Focus upper pane | `pane.focus-up` | everyday |
+| `Ctrl-Up` | Focus upper pane | `pane.focus-up` | everyday |
 | `Ctrl-w k` | Focus upper pane | `pane.focus-up` | everyday |
+| `Ctrl-w <Up>` | Focus upper pane | `pane.focus-up` | everyday |
 | `Ctrl-l` | Focus right pane | `pane.focus-right` | everyday |
+| `Ctrl-Right` | Focus right pane | `pane.focus-right` | everyday |
 | `Ctrl-w l` | Focus right pane | `pane.focus-right` | everyday |
+| `Ctrl-w <Right>` | Focus right pane | `pane.focus-right` | everyday |
 | `<space>z` | Zoom pane | `pane.zoom` | everyday |
 | `Tab` | Next tab | `tab.next` | everyday |
 | `gt` | Next tab | `tab.next` | everyday |
@@ -141,6 +149,10 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Up` | Move up | `nav.up` | everyday |
 | `?` | Toggle help | `help.toggle` | everyday |
 | `/` | Filter help | `help.filter` | everyday |
+| `Ctrl-j` | Next help group | `help.group-next` | everyday |
+| `Ctrl-Down` | Next help group | `help.group-next` | everyday |
+| `Ctrl-k` | Previous help group | `help.group-previous` | everyday |
+| `Ctrl-Up` | Previous help group | `help.group-previous` | everyday |
 | `J` | Scroll down a line | `help.scroll-down` | everyday |
 | `K` | Scroll up a line | `help.scroll-up` | everyday |
 | `D` | Scroll down half a page | `help.half-page-down` | everyday |

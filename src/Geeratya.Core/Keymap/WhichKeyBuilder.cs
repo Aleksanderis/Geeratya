@@ -34,7 +34,16 @@ public static class WhichKeyBuilder
         var plain = new List<(string Prefix, string? Heading, WhichKeyRow Row)>();
         var groups = new List<WhichKeyRow>();
 
-        foreach (var next in keymap.NextKeys(mode, pending, level, context))
+        var nextKeys = keymap.NextKeys(mode, pending, level, context);
+        // An arrow twin of an h j k l row (Ctrl-w Left) is named on that row (h/←), not listed again.
+        var twins = nextKeys
+            .Where(next => next.Action is not null)
+            .Select(next => (Key: ArrowKeys.TwinOf($"{pending} {next.Key}"), next.Action))
+            .Where(twin => nextKeys.Any(other => $"{pending} {other.Key}" == twin.Key && other.Action == twin.Action))
+            .Select(twin => twin.Key)
+            .ToHashSet();
+
+        foreach (var next in nextKeys.Where(next => !twins.Contains($"{pending} {next.Key}")))
         {
             if (next.Action is null)
             {
@@ -46,7 +55,11 @@ public static class WhichKeyBuilder
             {
                 var title = ActionCatalog.FindTitle(next.Action) ?? next.Action;
 
-                plain.Add((PrefixOf(next.Action), HintGroups.Of(next.Action), new WhichKeyRow(KeyNotation.Display(next.Key), title)));
+                var twin = ArrowKeys.TwinOf($"{pending} {next.Key}");
+                var arrow = twin is not null && twins.Contains(twin) ? ArrowKeys.GlyphOf(next.Key) : null;
+                var row = new WhichKeyRow(ArrowKeys.Merged(next.Key, arrow), title);
+
+                plain.Add((PrefixOf(next.Action), HintGroups.Of(next.Action), row));
             }
         }
 

@@ -2,19 +2,19 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   Ctrl-d     Page down  (PageDown)                                          ▲│           │
-│           │   All actions │   Ctrl-u     Page up  (PageUp)                                               │           │
-│           │   Commands    │   q          Close one level, or quit                                        │           │
-│           │               │   Enter      Open issue                                                      │           │
+│           │   Basics      │   Ctrl-d     Page down  (PageDown)                                          ▲│           │
+│           │   Global      │   Ctrl-u     Page up  (PageUp)                                               │           │
+│           │   All actions │   q          Close one level, or quit                                        │           │
+│           │   Commands    │   Enter      Open issue                                                      │           │
 │           │               │   0          Go to the first column                                          │           │
 │           │               │   $          Go to the last column                                           │           │
 │           │               │   ]]         Next lane or section                                            │           │
 │           │               │   [[         Previous lane or section                                        │           │
 │           │               │   za         Expand or collapse sub-tasks                                    │           │
-│           │               │   Ctrl-h     Focus left pane  (Ctrl-Backspace, Ctrl-w h)                     │           │
-│           │               │   Ctrl-j     Focus lower pane  (Ctrl-w j)                                    │           │
-│           │               │   Ctrl-k     Focus upper pane  (Ctrl-w k)                                    │           │
-│           │               │   Ctrl-l     Focus right pane  (Ctrl-w l)                                    │           │
+│           │               │   Ctrl-h/←   Focus left pane  (Ctrl-Backspace, Ctrl-w h/←)                   │           │
+│           │               │   Ctrl-j/↓   Focus lower pane  (Ctrl-w j/↓)                                  │           │
+│           │               │   Ctrl-k/↑   Focus upper pane  (Ctrl-w k/↑)                                  │           │
+│           │               │   Ctrl-l/→   Focus right pane  (Ctrl-w l/→)                                  │           │
 │           │               │   <space>z   Zoom pane                                                       │           │
 │           │               │   i          Edit in place                                                   │           │
 │           │               │   y          Copy selection                                                  │           │
@@ -30,7 +30,7 @@
 │           │               │   <space>x   Dismiss message                                                 │           │
 │           │               │   <space>,   Settings                                                       ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

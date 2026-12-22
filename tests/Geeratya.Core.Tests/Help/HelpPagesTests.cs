@@ -19,21 +19,21 @@ public class HelpPagesTests
     private readonly KeymapTable _keymap = DefaultKeymap.Load();
 
     [Fact]
-    public void GivenNoTab_WhenListingThePages_ThenGlobalAllActionsAndCommandsComeInOrder()
+    public void GivenNoTab_WhenListingThePages_ThenBasicsGlobalAllActionsAndCommandsComeInOrder()
     {
         var names = HelpPages.Names(Help(AppState.Initial), _keymap);
 
-        Assert.Equal([HelpPages.GlobalName, HelpPages.AllName, HelpPages.CommandsName], names);
+        Assert.Equal([HelpPages.BasicsName, HelpPages.GlobalName, HelpPages.AllName, HelpPages.CommandsName], names);
     }
 
     [Fact]
     public void GivenAListTab_WhenListingThePages_ThenTheListPageComesFirstAndHasNoColumnKeys()
     {
-        var state = Help(Opened(ViewSourceKind.Jql, ViewLayout.List));
+        var state = Help(Opened(ViewSourceKind.Jql, ViewLayout.List)) with { HelpPage = 1 };
 
         var lines = HelpPages.Lines(state, _keymap);
 
-        Assert.Equal("List", HelpPages.Names(state, _keymap)[0]);
+        Assert.Equal("List", HelpPages.Names(state, _keymap)[1]);
         Assert.Contains(lines, line => line.Contains("Move down"));
         Assert.Contains(lines, line => line.EndsWith("  Open issue", StringComparison.Ordinal));
         Assert.DoesNotContain(lines, line => line.Contains("Move left"));
@@ -43,11 +43,11 @@ public class HelpPagesTests
     [Fact]
     public void GivenAColumnsTab_WhenShowingTheFirstPage_ThenItHasTheColumnKeys()
     {
-        var state = Help(Opened(ViewSourceKind.Board, ViewLayout.Columns));
+        var state = Help(Opened(ViewSourceKind.Board, ViewLayout.Columns)) with { HelpPage = 1 };
 
         var lines = HelpPages.Lines(state, _keymap);
 
-        Assert.Equal("Columns", HelpPages.Names(state, _keymap)[0]);
+        Assert.Equal("Columns", HelpPages.Names(state, _keymap)[1]);
         Assert.Contains(lines, line => line.Contains("Move left"));
         Assert.Contains(lines, line => line.Contains("Move to next column"));
     }
@@ -55,11 +55,11 @@ public class HelpPagesTests
     [Fact]
     public void GivenABacklogTab_WhenShowingTheFirstPage_ThenItIsNamedBacklogAndHasRankKeys()
     {
-        var state = Help(Opened(ViewSourceKind.Backlog, ViewLayout.List));
+        var state = Help(Opened(ViewSourceKind.Backlog, ViewLayout.List)) with { HelpPage = 1 };
 
         var lines = HelpPages.Lines(state, _keymap);
 
-        Assert.Equal("Backlog", HelpPages.Names(state, _keymap)[0]);
+        Assert.Equal("Backlog", HelpPages.Names(state, _keymap)[1]);
         Assert.Contains(lines, line => line.Contains("Rank up"));
     }
 
@@ -69,10 +69,10 @@ public class HelpPagesTests
         var reducer = new AppReducer(_keymap);
         var opened = reducer.Reduce(Opened(ViewSourceKind.Jql, ViewLayout.List), new KeyPressed("Enter")).State;
 
-        var state = Help(opened);
+        var state = Help(opened) with { HelpPage = 1 };
         var lines = HelpPages.Lines(state, _keymap);
 
-        Assert.Equal("Issue detail", HelpPages.Names(state, _keymap)[0]);
+        Assert.Equal("Issue detail", HelpPages.Names(state, _keymap)[1]);
         Assert.Contains(lines, line => line.Contains("Open parent"));
         Assert.Contains(lines, line => line.Contains("Focus lower pane"));
         Assert.DoesNotContain(lines, line => line.Contains("Next section or"));
@@ -82,7 +82,7 @@ public class HelpPagesTests
     [Fact]
     public void GivenTheGlobalPage_WhenShowing_ThenItHasTabsAndQuitButNoMotions()
     {
-        var lines = HelpPages.Lines(HelpAt(0), _keymap);
+        var lines = HelpPages.Lines(HelpAt(1), _keymap);
 
         Assert.Contains(lines, line => line.Contains("Next tab"));
         Assert.Contains(lines, line => line.Contains("Quit"));
@@ -92,7 +92,7 @@ public class HelpPagesTests
     [Fact]
     public void GivenAnAction_WhenShowingARow_ThenTheMainKeyComesFirstAndTheOthersFollowTheTitle()
     {
-        var line = HelpPages.Lines(HelpAt(0), _keymap).First(row => row.Contains("Next tab"));
+        var line = HelpPages.Lines(HelpAt(1), _keymap).First(row => row.Contains("Next tab"));
 
         Assert.StartsWith("  Tab ", line);
         Assert.EndsWith("Next tab  (gt, L)", line);
@@ -101,7 +101,7 @@ public class HelpPagesTests
     [Fact]
     public void GivenTheAllActionsPage_WhenShowing_ThenActionsSitUnderTheCatalogGroups()
     {
-        var lines = HelpPages.Lines(Advanced(HelpAt(1)), _keymap).ToList();
+        var lines = HelpPages.Lines(Advanced(HelpAt(2)), _keymap).ToList();
 
         foreach (var group in ActionCatalog.Groups)
         {
@@ -114,7 +114,7 @@ public class HelpPagesTests
     [Fact]
     public void GivenTheCatalog_WhenCheckingCompleteness_ThenEveryBoundActionIsOnTheAllActionsPage()
     {
-        var lines = HelpPages.Lines(Advanced(HelpAt(1)), _keymap);
+        var lines = HelpPages.Lines(Advanced(HelpAt(2)), _keymap);
         var bound = _keymap.Bindings.Select(binding => binding.Action).Distinct().ToList();
 
         foreach (var action in bound)
@@ -131,7 +131,7 @@ public class HelpPagesTests
     [Fact]
     public void GivenTheDefaultKeymap_WhenCheckingKeys_ThenEveryBoundKeyIsOnTheRowOfItsAction()
     {
-        var lines = HelpPages.Lines(Advanced(HelpAt(1)), _keymap);
+        var lines = HelpPages.Lines(Advanced(HelpAt(2)), _keymap);
 
         foreach (var action in _keymap.Bindings.Select(binding => binding.Action).Distinct())
         {
@@ -169,7 +169,7 @@ public class HelpPagesTests
     [Fact]
     public void GivenEverydayLevel_WhenShowingAllActions_ThenAdvancedOnesAreLeftOutAndCounted()
     {
-        var lines = HelpPages.Lines(HelpAt(1), _keymap);
+        var lines = HelpPages.Lines(HelpAt(2), _keymap);
 
         var deleteRow = $"  {ActionCatalog.FindTitle(ActionIds.IssueDelete)}";
 
@@ -181,7 +181,7 @@ public class HelpPagesTests
     [Fact]
     public void GivenAdvancedLevel_WhenShowingAllActions_ThenNothingIsHiddenAndNoNoteShows()
     {
-        var lines = HelpPages.Lines(Advanced(HelpAt(1)), _keymap);
+        var lines = HelpPages.Lines(Advanced(HelpAt(2)), _keymap);
 
         Assert.Contains(lines, line => line.Contains(ActionCatalog.FindTitle(ActionIds.IssueDelete)!));
         Assert.DoesNotContain(lines, line => line.Contains("hidden"));
@@ -190,7 +190,7 @@ public class HelpPagesTests
     [Fact]
     public void GivenTheCommandTable_WhenShowingTheCommandsPage_ThenEveryCommandAppears()
     {
-        var lines = HelpPages.Lines(HelpAt(2), _keymap);
+        var lines = HelpPages.Lines(HelpAt(3), _keymap);
 
         foreach (var command in PaletteCommands.All)
         {
@@ -204,7 +204,7 @@ public class HelpPagesTests
     [InlineData("ctrl-c")]
     public void GivenAFilter_WhenShowingAPage_ThenOnlyRowsMatchingKeyTitleOrIdRemain(string filter)
     {
-        var lines = HelpPages.Lines(HelpAt(1) with { HelpFilter = filter }, _keymap);
+        var lines = HelpPages.Lines(HelpAt(2) with { HelpFilter = filter }, _keymap);
         var rows = lines.Where(line => line.StartsWith("  ", StringComparison.Ordinal)).ToList();
 
         Assert.NotEmpty(rows);
@@ -214,7 +214,7 @@ public class HelpPagesTests
     [Fact]
     public void GivenAFilterWithoutMatch_WhenShowingAPage_ThenThePageSaysSo()
     {
-        var lines = HelpPages.Lines(HelpAt(1) with { HelpFilter = "zzzz" }, _keymap);
+        var lines = HelpPages.Lines(HelpAt(2) with { HelpFilter = "zzzz" }, _keymap);
 
         Assert.Equal(["  Nothing matches /zzzz"], lines);
     }
@@ -257,7 +257,20 @@ public class HelpPagesTests
         var open = row.LastIndexOf("  (", StringComparison.Ordinal);
         var others = open < 0 || !row.EndsWith(')') ? [] : row[(open + 3)..^1].Split(", ");
 
-        return [.. others, row[..row.IndexOf($" {title}", StringComparison.Ordinal)].Trim()];
+        return [.. others.Append(row[..row.IndexOf($" {title}", StringComparison.Ordinal)].Trim()).SelectMany(Entries)];
+    }
+
+    // "Ctrl-w h/←" names two bindings: the letter and its arrow twin.
+    private static IEnumerable<string> Entries(string entry)
+    {
+        if (entry.Length < 3 || entry[^2] != '/' || !"←↓↑→".Contains(entry[^1]))
+        {
+            return [entry];
+        }
+
+        var letter = entry[..^2];
+
+        return [letter, KeyNotation.Display(ArrowKeys.TwinOf(letter))!];
     }
 
     private static AppState Help(AppState state)

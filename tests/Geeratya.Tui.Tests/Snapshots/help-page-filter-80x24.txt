@@ -2,11 +2,11 @@
                                                                                 
 ╭─ Sample ─────────────────────────────────────────────────────────── 1 issue ─╮
 │ ╭─ Help  / tab ────────────────────────────────────────────────────────────╮ │
-│ │   List        │ View                                                     │ │
-│ │   Global      │   <space>A   Tab and view menu                           │ │
-│ │   All actions │                                                          │ │
-│ │   Commands    │ Tabs                                                     │ │
-│ │               │   Tab        Next tab  (gt, L)                           │ │
+│ │   Basics      │ View                                                     │ │
+│ │   List        │   <space>A   Tab and view menu                           │ │
+│ │   Global      │                                                          │ │
+│ │   All actions │ Tabs                                                     │ │
+│ │   Commands    │   Tab        Next tab  (gt, L)                           │ │
 │ │               │   Shift-Tab  Previous tab  (gT, H)                       │ │
 │ │               │   Ctrl-^     Previously active tab  (<space><Tab>)       │ │
 │ │               │   Alt-1      Go to tab 1                                 │ │
@@ -18,7 +18,7 @@
 │ │               │   Alt-7      Go to tab 7                                 │ │
 │ │               │   Alt-8      Go to tab 8                                ▼│ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
-│ │ j/k move   Tab page   / filter   J/K scroll   Esc close                  │ │
+│ │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close    │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- HELP                        j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP          j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

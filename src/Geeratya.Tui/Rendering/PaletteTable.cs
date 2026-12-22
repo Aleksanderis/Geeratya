@@ -45,6 +45,10 @@ public static class PaletteTable
             ThemeColor.BaseBackground,
             RoleStyle.Underline | RoleStyle.Reverse),
         [PaletteRole.Heading] = new(ThemeColor.Accent, ThemeColor.BaseBackground, RoleStyle.Bold),
+        [PaletteRole.GroupHeading] = new(
+            ThemeColor.Remote,
+            ThemeColor.BaseBackground,
+            RoleStyle.Bold | RoleStyle.NoColorUnderline),
         [PaletteRole.Strong] = new(
             ThemeColor.BaseForeground,
             ThemeColor.BaseBackground,
@@ -180,6 +184,7 @@ public static class PaletteTable
         [TextRole.Muted] = PaletteRole.Muted,
         [TextRole.Placeholder] = PaletteRole.Placeholder,
         [TextRole.Heading] = PaletteRole.Heading,
+        [TextRole.GroupHeading] = PaletteRole.GroupHeading,
         [TextRole.Strong] = PaletteRole.Strong,
         [TextRole.Emphasis] = PaletteRole.Emphasis,
         [TextRole.Code] = PaletteRole.Code,

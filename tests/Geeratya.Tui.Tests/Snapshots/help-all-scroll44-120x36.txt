@@ -2,10 +2,10 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   <space>vd  Done cutoff                                                    ▲│           │
-│           │   All actions │   /          Search issues                                                   │           │
-│           │   Commands    │   <space>vv  Open saved view                                                 │           │
-│           │               │   <space>vw  Save view                                                       │           │
+│           │   Basics      │   <space>vd  Done cutoff                                                    ▲│           │
+│           │   Global      │   /          Search issues                                                   │           │
+│           │   All actions │   <space>vv  Open saved view                                                 │           │
+│           │   Commands    │   <space>vw  Save view                                                       │           │
 │           │               │   <space>*   Switch command level                                            │           │
 │           │               │   <space>sv  Switch sprint                                                   │           │
 │           │               │   <space>sn  Create sprint                                                   │           │
@@ -30,7 +30,7 @@
 │           │               │   Ctrl-w c   Close tab                                                       │           │
 │           │               │   <space>T   List tabs                                                      ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

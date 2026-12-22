@@ -35,6 +35,22 @@ public class PaletteTests
 
     public static TheoryData<string> ThemeNames => [.. BuiltInThemes.Names];
 
+    [Theory]
+    [InlineData(ColorSupport.TrueColor)]
+    [InlineData(ColorSupport.Basic16)]
+    [InlineData(ColorSupport.None)]
+    public void GivenTheHelpGroupHeading_WhenResolved_ThenItDoesNotLookLikeAKey(ColorSupport tier)
+    {
+        foreach (var name in BuiltInThemes.Names)
+        {
+            var theme = BuiltInThemes.Find(name)!.Theme!;
+            var heading = Palette.Resolve(theme, tier, PaletteRole.GroupHeading);
+            var key = Palette.Resolve(theme, tier, PaletteRole.Key);
+
+            Assert.NotEqual(key, heading);
+        }
+    }
+
     public static TheoryData<ColorSupport> ColorTiers => [ColorSupport.TrueColor, ColorSupport.Basic16];
 
     [Theory]
