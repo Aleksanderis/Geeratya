@@ -39,7 +39,7 @@ internal static class DetailFieldActions
 
         if (tab is null || tab.Detail.Count > 0 || state.Session.ProfileName is null)
         {
-            return IssueTargets.OnSubtask(state, opened => Open(opened, fieldId));
+            return IssueTargets.OnIssueRow(state, opened => Open(opened, fieldId));
         }
 
         // A card of the columns layout edits in place: the picker or form opens over the board for the selected card,

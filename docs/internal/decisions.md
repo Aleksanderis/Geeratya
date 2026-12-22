@@ -443,3 +443,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 ## 2026-12-18 (stacked lanes scroll as one, #1138)
 
 **UI:** Stacked lanes are one scrolling document: every open lane is as tall as its cards, no lane or column scrolls on its own, the lane strip stays above while the lanes do not fit, and `j`/`k` enter the neighbouring lane in its nearest column with cards (supersedes the equal split and paging of the 2026-11-09 #891 entry and the per-lane scrolls). Why: the owner saw often only one card per lane. The column titles are not pinned: they scroll off with a tall lane.
+
+## 2026-12-22 (issue keys on child issue rows, #1148)
+
+**UI:** A child issue row of an epic is a target of the `<space>i` keys like a sub-task row (extends the 2026-12-11 entry). A linked issue row stays not one: its keys act on the shown issue and the link (remove link). Why: owner: changing status or assignee on an epic's child did nothing or edited the epic.

@@ -128,7 +128,7 @@ public static partial class FormReducer
 
     private static ReduceResult OpenLink(AppState state)
     {
-        return IssueTargets.OnSubtask(state, OpenLinkOfShown);
+        return IssueTargets.OnIssueRow(state, OpenLinkOfShown);
     }
 
     private static ReduceResult OpenLinkOfShown(AppState state)

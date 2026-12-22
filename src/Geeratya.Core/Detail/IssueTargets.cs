@@ -64,7 +64,7 @@ public static class IssueTargets
     /// With the cursor on a sub-task or child issue row of the opened issue, that issue is opened first, so an action
     /// that edits in the issue view acts on it; on any other line the state is returned as it is.
     /// </summary>
-    internal static ReduceResult OnSubtask(AppState state, Func<AppState, ReduceResult> action)
+    internal static ReduceResult OnIssueRow(AppState state, Func<AppState, ReduceResult> action)
     {
         if (ActiveTab(state) is not { Detail: [.., var shown] } tab
             || RowUnderCursor(shown) is not { } row)

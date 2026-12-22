@@ -41,7 +41,7 @@ public static class FormOpener
 
         if (tab.Detail.Count > 0)
         {
-            return IssueTargets.OnSubtask(state, opened => EditInPane(opened, FormFieldIds.Summary));
+            return IssueTargets.OnIssueRow(state, opened => EditInPane(opened, FormFieldIds.Summary));
         }
 
         var effects = new List<Effect>();
