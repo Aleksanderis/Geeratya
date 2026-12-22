@@ -47,9 +47,11 @@ public class FooterContractTests
         new("messages", "MESSAGES", string.Empty, ["j/k/↓/↑|scroll", "Esc|close"]),
         new("comment", "INSERT", "Commenting on A-1", ["Ctrl-s|send", "Enter|new line", "Esc|cancel"]),
         new("profile form name", "INSERT", "Profile name",
-            ["Enter|next", "Tab|field", "Ctrl-s|save", "Alt-t|test", "Esc|cancel"]),
+            ["Tab/Shift-Tab|field", "Ctrl-s|save", "Alt-t|test", "Esc|stop editing"]),
         new("profile form token", "INSERT", "API token (hidden)",
-            ["Enter|save", "Tab|field", "Alt-t|test", "Esc|cancel"]),
+            ["Tab/Shift-Tab|field", "Ctrl-s|save", "Alt-t|test", "Esc|stop editing"]),
+        new("profile form navigate", "NORMAL", "Profile name",
+            ["Tab/Shift-Tab|field", "Enter|edit", "Ctrl-s|save", "Alt-t|test", "Esc|cancel"]),
         new("profile list", "NORMAL", "Active: work",
             ["Up/Down|move", "Enter|switch", "Ctrl-a|add", "Ctrl-e|edit", "Ctrl-x|remove", "Esc|close"], false),
         new("settings", "NORMAL", "Settings: a change applies at once and is saved",
@@ -324,6 +326,11 @@ public class FooterContractTests
             "messages" => StatusMessages.OpenHistory(AppState.Initial with { Mode = InputMode.Help }),
             "comment" => CommentEditorOverlayTests.StateWith(CommentEditorOverlayTests.Editor("hello")),
             "profile form name" => AppState.Initial with { Mode = InputMode.Insert, Form = ProfileForm.Start },
+            "profile form navigate" => AppState.Initial with
+            {
+                Mode = InputMode.Insert,
+                Form = ProfileForm.Start with { Navigating = true },
+            },
             "profile form token" => AppState.Initial with
             {
                 Mode = InputMode.Insert,

@@ -450,6 +450,10 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 **UI:** A child issue row of an epic is a target of the `<space>i` keys like a sub-task row (extends the 2026-12-11 entry). A linked issue row stays not one: its keys act on the shown issue and the link (remove link). Why: owner: changing status or assignee on an epic's child did nothing or edited the epic.
 
+## 2026-12-22 (profile form and the token, #1150)
+
+**UI:** The profile form takes the navigate state of the other field forms, and a typed token is never accepted and dropped: without a secret store saving it is refused and only an empty Token field saves (#1150). Why: the owner saved a token that was thrown away with a fading notice.
+
 ## 2026-12-22 (the issue popup takes the screen, #1151)
 
 **UI:** The detail and create overlay is the terminal minus 2 columns at each side and 1 row above and below, with no width cap (supersedes the 160-column cap and the 4-row top margin that kept column titles and first cards visible). Why: owner: the popup could be bigger.

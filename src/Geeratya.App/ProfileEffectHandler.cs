@@ -1,8 +1,5 @@
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
-using Geeratya.Jira;
-using Geeratya.Jira.Transport;
-using Geeratya.Jira.Users;
 using Geeratya.Platform.Secrets;
 
 namespace Geeratya.App;
@@ -11,12 +8,19 @@ namespace Geeratya.App;
 /// Runs the profile effects of the reducer (secret store and profile file) and answers with the command that
 /// reports the result. Tokens are only handed to the store; no message ever contains one.
 /// </summary>
-public sealed class ProfileEffectHandler : ILocalEffectHandler
+public sealed partial class ProfileEffectHandler : ILocalEffectHandler
 {
-    private const string NoStoreSeveralProfilesHint =
-        "GEERATYA_TOKEN works for a single profile only, so several profiles need a secret store";
+    private const string OrVariableHint = "Or empty the Token field and use GEERATYA_TOKEN (one profile only).";
+    private const string SetVariableHint = "Set GEERATYA_TOKEN to connect.";
 
-    private const string TokenVariableHint = "set GEERATYA_TOKEN to supply the token";
+    private const string VariableForOneHint =
+        "It cannot connect: GEERATYA_TOKEN works with one profile only.";
+
+    // A key no profile has: looking it up only shows whether the store's program is there and answers.
+    private const string ProbeKey = "probe";
+
+    private const string NotReturnedMessage =
+        "the secret store took the token but did not return it (locked keyring?)";
 
     private const string CacheLeftMessage = "Its cache folder could not be deleted completely.";
 
@@ -36,7 +40,7 @@ public sealed class ProfileEffectHandler : ILocalEffectHandler
     public bool CanRun(Effect effect)
     {
         return effect is AddProfileEffect or RemoveProfileEffect or SaveProfilesEffect or UpdateProfileEffect
-            or TestProfileEffect or LoadTokenSourcesEffect;
+            or TestProfileEffect or LoadTokenSourcesEffect or VerifyProfileEffect or CheckSecretStoreEffect;
     }
 
     /// <summary>The command that reports the outcome, or null when the effect is not a profile effect.</summary>
@@ -52,17 +56,20 @@ public sealed class ProfileEffectHandler : ILocalEffectHandler
                 UpdateProfileEffect update => await UpdateAsync(update, cancellationToken),
                 TestProfileEffect test => await TestAsync(test, cancellationToken),
                 LoadTokenSourcesEffect sources => await TokenSourcesAsync(sources, cancellationToken),
+                VerifyProfileEffect verify => await VerifyAsync(verify, cancellationToken),
+                CheckSecretStoreEffect => await CheckStoreAsync(cancellationToken),
                 _ => null,
             };
         }
         catch (SecretStoreException exception)
         {
-            return new ProfileOperationFailed($"The secret store failed: {exception.Message}");
+            var failed = Failed(effect, $"The secret store failed: {exception.Message}", "Profile not saved");
+
+            return failed with { StoreProblem = exception.Message };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new ProfileOperationFailed(
-                $"Could not write the profiles file: {exception.Message}");
+            return Failed(effect, $"Could not write the profiles file: {exception.Message}", "Not saved");
         }
         catch (OperationCanceledException)
         {
@@ -76,19 +83,100 @@ public sealed class ProfileEffectHandler : ILocalEffectHandler
 
     private async Task<Command> AddAsync(AddProfileEffect add, CancellationToken cancellationToken)
     {
-        var stored = await _services.Tokens.Store.SetAsync(
-            add.Profile.CredentialKey,
-            add.Token.Reveal(),
-            cancellationToken);
+        var stored = false;
+
+        if (!add.Token.IsEmpty)
+        {
+            stored = await StoreAsync(add.Profile.CredentialKey, add.Token.Reveal(), cancellationToken);
+
+            if (!stored)
+            {
+                return NotStored(add);
+            }
+        }
 
         var failure = await SaveRollingBackAsync(add.Catalog, add.Profile, stored);
 
         if (failure is not null)
         {
-            return failure;
+            return failure with { Reopen = add.Form };
         }
 
-        return new ProfilesChanged(add.Catalog, AddedMessage(add, stored));
+        if (stored)
+        {
+            return Saved(add.Catalog, AddedMessage(add), add.Profile, true);
+        }
+
+        return WithoutToken(add.Catalog, $"Added profile {add.Profile.Name}", add.Profile);
+    }
+
+    /// <summary>
+    /// Stores the token and reads it back, so "stored" is only said of a token that is found again. False when the
+    /// system has no secret store; a store that fails, or loses the value, throws.
+    /// </summary>
+    private async Task<bool> StoreAsync(string key, string token, CancellationToken cancellationToken)
+    {
+        var store = _services.Tokens.Store;
+
+        if (!await store.SetAsync(key, token, cancellationToken))
+        {
+            return false;
+        }
+
+        if (await store.GetAsync(key, cancellationToken) != token)
+        {
+            throw new SecretStoreException(NotReturnedMessage);
+        }
+
+        return true;
+    }
+
+    /// <summary>A saved profile with a token: Jira is asked about it next.</summary>
+    private static ProfilesChanged Saved(ProfileCatalog catalog, string message, Profile profile, bool stored)
+    {
+        return new ProfilesChanged(catalog, $"{message} Checking it with Jira...") { Verify = profile, Stored = stored };
+    }
+
+    // A typed token that cannot be kept is never thrown away: nothing is saved and the form says why.
+    private ProfileOperationFailed NotStored(Effect effect)
+    {
+        var reason = _services.Tokens.Store.UnavailableReason;
+
+        var failed = Failed(effect, $"{reason}. {OrVariableHint}", "Token NOT stored, profile not saved");
+
+        return failed with { StoreProblem = reason };
+    }
+
+    // The user saved with an empty token field where no token can be stored: the environment's is used, if any.
+    private ProfilesChanged WithoutToken(ProfileCatalog catalog, string saved, Profile profile)
+    {
+        if (catalog.Profiles.Count == 1 && HasEnvironmentToken())
+        {
+            var used = $"{saved}; the token is GEERATYA_TOKEN.";
+
+            return new ProfilesChanged(catalog, $"{used} Checking it with Jira...") { Verify = profile };
+        }
+
+        var next = catalog.Profiles.Count == 1 ? SetVariableHint : VariableForOneHint;
+
+        return new ProfilesChanged(catalog, $"{saved} WITHOUT a token. {next}") { Warning = true };
+    }
+
+    private static ProfileOperationFailed Failed(Effect effect, string message, string outcome)
+    {
+        var form = effect switch
+        {
+            AddProfileEffect add => add.Form,
+            UpdateProfileEffect update => update.Form,
+            _ => null,
+        };
+
+        if (form is null)
+        {
+            return new ProfileOperationFailed(message);
+        }
+
+        return new ProfileOperationFailed(message) { Reopen = form with { Error = $"{outcome}: {message}" } };
     }
 
     /// <summary>
@@ -171,6 +259,7 @@ public sealed class ProfileEffectHandler : ILocalEffectHandler
             {
                 TokenSource.SecretStore => TokenSourceKind.SecretStore,
                 TokenSource.EnvironmentVariable => TokenSourceKind.EnvironmentVariable,
+                _ when !_services.Tokens.Store.IsAvailable => TokenSourceKind.Unavailable,
                 _ => TokenSourceKind.None,
             };
         }
@@ -221,140 +310,9 @@ public sealed class ProfileEffectHandler : ILocalEffectHandler
         DeleteQuietly(() => _services.Tabs?.Delete(profile));
     }
 
-    /// <summary>
-    /// Saves an edited profile. A typed token is stored under the new key; a kept one is read from the old key and
-    /// moved when the site or account changed, so the user never retypes it. The catalog is saved last: a failure
-    /// before that leaves the old profile as it was.
-    /// </summary>
-    private async Task<Command> UpdateAsync(UpdateProfileEffect update, CancellationToken cancellationToken)
-    {
-        var store = _services.Tokens.Store;
-        var keyChanged = update.Old.CredentialKey != update.New.CredentialKey;
-        var token = update.NewToken?.Reveal();
-
-        if (token is null && keyChanged)
-        {
-            token = await store.GetAsync(update.Old.CredentialKey, cancellationToken);
-
-            if (token is null && !HasEnvironmentToken())
-            {
-                return new ProfileOperationFailed(
-                    "The profile was not changed: no API token is stored for it, so type the token again.");
-            }
-        }
-
-        var stored = true;
-
-        if (token is not null)
-        {
-            stored = await store.SetAsync(update.New.CredentialKey, token, cancellationToken);
-        }
-
-        var rollback = stored && token is not null && keyChanged;
-        var failure = await SaveRollingBackAsync(update.Catalog, update.New, rollback);
-
-        if (failure is not null)
-        {
-            return failure;
-        }
-
-        var leftover = string.Empty;
-
-        if (keyChanged && !update.OldKeyShared)
-        {
-            leftover = await CleanUpOldAsync(update, cancellationToken);
-        }
-
-        var replaced = update.NewToken is not null && update.Catalog.ActiveName == update.New.Name;
-
-        return new ProfilesChanged(update.Catalog, $"{UpdatedMessage(update, stored)}{leftover}", replaced);
-    }
-
-    /// <summary>The profile is already saved: a failing cleanup is reported, not turned into a failed save.</summary>
-    private async Task<string> CleanUpOldAsync(UpdateProfileEffect update, CancellationToken cancellationToken)
-    {
-        _services.Caches.Delete(update.Old);
-        DeleteHistory(update.Old);
-
-        try
-        {
-            await _services.Tokens.Store.DeleteAsync(update.Old.CredentialKey, cancellationToken);
-        }
-        catch (SecretStoreException)
-        {
-            return " The old token could not be deleted from the secret store.";
-        }
-
-        return string.Empty;
-    }
-
     private bool HasEnvironmentToken()
     {
         return _services.Tokens.HasEnvironmentToken;
-    }
-
-    private static string UpdatedMessage(UpdateProfileEffect update, bool stored)
-    {
-        if (!stored)
-        {
-            return $"Updated profile {update.New.Name}. No secret store is available: {TokenVariableHint}.";
-        }
-
-        return update.NewToken is null
-            ? $"Updated profile {update.New.Name}; the stored token is kept."
-            : $"Updated profile {update.New.Name}; the new token is in the secret store.";
-    }
-
-    /// <summary>Asks Jira who the account is with a throwaway transport; the token never leaves this method.</summary>
-    private async Task<Command> TestAsync(TestProfileEffect test, CancellationToken cancellationToken)
-    {
-        var token = test.Token?.Reveal();
-
-        if (token is null && test.StoredKey is not null)
-        {
-            var resolved = await _services.Tokens.ResolveAsync(
-                test.StoredKey,
-                test.AllowEnvironment,
-                cancellationToken);
-
-            token = resolved.Token;
-        }
-
-        if (string.IsNullOrWhiteSpace(token))
-        {
-            return new ProfileTested(test.Profile, false, NoStoredTokenMessage);
-        }
-
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-
-        timeout.CancelAfter(_testTimeout);
-
-        try
-        {
-            var connection = new JiraConnection(new Uri(test.Profile.SiteUrl), test.Profile.Email);
-
-            using var transport = _transports.Create(connection, new JiraApiToken(token));
-            var result = await new JiraUserClient(transport).GetMyselfAsync(timeout.Token);
-
-            if (result.IsSuccess)
-            {
-                var name = ConnectionText.Sanitize(result.Value.DisplayName);
-
-                return new ProfileTested(test.Profile, true, $"Connected as {name}.");
-            }
-
-            var failure = ConnectionText.Failure(result.Error, test.Profile.SiteUrl);
-
-            return new ProfileTested(test.Profile, false, $"Failed: {failure.Hint}");
-        }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            return new ProfileTested(test.Profile, false, "Failed: the site did not answer in time.");
-        }
-        catch (Exception exception) when (exception is ArgumentException or UriFormatException)
-        {
-            return new ProfileTested(test.Profile, false, "Failed: the site address cannot be used.");
-        }
     }
 
     private static void DeleteQuietly(Action delete)
@@ -390,15 +348,8 @@ public sealed class ProfileEffectHandler : ILocalEffectHandler
         return new ProfilesChanged(save.Catalog, save.Message);
     }
 
-    private static string AddedMessage(AddProfileEffect add, bool stored)
+    private static string AddedMessage(AddProfileEffect add)
     {
-        if (stored)
-        {
-            return $"Added profile {add.Profile.Name}; the token is in the secret store.";
-        }
-
-        var hint = add.Catalog.Profiles.Count > 1 ? NoStoreSeveralProfilesHint : TokenVariableHint;
-
-        return $"Added profile {add.Profile.Name}. No secret store is available: {hint}.";
+        return $"Added profile {add.Profile.Name}; the token is in the secret store.";
     }
 }

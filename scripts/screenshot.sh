@@ -126,7 +126,7 @@ all_scenarios=(
   "which-key;120;36;dark;:jql project = GCM| ;+issue"
   "which-key-columns;160;24;dark;:jql project = GCM| ;+issue"
   "jump;120;36;dark;:jql project = GEN| ggen-1;Jump to an issue"
-  "profile-add;120;36;dark;:profile add|work|https://example.atlassian.net|me@example.com|hidden-token;Add profile"
+  "profile-add;120;36;dark;:profile add|work\https://example.atlassian.net\me@example.com\hidden-token;Add profile"
   "profile-edit;120;36;dark;:profile edit|;Edit profile"
   "form;120;36;dark;:jql project = GEN|:labels|urgent;Edit GEN-"
   "form-narrow;64;24;dark;:jql project = GEN|:labels|urgent;Edit GEN-"
@@ -180,7 +180,7 @@ all_scenarios=(
   "detail-relations-create-discard;120;36;dark;:jql key = GTM-11| ic|Hello!!;Nothing has been saved"
   "detail-edit-discard;120;36;dark;:jql project = GEN|jjjj| iex!;Nothing has been saved"
   "comment-discard;120;36;dark;:jql project = GEN|jjjj| maHello!;Nothing has been saved"
-  "profile-discard;120;36;dark;:profile add|work!;Discard the changes"
+  "profile-discard;120;36;dark;:profile add|work!!;Discard the changes"
 )
 
 usage() {

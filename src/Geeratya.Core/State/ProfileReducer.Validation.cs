@@ -17,27 +17,43 @@ public static partial class ProfileReducer
         return $"Profiles: {string.Join(", ", names)} (* active)";
     }
 
-    private static string? Validate(ProfileForm form, ProfileCatalog catalog)
+    private static string? Validate(ProfileForm form, AppState state)
     {
-        return Validate(form, form.Field, catalog);
+        return Validate(form, form.Field, state);
     }
 
-    private static string? Validate(ProfileForm form, ProfileFormField field, ProfileCatalog catalog)
+    private static string? Validate(ProfileForm form, ProfileFormField field, AppState state)
     {
+        var catalog = state.Profiles;
+
         return field switch
         {
             ProfileFormField.Name => ValidateName(form.Name.Trim(), form.EditingName, catalog),
             ProfileFormField.SiteUrl => ValidateSite(form.SiteUrl),
             ProfileFormField.Email => ValidateEmail(form.Email.Trim()),
-            _ => form.Token.IsEmpty && !form.IsEdit ? TokenMissing : null,
+            _ => ValidateToken(form, state),
         };
     }
 
-    private static FieldProblem? FirstProblem(ProfileForm form, ProfileCatalog catalog)
+    // An empty field saves a new profile without a token where nothing can be stored or GEERATYA_TOKEN can serve it.
+    // A typed token is always tried: the save refuses to drop it, and the store may work by now.
+    private static string? ValidateToken(ProfileForm form, AppState state)
+    {
+        if (form.IsEdit || !form.Token.Trimmed().IsEmpty)
+        {
+            return null;
+        }
+
+        var variableServes = state.EnvironmentToken && state.Profiles.Profiles.Count == 0;
+
+        return state.SecretStoreProblem is not null || variableServes ? null : TokenMissing;
+    }
+
+    private static FieldProblem? FirstProblem(ProfileForm form, AppState state)
     {
         foreach (var field in Enum.GetValues<ProfileFormField>())
         {
-            if (Validate(form, field, catalog) is { } text)
+            if (Validate(form, field, state) is { } text)
             {
                 return new FieldProblem(field, text);
             }
@@ -57,7 +73,7 @@ public static partial class ProfileReducer
             _ => form.Token.IsEmpty,
         };
 
-        var error = empty ? null : Validate(form, state.Profiles);
+        var error = empty ? null : Validate(form, state);
 
         var edited = form with { Error = error, Testing = false, TestResult = null, TestFailed = false };
 

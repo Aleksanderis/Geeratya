@@ -167,6 +167,7 @@
     { "mode": "command", "keys": "Ctrl-j", "action": "picker.next" },
     { "mode": "command", "keys": "Ctrl-k", "action": "picker.previous" },
     { "mode": "command", "keys": "Ctrl-l", "action": "palette.submit" },
+    { "mode": "command", "keys": "Ctrl-v", "action": "editor.paste" },
     { "mode": "command", "keys": "Esc", "action": "mode.cancel" },
     { "mode": "command", "keys": "Ctrl-c", "action": "app.quit" },
 
@@ -230,6 +231,7 @@
     { "mode": "insert", "keys": "Alt-a", "action": "editor.select-all" },
     { "mode": "insert", "keys": "Alt-w", "action": "editor.copy" },
     { "mode": "insert", "keys": "Alt-x", "action": "editor.cut" },
+    { "mode": "insert", "keys": "Ctrl-v", "action": "editor.paste" },
     { "mode": "insert", "keys": "Ctrl-z", "action": "editor.undo" },
     { "mode": "insert", "keys": "Ctrl-y", "action": "editor.redo" },
     { "mode": "command", "keys": "Alt-Left", "action": "editor.word-left" },

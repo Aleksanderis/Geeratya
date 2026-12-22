@@ -12,4 +12,8 @@ public sealed record UpdateProfileEffect(
     Profile New,
     SecretText? NewToken,
     ProfileCatalog Catalog,
-    bool OldKeyShared) : Effect;
+    bool OldKeyShared) : Effect
+{
+    /// <summary>The form as it was saved, brought back with the reason when the save does not work out.</summary>
+    public ProfileForm? Form { get; init; }
+}

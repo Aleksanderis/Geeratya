@@ -115,7 +115,7 @@ public sealed class ProfileEditHandlerTests : IDisposable
 
         var failed = Assert.IsType<ProfileOperationFailed>(outcome);
 
-        Assert.Contains("type the token again", failed.Message);
+        Assert.Contains("paste the token again", failed.Message);
         Assert.Empty(fixture.Profiles.Store.Load().Catalog.Profiles);
     }
 

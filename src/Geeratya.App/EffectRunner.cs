@@ -53,6 +53,7 @@ public sealed class EffectRunner : IDisposable
     /// <param name="clipboard">
     /// The clipboard for <see cref="CopyToClipboardEffect"/>; the platform's own by default.
     /// </param>
+    /// <param name="clipboardReader">The reader for <see cref="PasteClipboardEffect"/>; the platform's own by default.</param>
     public EffectRunner(
         ProfileServices profiles,
         SiteConnections connections,
@@ -60,7 +61,8 @@ public sealed class EffectRunner : IDisposable
         ICommandSink sink,
         CancellationToken shutdown,
         IBrowserLauncher? browser = null,
-        IClipboard? clipboard = null)
+        IClipboard? clipboard = null,
+        IClipboardReader? clipboardReader = null)
     {
         _profiles = profiles;
         _connections = connections;
@@ -79,7 +81,7 @@ public sealed class EffectRunner : IDisposable
 
         _startup?.SaveFailed += OnTabsSaveFailed;
 
-        AddLocalHandlers(browser, clipboard);
+        AddLocalHandlers(browser, clipboard, clipboardReader ?? Clipboards.ReaderForProcess());
         AddNetworkRoutes();
         AddCacheRoutes();
     }
@@ -140,7 +142,7 @@ public sealed class EffectRunner : IDisposable
         _startup?.SaveFailed -= OnTabsSaveFailed;
     }
 
-    private void AddLocalHandlers(IBrowserLauncher? browser, IClipboard? clipboard)
+    private void AddLocalHandlers(IBrowserLauncher? browser, IClipboard? clipboard, IClipboardReader reader)
     {
         // The order is the order of the old handler chain; the handlers claim disjoint effects.
         if (_profiles.Settings is { } settings)
@@ -170,7 +172,7 @@ public sealed class EffectRunner : IDisposable
         }
 
         _local.Add(new BrowserEffectHandler(launcher));
-        _local.Add(new ClipboardEffectHandler(clipboard ?? Clipboards.ForProcess()));
+        _local.Add(new ClipboardEffectHandler(clipboard ?? Clipboards.ForProcess(), reader));
     }
 
     private void AddNetworkRoutes()

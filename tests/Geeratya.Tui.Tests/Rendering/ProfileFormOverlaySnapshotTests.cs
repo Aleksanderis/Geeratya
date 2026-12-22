@@ -83,17 +83,17 @@ public class ProfileFormOverlaySnapshotTests
     }
 
     [Theory]
-    [InlineData(ProfileFormField.Name, "Enter next")]
-    [InlineData(ProfileFormField.SiteUrl, "Enter next")]
-    [InlineData(ProfileFormField.Email, "Enter next")]
-    [InlineData(ProfileFormField.Token, "Enter save")]
-    public void GivenEachStep_WhenBuildingTheFrame_ThenTheStatusHintSaysWhatEnterDoes(
-        ProfileFormField field,
-        string expected)
+    [InlineData(false, "Esc stop editing")]
+    [InlineData(true, "Enter edit")]
+    public void GivenEachState_WhenBuildingTheFrame_ThenTheStatusHintSaysWhatTheKeysDo(bool navigating, string expected)
     {
-        var lines = FrameBuilder.Build(Sample(field, null), 100, 30, _keymap);
+        var sample = Sample(ProfileFormField.Token, null);
+        var state = sample with { Form = sample.Form! with { Navigating = navigating } };
+
+        var lines = FrameBuilder.Build(state, 100, 30, _keymap);
 
         Assert.Contains(expected, lines[^1], StringComparison.Ordinal);
+        Assert.Contains("Ctrl-s save", lines[^1], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class ProfileFormOverlaySnapshotTests
         var text = string.Join('\n', lines);
 
         Assert.Contains("Edit profile · work", text, StringComparison.Ordinal);
-        Assert.Contains("kept (type to replace)", text, StringComparison.Ordinal);
+        Assert.Contains("kept (type or paste to replace)", text, StringComparison.Ordinal);
         Assert.Contains("https://work.atlassian.net", text, StringComparison.Ordinal);
         Assert.Contains("Ctrl-s save", text, StringComparison.Ordinal);
         Assert.Contains("Alt-t test", text, StringComparison.Ordinal);
@@ -175,6 +175,47 @@ public class ProfileFormOverlaySnapshotTests
         Assert.Contains(FrameBuilder.Build(running, 80, 24, _keymap), line => line.Contains("Testing the connection"));
     }
 
+    [Fact]
+    public void GivenTheEditForm_WhenTheTokenSourceIsKnown_ThenTheTokenBoxSaysWhetherOneIsStored()
+    {
+        var editing = Editing();
+        var key = editing.Profiles.Profiles[0].CredentialKey;
+        var stored = editing with
+        {
+            TokenSources = new Dictionary<string, TokenSourceKind> { [key] = TokenSourceKind.SecretStore },
+        };
+        var missing = editing with
+        {
+            TokenSources = new Dictionary<string, TokenSourceKind> { [key] = TokenSourceKind.None },
+        };
+
+        Assert.Contains(FrameBuilder.Build(stored, 80, 24, _keymap), line => line.Contains(" stored ", StringComparison.Ordinal));
+        var lines = FrameBuilder.Build(missing, 80, 24, _keymap);
+        Assert.Contains(lines, line => line.Contains("not stored", StringComparison.Ordinal));
+        Assert.Contains(lines, line => line.Contains("type or paste the API token", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void GivenTheForm_WhenBuildingTheFrame_ThenItSaysHowToPasteAndSave()
+    {
+        var lines = FrameBuilder.Build(Editing(), 80, 24, _keymap);
+
+        Assert.Contains(lines, line => line.Contains("Ctrl-v/Ctrl-Shift-v paste token", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(80, 24)]
+    [InlineData(120, 36)]
+    public void GivenNoSecretStore_WhenBuildingTheFrame_ThenTheFormSaysSoBeforeATokenIsTyped(int width, int height)
+    {
+        var state = Editing() with { Form = ProfileForm.Start, SecretStoreProblem = "secret-tool is not installed" };
+
+        var text = string.Join(' ', FrameBuilder.Build(state, width, height, _keymap));
+
+        Assert.Contains("The token cannot be stored here: secret-tool is not installed.", text, StringComparison.Ordinal);
+        Assert.Contains("GEERATYA_TOKEN", text, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(120, 36)]
     [InlineData(80, 24)]
@@ -211,15 +252,7 @@ public class ProfileFormOverlaySnapshotTests
 
         Assert.DoesNotContain("qwert", text, StringComparison.Ordinal);
 
-        // A box too small for the form leaves the field to the status bar, which is one plain string: a mark there.
-        if (width == 80)
-        {
-            Assert.Contains("***[*]*", CaretRow(state, width, height), StringComparison.Ordinal);
-
-            return;
-        }
-
-        Assert.Contains("|", text, StringComparison.Ordinal);
+        Assert.Contains("***[*]*", CaretRow(state, width, height), StringComparison.Ordinal);
     }
 
     [Fact]

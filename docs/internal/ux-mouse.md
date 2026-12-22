@@ -72,7 +72,7 @@ A test parses this table and checks it against `DefaultMouseMap`; two more check
 | ProfileTestButton | Click | `profile.test` | O | Profile form: tests the connection with the typed values (nothing is saved), same as `Alt-t` |
 | ProfileSaveButton | Click | `form.submit` | O | Profile form: saves the profile, same as `Ctrl-s` |
 | ProfileCancelButton | Click | `mode.cancel` | O | Profile form: closes it without saving, same as `Esc` |
-| FormField | Click | `form.field-next` | O | Field form (also the create form and the profile form): focuses the clicked editable field; in the create form's navigate state (#650) the click also starts editing it, like `Enter`; an open suggestion popup closes without taking its row (`Tab` would take it) |
+| FormField | Click | `form.field-next` | O | Field form (also the create form and the profile form): focuses the clicked editable field; in the navigate state of the create form (#650) and of the profile form (#1150) the click also starts editing it, like `Enter`; an open suggestion popup closes without taking its row (`Tab` would take it) |
 | FormMoreFields | Click | `form.more-fields` | O | The `Ctrl-f show more fields` row at the bottom of the create form's Details pane: shows or folds the optional fields |
 | FormChoice | Click | `form.next` | O | Row of the issue type list or of a field's suggestion popup: takes it, same as `Enter` on it |
 | FormChoice | Wheel up | `picker.previous` | O | Popup of a form, the create form, the Details dropdown and the create form's type chooser: moves the highlight up 1 row per notch, only over the popup rows (chooses nothing); over the rest of the form the wheel does nothing |

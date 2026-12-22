@@ -62,13 +62,13 @@ public static partial class StatusBar
         // hints stay while they fit).
         var reserve = Math.Min(Math.Max(0, wanted), MaxViewReserve);
         var overlay = SurfaceHints.Of(state, keymap) is not null
-            && state is { Form: null, FlashJump: null, Mode: not InputMode.Command }
+            && state is { Form: null, FlashJump: null, PasteProblem: null, Mode: not InputMode.Command }
             && FormReducer.OpenForm(state) is null
             && !text.StartsWith(ErrorMark, StringComparison.Ordinal);
 
         // An overlay's hints are its keys: they win over a long prompt, which is cut with an ellipsis (#1030). The
-        // prompts that show typed text (the palette, the profile form, the flash jump), a field form (its state note)
-        // and an error keep the text and the hints drop instead.
+        // prompts that show typed text (the palette, the profile form, the flash jump), a field form (its state note),
+        // an error and a failed paste keep the text and the hints drop instead.
         if (overlay)
         {
             reserve = Math.Min(TextWidth.Of(text), OverlayTextReserve);

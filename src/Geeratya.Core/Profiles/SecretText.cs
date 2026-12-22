@@ -42,6 +42,14 @@ public sealed class SecretText
         return new SecretText(_value[..starts[^1]]);
     }
 
+    /// <summary>Without surrounding white space, which a paste from a web page brings along.</summary>
+    public SecretText Trimmed()
+    {
+        var trimmed = _value.Trim();
+
+        return trimmed.Length == _value.Length ? this : new SecretText(trimmed);
+    }
+
     /// <summary>
     /// The secret after an edit with the caret <paramref name="back"/> units from the end, and the caret after it. The
     /// editor sees the text inside this method only; nothing leaves it but the new secret and a number.

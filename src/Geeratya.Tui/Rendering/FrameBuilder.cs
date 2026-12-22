@@ -3,6 +3,7 @@ using Geeratya.Core.Forms;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Lists;
 using Geeratya.Core.Mouse;
+using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
 using Geeratya.Core.Text;
 using Geeratya.Core.Views;
@@ -16,6 +17,17 @@ namespace Geeratya.Tui.Rendering;
 /// </summary>
 public static class FrameBuilder
 {
+    // Where the token of the profile being edited comes from, as far as the manager has looked.
+    private static TokenSourceKind? TokenSourceOf(AppState state, ProfileForm form)
+    {
+        if (state.Profiles.Find(form.EditingName) is not { } profile)
+        {
+            return null;
+        }
+
+        return state.TokenSources.TryGetValue(profile.CredentialKey, out var source) ? source : null;
+    }
+
     private static readonly IReadOnlyList<IBodyRenderer> _defaultRenderers =
     [
         new MessagesBodyRenderer(),
@@ -152,7 +164,15 @@ public static class FrameBuilder
         if (state is { Mode: InputMode.Insert, Picker: null, Editor: null, Jump: null, Form: { } profileForm }
             && !FormReducer.IsOpen(state))
         {
-            var composed = ProfileFormOverlay.Compose(body, profileForm, keymap, width, bodyHeight, regions);
+            var composed = ProfileFormOverlay.Compose(
+                body,
+                profileForm,
+                keymap,
+                width,
+                bodyHeight,
+                regions,
+                TokenSourceOf(state, profileForm),
+                state.SecretStoreProblem);
 
             dialogShown = composed is not null;
             body = Fit(composed ?? body, width, bodyHeight);

@@ -53,7 +53,7 @@ All files are on the [Releases](https://github.com/Aleksanderis/Geeratya/release
 - macOS archive (Apple silicon): `tar xzf geeratya-<version>-osx-arm64.tar.gz`, then put `geeratya` on your `PATH`. macOS should work but is the least tested system, and the binary is unsigned (see [macOS (Gatekeeper)](#macos-gatekeeper)).
 - From source: see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-Where the token is kept: Linux uses `secret-tool` (libsecret; install it, for example the `libsecret-tools` package), Windows uses Credential Manager, macOS uses the Keychain. Without a secret store you can set the environment variable `GEERATYA_TOKEN` instead (it works while exactly one profile exists).
+Where the token is kept: Linux uses `secret-tool` (libsecret; install it, for example the `libsecret-tools` package), Windows uses Credential Manager, macOS uses the Keychain. The `.deb`, `.rpm` and Arch packages suggest it, but a manual install does not bring it. Without a secret store the profile form says so and does not accept a token; set the environment variable `GEERATYA_TOKEN` instead (it works while exactly one profile exists) and save the profile with the Token field empty.
 
 #### Updating
 
@@ -78,7 +78,7 @@ xattr -d com.apple.quarantine geeratya
 ## Start and connect
 
 1. Create an API token at <https://id.atlassian.com/manage-profile/security/api-tokens> (a plain token without scopes; scoped tokens are not supported yet). The token is a secret: never paste it into an issue, a screenshot or a shared terminal log.
-2. Run `geeratya`. Add a profile with `:profile add` (or `Ctrl-a` in the profile manager): a name, the site (`your-site.atlassian.net`), your account email and the token. `Alt-t` tests the connection before saving. The token goes to the system secret store; `profiles.json` holds only site and email.
+2. Run `geeratya`. Add a profile with `:profile add` (or `Ctrl-a` in the profile manager): a name, the site (`your-site.atlassian.net`), your account email and the token (paste it with `Ctrl-v` or the terminal's paste, usually `Ctrl-Shift-v`). `Ctrl-s` saves and then says whether the token was stored and Jira accepted it; `Alt-t` tests the connection before saving. The token goes to the system secret store; `profiles.json` holds only site and email.
 3. Open a board: `:board` (a name picks it), or `geeratya --board <name>`. After the connection check, a first start shows the board picker.
 
 Start from the command line (opens as a tab on top of the restored ones): `geeratya GEN-123`, `--board <name>`, `--backlog <name>`, `--jql <query>`, `--filter <name>`, and `--profile <name>` to use another saved profile for the run. `geeratya --help` lists everything, `--version` prints the version.
@@ -141,7 +141,7 @@ The settings screen (`<space>,`) and `:set` change the options; see [settings.md
 
 ## Trouble
 
-- `401` in the banner: the token or the email is wrong (they look the same to Jira). `:profile edit <name>` and type the token again.
+- `401` in the banner: the token or the email is wrong (they look the same to Jira). `:profile edit <name>` and paste the token again.
 - "The proxy requires authentication (407)": a corporate proxy refused the call. Geeratya uses the system proxy (`HTTPS_PROXY` or the Windows proxy settings) and offers your Windows sign-in to it; a proxy that wants other credentials is not supported.
 - Rate limited (`429`): Geeratya waits as Jira asks.
 - Report a bug with the issue template; it asks for `geeratya --version`, your OS and terminal. Remove the site name, emails and any token from pasted text. Security problems: [SECURITY.md](../SECURITY.md).

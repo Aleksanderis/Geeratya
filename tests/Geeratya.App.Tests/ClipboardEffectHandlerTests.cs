@@ -12,7 +12,7 @@ public class ClipboardEffectHandlerTests
     public async Task GivenCopyEffect_WhenRunning_ThenTheClipboardGetsTheExactTextAndSuccessIsReported()
     {
         var clipboard = new FakeClipboard(ClipboardResult.Success("wl-copy"));
-        var handler = new ClipboardEffectHandler(clipboard);
+        var handler = new ClipboardEffectHandler(clipboard, new FakeClipboardReader(ClipboardRead.Success(string.Empty)));
 
         var outcome = await handler.RunAsync(new CopyToClipboardEffect("a\nb", "2 lines"), CancellationToken.None);
 
@@ -24,7 +24,7 @@ public class ClipboardEffectHandlerTests
     public async Task GivenClipboardFailure_WhenRunning_ThenTheReasonIsReportedWithoutTheText()
     {
         var clipboard = new FakeClipboard(ClipboardResult.Failure("no clipboard tool found"));
-        var handler = new ClipboardEffectHandler(clipboard);
+        var handler = new ClipboardEffectHandler(clipboard, new FakeClipboardReader(ClipboardRead.Success(string.Empty)));
 
         var effect = new CopyToClipboardEffect("secret text", "1 line");
 
@@ -40,7 +40,7 @@ public class ClipboardEffectHandlerTests
     {
         var failure = new InvalidOperationException("boom with secret text");
         var clipboard = new FakeClipboard(ClipboardResult.Success("x"), failure);
-        var handler = new ClipboardEffectHandler(clipboard);
+        var handler = new ClipboardEffectHandler(clipboard, new FakeClipboardReader(ClipboardRead.Success(string.Empty)));
 
         var effect = new CopyToClipboardEffect("secret text", "1 line");
 
@@ -55,7 +55,7 @@ public class ClipboardEffectHandlerTests
     public async Task GivenOtherEffect_WhenRunning_ThenNothingHappens()
     {
         var clipboard = new FakeClipboard(ClipboardResult.Success("x"));
-        var handler = new ClipboardEffectHandler(clipboard);
+        var handler = new ClipboardEffectHandler(clipboard, new FakeClipboardReader(ClipboardRead.Success(string.Empty)));
 
         var outcome = await handler.RunAsync(new QuitEffect(), CancellationToken.None);
 
@@ -63,5 +63,47 @@ public class ClipboardEffectHandlerTests
         Assert.Empty(clipboard.Copied);
         Assert.False(handler.CanRun(new QuitEffect()));
         Assert.True(handler.CanRun(new CopyToClipboardEffect("t", "d")));
+    }
+
+    [Fact]
+    public async Task GivenPasteEffect_WhenRunning_ThenTheClipboardTextComesBackAndIsNotPrinted()
+    {
+        var reader = new FakeClipboardReader(ClipboardRead.Success("pasted-secret"));
+        var handler = new ClipboardEffectHandler(new FakeClipboard(ClipboardResult.Success("x")), reader);
+
+        var outcome = await handler.RunAsync(new PasteClipboardEffect(3), CancellationToken.None);
+
+        var pasted = Assert.IsType<ClipboardPasted>(outcome);
+        Assert.Equal(3, pasted.Ticket);
+        Assert.Equal("pasted-secret", pasted.Text.Reveal());
+        Assert.Null(pasted.Problem);
+        Assert.DoesNotContain("pasted-secret", pasted.ToString(), StringComparison.Ordinal);
+        Assert.True(handler.CanRun(new PasteClipboardEffect(3)));
+    }
+
+    [Fact]
+    public async Task GivenAClipboardThatCannotBeRead_WhenPasting_ThenTheReasonComesBack()
+    {
+        var reader = new FakeClipboardReader(ClipboardRead.Failure("no clipboard tool found"));
+        var handler = new ClipboardEffectHandler(new FakeClipboard(ClipboardResult.Success("x")), reader);
+
+        var outcome = await handler.RunAsync(new PasteClipboardEffect(1), CancellationToken.None);
+
+        var pasted = Assert.IsType<ClipboardPasted>(outcome);
+        Assert.True(pasted.Text.IsEmpty);
+        Assert.Equal("no clipboard tool found", pasted.Problem);
+    }
+
+    [Fact]
+    public async Task GivenAReaderThatThrows_WhenPasting_ThenAProblemIsReportedWithoutItsText()
+    {
+        var failure = new InvalidOperationException("boom with secret text");
+        var reader = new FakeClipboardReader(ClipboardRead.Success("x"), failure);
+        var handler = new ClipboardEffectHandler(new FakeClipboard(ClipboardResult.Success("x")), reader);
+
+        var outcome = await handler.RunAsync(new PasteClipboardEffect(1), CancellationToken.None);
+
+        var pasted = Assert.IsType<ClipboardPasted>(outcome);
+        Assert.Equal("the clipboard could not be used (InvalidOperationException)", pasted.Problem);
     }
 }

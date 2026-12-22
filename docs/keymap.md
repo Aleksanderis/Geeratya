@@ -181,6 +181,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Ctrl-j` | Next row | `picker.next` | everyday |
 | `Ctrl-k` | Previous row | `picker.previous` | everyday |
 | `Ctrl-l` | Run the command | `palette.submit` | everyday |
+| `Ctrl-v` | Paste | `editor.paste` | everyday |
 | `Esc` | Cancel or close | `mode.cancel` | everyday |
 | `Ctrl-c` | Quit | `app.quit` | everyday |
 | `Alt-Left` | Cursor to word start | `editor.word-left` | everyday |
@@ -271,6 +272,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Alt-a` | Select all | `editor.select-all` | everyday |
 | `Alt-w` | Copy selection | `editor.copy` | everyday |
 | `Alt-x` | Cut selection | `editor.cut` | everyday |
+| `Ctrl-v` | Paste | `editor.paste` | everyday |
 | `Ctrl-z` | Undo | `editor.undo` | everyday |
 | `Ctrl-y` | Redo | `editor.redo` | everyday |
 

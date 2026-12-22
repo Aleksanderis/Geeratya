@@ -34,6 +34,7 @@ public class FieldBoxContractTests
     public static TheoryData<string, string, string> Places { get; } = new()
     {
         { "create", "Create · GCM · Task", "Description" },
+        { "profile", "Profile name", "Site URL" },
         { "subtask", "Create · GCM · Sub", "Description" },
         { "box", "Notes", "Due date" },
         { "transition", "Notes", "Due date" },
@@ -81,14 +82,18 @@ public class FieldBoxContractTests
         var state = Scene(place, FocusOf(place));
         var lines = Frame(state).Body.Select(static line => line.PlainText).ToList();
         var body = string.Join('\n', lines);
-        var summary = place is "create" or "subtask" ? focusedLabel : "Summary";
+        var summary = place is "create" or "subtask" or "profile" ? focusedLabel : "Summary";
 
         Assert.Contains($"{summary} *", body, StringComparison.Ordinal);
         Assert.DoesNotContain("required", body, StringComparison.Ordinal);
         Assert.DoesNotContain("[editing]", body, StringComparison.Ordinal);
         Assert.DoesNotContain("[navigate]", body, StringComparison.Ordinal);
         Assert.DoesNotContain("┌", body, StringComparison.Ordinal);
-        Assert.Equal(2, body.Count(static character => character == '*'));
+
+        // The two required fields of the form scene; every field of a new profile is required.
+        var marks = place == "profile" ? 4 : 2;
+
+        Assert.Equal(marks, body.Count(static character => character == '*'));
     }
 
     [Theory]
@@ -161,7 +166,7 @@ public class FieldBoxContractTests
 
     private static int FocusOf(string place)
     {
-        return place is "create" or "subtask" ? 0 : 2;
+        return place is "create" or "subtask" or "profile" ? 0 : 2;
     }
 
     private static StyledFrame Frame(AppState state)
@@ -183,6 +188,13 @@ public class FieldBoxContractTests
     // The form of the place with four fields, the one at index <focus> focused (editing).
     private AppState Scene(string place, int focus)
     {
+        if (place == "profile")
+        {
+            var form = ProfileForm.Start with { Field = (ProfileFormField)focus };
+
+            return AppState.Initial with { Mode = InputMode.Insert, Form = form };
+        }
+
         var state = _opener.OpenForm(place, Fields());
 
         for (var step = 0; step < 8 && state.Session.Tabs[0].Form!.Focus != focus; step++)

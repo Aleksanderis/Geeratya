@@ -10,6 +10,7 @@ public sealed class FakeSecretStore : ISecretStore
     private readonly bool _throwsUnexpected;
     private readonly bool _failsOnDelete;
     private readonly bool _failsOnGet;
+    private readonly bool _forgets;
 
     public FakeSecretStore(
         bool isAvailable = true,
@@ -17,8 +18,10 @@ public sealed class FakeSecretStore : ISecretStore
         bool throwsCancellation = false,
         bool throwsUnexpected = false,
         bool failsOnDelete = false,
-        bool failsOnGet = false)
+        bool failsOnGet = false,
+        bool forgets = false)
     {
+        _forgets = forgets;
         _failsOnGet = failsOnGet;
         _failsOnDelete = failsOnDelete;
         _throwsCancellation = throwsCancellation;
@@ -65,7 +68,10 @@ public sealed class FakeSecretStore : ISecretStore
             return Task.FromResult(false);
         }
 
-        _secrets[key] = secret;
+        if (!_forgets)
+        {
+            _secrets[key] = secret;
+        }
 
         return Task.FromResult(true);
     }
