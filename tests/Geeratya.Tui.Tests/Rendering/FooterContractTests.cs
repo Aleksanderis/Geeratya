@@ -108,30 +108,48 @@ public class FooterContractTests
         var surface = _surfaces.Single(candidate => candidate.Name == name);
         var frame = FrameBuilder.BuildStyled(StateOf(name), width, height, _keymap)!;
         var status = StatusChips(frame);
+        var footer = FooterChips(frame);
+        var screen = string.Join('\n', frame.PlainLines());
 
-        if (width == 120 && surface.Fits)
-        {
-            Assert.Equal(surface.Chips, status);
-        }
-        else
-        {
-            AssertNarrowed(surface, status);
-        }
+        // Neither the box nor the box and the line together name a key twice.
+        Assert.All(surface.Chips, chip => Assert.InRange(screen.Split(chip.Replace('|', ' ')).Length, 1, 2));
 
-        if (FooterChips(frame) is not { } footer)
+        if (footer is null)
         {
             Assert.False(surface.HasFooter, $"{name}: the box shows no footer at {width}x{height}");
+
+            // Without a footer in a box the status line is the only place for the keys.
+            if (width == 120 && surface.Fits)
+            {
+                Assert.Equal(surface.Chips, status);
+            }
+            else
+            {
+                AssertNarrowed(surface, status);
+            }
 
             return;
         }
 
-        if (surface.HasFooter && width == 120)
+        // No key hint is on the screen twice (#1164): a chip is in the box or, when the box dropped it, on the line.
+        Assert.Empty(status.Intersect(footer));
+
+        if (width == 120 && surface.HasFooter)
         {
             Assert.Equal(surface.Chips, footer);
+            Assert.Empty(status);
         }
         else
         {
-            AssertNarrowed(surface, footer);
+            var onScreen = footer.Concat(status).ToHashSet();
+
+            Assert.Contains(surface.Chips[^1], onScreen);
+            Assert.All(onScreen, chip => Assert.Contains(chip, surface.Chips));
+
+            if (width == 120 || surface.HasFooter)
+            {
+                Assert.All(surface.Chips, chip => Assert.Contains(chip, onScreen));
+            }
         }
     }
 
@@ -181,7 +199,7 @@ public class FooterContractTests
 
         Assert.Equal("HELP", span.Text.Trim());
         Assert.Equal(TextRole.BadgeHelp, span.Role);
-        Assert.Equal(["y|close"], StatusChips(frame));
+        Assert.Empty(StatusChips(frame));
     }
 
     [Theory]

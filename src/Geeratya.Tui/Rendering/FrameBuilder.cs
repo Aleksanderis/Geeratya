@@ -184,7 +184,11 @@ public static class FrameBuilder
             body = Fit(WhichKeyOverlay.Compose(body, state, keymap, width, bodyHeight), width, bodyHeight);
         }
 
-        var status = StyledLines.Fit(StatusBar.RenderStyled(state, width, keymap, clock, dialogShown), width, TextRole.BarText);
+        var inBox = KeysInBox(body, state, keymap, dialogShown);
+        var status = StyledLines.Fit(
+            StatusBar.RenderStyled(state, width, keymap, clock, dialogShown, inBox),
+            width,
+            TextRole.BarText);
         var frame = new StyledFrame(
             Fit(HeaderLines(state, width, clock, header, keymap), width, header),
             Fit(body, width, bodyHeight),
@@ -202,6 +206,37 @@ public static class FrameBuilder
         }
 
         return chipCaps ? ChipCaps.Apply(frame) : frame;
+    }
+
+    // The keys the box on top lists itself, which the status line then does not repeat (#1164). A small terminal or a
+    // field dropdown draws no footer and a narrow footer drops chips: those keys stay on the status line.
+    private static HashSet<string> KeysInBox(
+        IReadOnlyList<StyledLine> body,
+        AppState state,
+        KeymapTable keymap,
+        bool dialogShown)
+    {
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+
+        if (state.Mode == InputMode.Confirm && dialogShown)
+        {
+            keys.Add(keymap.FindKeyLabel(InputMode.Confirm, ActionIds.ConfirmYes) ?? string.Empty);
+            keys.Add(keymap.FindKeyLabel(InputMode.Confirm, ActionIds.ConfirmNo) ?? string.Empty);
+        }
+        else if (SurfaceHints.Of(state, keymap) is { } surface)
+        {
+            var drawn = body.SelectMany(static line => line.Spans.Zip(line.Spans.Skip(1)))
+                .Where(static pair => pair.First.Role == TextRole.Key && pair.Second.Role == TextRole.Muted
+                    && !pair.First.Ground.HasFlag(SpanGround.Dim))
+                .Select(static pair => (pair.First.Text, pair.Second.Text.TrimEnd()))
+                .ToHashSet();
+
+            keys.UnionWith(surface.Chips
+                .Where(chip => drawn.Contains((chip.Key, $" {chip.Label}")))
+                .Select(static chip => chip.Key));
+        }
+
+        return keys;
     }
 
     // The dropdown under a Details field, the create form's panes, or the small field form box.

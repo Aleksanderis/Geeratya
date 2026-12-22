@@ -21,4 +21,4 @@
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- NORMAL  Settings: a change applies at onc…  j/k/↓/↑ move  Enter keep  Esc close
+ NORMAL  Settings: a change applies at once and is saved                        

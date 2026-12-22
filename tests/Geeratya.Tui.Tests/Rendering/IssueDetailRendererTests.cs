@@ -521,7 +521,7 @@ public class IssueDetailRendererTests
         var frame = FrameBuilder.BuildStyled(asked, 120, 36, _keymap)!;
 
         Assert.Contains("CONFIRM", frame.StatusLine);
-        Assert.Contains("y/n", frame.StatusLine);
+        Assert.Contains(frame.Body, line => line.PlainText.Contains("n  Cancel", StringComparison.Ordinal));
         Assert.DoesNotContain("Ctrl-s", frame.StatusLine);
     }
 
@@ -532,7 +532,7 @@ public class IssueDetailRendererTests
 
         Assert.Contains(frame.Body, line => line.PlainText.Contains("Fix login redirect"));
         Assert.DoesNotContain(frame.Body, line => line.PlainText.Contains("Edit GCM-12"));
-        Assert.Contains("Ctrl-s", frame.StatusLine);
+        Assert.Single(frame.PlainLines(), line => line.Contains("Ctrl-s save", StringComparison.Ordinal));
         Assert.Contains("INSERT", frame.StatusLine);
     }
 

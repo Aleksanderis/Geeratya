@@ -213,7 +213,8 @@ public static class HelpOverlay
             return StyledLine.Of(row, indent == RowIndent ? TextRole.Muted : TextRole.Body);
         }
 
-        var keyEnd = text[0] == ':' ? text.Length : Math.Min(keyWidth, text.Length);
+        // A `:command` row is all key; `:` alone is the palette's key.
+        var keyEnd = text.Length > 1 && text[0] == ':' && text[1] != ' ' ? text.Length : Math.Min(keyWidth, text.Length);
 
         return new StyledLine(
         [

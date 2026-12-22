@@ -388,8 +388,8 @@ public class FieldChoiceContractTests
             // A filter that matches nothing leaves no row to choose: the status line says so by leaving Enter out.
             var hasRows = outcome.PopupRowIds.Length > 0;
 
-            Assert.Equal(hasRows, outcome.DrawnFooter.Contains("Enter choose", StringComparison.Ordinal));
-            Assert.Contains("Esc ", outcome.DrawnFooter, StringComparison.Ordinal);
+            Assert.Equal(hasRows, outcome.DrawnScreen.Contains("Enter choose", StringComparison.Ordinal));
+            Assert.Contains("Esc ", outcome.DrawnScreen, StringComparison.Ordinal);
         }
     }
 
@@ -562,7 +562,7 @@ public class FieldChoiceContractTests
             entry,
             RowsOf(state),
             FooterOf(state),
-            drawn[^1],
+            string.Join('\n', drawn),
             pickerIndex,
             focusAfterKey);
     }
@@ -782,7 +782,7 @@ public class FieldChoiceContractTests
         string Entry,
         string[] PopupRowIds,
         string[] Footer,
-        string DrawnFooter,
+        string DrawnScreen,
         int PickerIndex,
         int FocusAfterKey);
 }

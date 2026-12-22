@@ -21,4 +21,4 @@
 | | j/k/v/^ move   / filter   J/K scroll   Ctrl-j/k/v/^ group   Esc close    | |
 | +--------------------------------------------------------------------------+ |
 +------------------------------------------------------------------------------+
-[HELP]         j/k/v/^ move  / filter  J/K scroll  Ctrl-j/k/v/^ group  Esc close
+[HELP]                                                                          

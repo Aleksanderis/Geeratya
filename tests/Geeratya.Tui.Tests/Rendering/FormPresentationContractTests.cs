@@ -82,7 +82,7 @@ public class FormPresentationContractTests
         Assert.Contains(frame.Body, line => line.PlainText.Contains("Discard", StringComparison.Ordinal));
         Assert.Contains(frame.Body, line => line.PlainText.Contains("hellox", StringComparison.Ordinal));
         Assert.Contains("CONFIRM", frame.StatusLine);
-        Assert.Contains("y/n", frame.StatusLine);
+        Assert.Contains(frame.Body, line => line.PlainText.Contains("n  Cancel", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -130,6 +130,12 @@ public class FormPresentationContractTests
         }
     }
 
+    // The keys are in the box that lists them, else on the status line (#1164).
+    private static string Screen(StyledFrame frame)
+    {
+        return string.Join('\n', frame.PlainLines());
+    }
+
     [Theory]
     [InlineData("box")]
     [InlineData("create")]
@@ -139,30 +145,30 @@ public class FormPresentationContractTests
         var editing = Frame(Open(presentation, Field("hello")), 140, 36);
         var navigating = Frame(Keys(Open(presentation, Field("hello")), "Esc"), 140, 36);
 
-        Assert.Contains("Esc stop editing", editing.StatusLine, StringComparison.Ordinal);
-        Assert.Contains("Tab/Shift-Tab field", editing.StatusLine, StringComparison.Ordinal);
-        Assert.Contains("Esc cancel", navigating.StatusLine, StringComparison.Ordinal);
-        Assert.Contains("Enter edit", navigating.StatusLine, StringComparison.Ordinal);
-        Assert.Contains("Tab/Shift-Tab field", navigating.StatusLine, StringComparison.Ordinal);
+        Assert.Contains("Esc stop editing", Screen(editing), StringComparison.Ordinal);
+        Assert.Contains("Tab/Shift-Tab field", Screen(editing), StringComparison.Ordinal);
+        Assert.Contains("Esc cancel", Screen(navigating), StringComparison.Ordinal);
+        Assert.Contains("Enter edit", Screen(navigating), StringComparison.Ordinal);
+        Assert.Contains("Tab/Shift-Tab field", Screen(navigating), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void GivenTheDropdownAndTheInPlaceEdit_WhenDrawn_ThenTheStatusLineNamesTheirKeys()
+    public void GivenTheDropdownAndTheInPlaceEdit_WhenDrawn_ThenTheScreenNamesTheirKeys()
     {
         var choice = FormField.Create("priority", "Priority", FormFieldKind.Select, true, [new("1", "High")]);
         var dropdown = Frame(Open("dropdown", choice), 140, 36);
         var typed = Frame(Open("dropdown", Field("hello")), 140, 36);
         var inPlace = Frame(Open("in-place", Field("hello")), 140, 36);
 
-        Assert.Contains("Enter choose", dropdown.StatusLine, StringComparison.Ordinal);
-        Assert.Contains("Esc close", dropdown.StatusLine, StringComparison.Ordinal);
+        Assert.Contains("Enter choose", Screen(dropdown), StringComparison.Ordinal);
+        Assert.Contains("Esc close", Screen(dropdown), StringComparison.Ordinal);
 
         // A typed field in the dropdown (the Estimate) has no row to choose: Enter saves it.
-        Assert.Contains("Enter save", typed.StatusLine, StringComparison.Ordinal);
-        Assert.DoesNotContain("choose", typed.StatusLine, StringComparison.Ordinal);
-        Assert.Contains("Esc close", typed.StatusLine, StringComparison.Ordinal);
-        Assert.Contains("Ctrl-s save", inPlace.StatusLine, StringComparison.Ordinal);
-        Assert.Contains("Esc cancel", inPlace.StatusLine, StringComparison.Ordinal);
+        Assert.Contains("Enter save", Screen(typed), StringComparison.Ordinal);
+        Assert.DoesNotContain("choose", Screen(typed), StringComparison.Ordinal);
+        Assert.Contains("Esc close", Screen(typed), StringComparison.Ordinal);
+        Assert.Contains("Ctrl-s save", Screen(inPlace), StringComparison.Ordinal);
+        Assert.Contains("Esc cancel", Screen(inPlace), StringComparison.Ordinal);
     }
 
     [Theory]

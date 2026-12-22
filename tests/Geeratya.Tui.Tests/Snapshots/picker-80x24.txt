@@ -21,4 +21,4 @@
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- INSERT  Open a view            Up/Down move  Enter open in a new tab  Esc close
+ INSERT  Open a view                                                            

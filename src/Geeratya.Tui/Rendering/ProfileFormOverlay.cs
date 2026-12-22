@@ -333,7 +333,7 @@ public static class ProfileFormOverlay
         return [.. ConfirmDialog.Wrap(advice, contentWidth - 2).Select(row => StyledLine.Of(row, TextRole.Warning))];
     }
 
-    // How to get the token in and keep it, the keys from the keymap.
+    // How to get the token in, the keys from the keymap (saving is in the footer).
     private static StyledLine? HelpLine(KeymapTable keymap, string? storeProblem, int contentWidth)
     {
         if (storeProblem is not null)
@@ -343,13 +343,7 @@ public static class ProfileFormOverlay
 
         var key = keymap.FindKeyLabel(InputMode.Insert, ActionIds.EditorPaste);
         var paste = string.IsNullOrEmpty(key) ? TerminalPaste : $"{key}/{TerminalPaste}";
-        var chips = new[]
-        {
-            new HintChip(paste, HintLabels.PasteToken),
-            DialogFooter.Chip(keymap, InputMode.Insert, ActionIds.FormSubmit, HintLabels.Save),
-        };
-
-        return DialogFooter.Fitted(chips, contentWidth - 2);
+        return DialogFooter.Fitted([new HintChip(paste, HintLabels.PasteToken)], contentWidth - 2);
     }
 
     private static void MarkFields(List<OverlayRegion> regions, int top, int left, int boxWidth, int first, int area)

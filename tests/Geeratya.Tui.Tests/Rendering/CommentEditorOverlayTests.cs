@@ -41,7 +41,7 @@ public class CommentEditorOverlayTests
         Assert.Contains("Esc cancel", text);
         Assert.Contains("INSERT  Commenting on A-1", frame.StatusLine);
         Assert.StartsWith("INSERT  Commenting on A-1", frame.StatusLine.TrimStart());
-        Assert.EndsWith("Esc cancel", frame.StatusLine);
+        Assert.DoesNotContain("Esc", frame.StatusLine);
     }
 
     [Fact]
@@ -311,7 +311,7 @@ public class CommentEditorOverlayTests
 
         var text = string.Join('\n', frame.PlainLines());
 
-        Assert.Contains("CONFIRM  Confirm  (y/n)", frame.StatusLine);
+        Assert.Equal("CONFIRM  Confirm", frame.StatusLine.Trim());
         Assert.Contains("Discard the unsent comment text?", text);
         Assert.Contains("Comment on A-1", text);
         Assert.Contains("│ draft", text);

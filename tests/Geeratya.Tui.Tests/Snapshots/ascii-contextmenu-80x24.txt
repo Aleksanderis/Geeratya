@@ -21,4 +21,4 @@
 |                                                                              |
 |                                                                              |
 +------------------------------------------------------------------------------+
-[NORMAL] Actions                              Up/Down move  Enter run  Esc close
+[NORMAL] Actions                                                                

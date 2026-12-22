@@ -22,9 +22,9 @@ public class ConfirmNoticeTests
         Assert.Contains("Ship it", text, StringComparison.Ordinal);
         Assert.Contains("y  Close", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Cancel", text, StringComparison.Ordinal);
-        Assert.Contains("y close", text, StringComparison.Ordinal);
         Assert.DoesNotContain("n no", text, StringComparison.Ordinal);
-        Assert.Contains("Sprint goal  (y/n close)", frame.StatusLine, StringComparison.Ordinal);
+        Assert.Contains("HELP  Sprint goal", frame.StatusLine, StringComparison.Ordinal);
+        Assert.DoesNotContain("close", frame.StatusLine, StringComparison.Ordinal);
         Assert.DoesNotContain(frame.Regions, region => region.Target == MouseTarget.ConfirmNo);
     }
 

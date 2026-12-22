@@ -22,16 +22,18 @@ public static partial class StatusBar
     /// The status line for <paramref name="state"/>, exactly <paramref name="width"/> columns wide.
     /// <paramref name="now"/> is the clock the network word counts from (a rate-limit wait); without it the epoch is used.
     /// <paramref name="confirmDialogShown"/> says the Confirm dialog is drawn, so the line keeps only the short
-    /// <c>Confirm  (y/n)</c>; otherwise the question itself stays in the line.
+    /// <c>Confirm</c>; otherwise the question itself stays in the line, with the answer keys.
+    /// A hint of <paramref name="keysInBox"/> is drawn by the box on top, so the line leaves it out.
     /// </summary>
     public static string Render(
         AppState state,
         int width,
         KeymapTable keymap,
         DateTimeOffset? now = null,
-        bool confirmDialogShown = false)
+        bool confirmDialogShown = false,
+        IReadOnlySet<string>? keysInBox = null)
     {
-        return RenderStyled(state, width, keymap, now, confirmDialogShown).PlainText;
+        return RenderStyled(state, width, keymap, now, confirmDialogShown, keysInBox).PlainText;
     }
 
     /// <summary>
@@ -44,7 +46,8 @@ public static partial class StatusBar
         int width,
         KeymapTable keymap,
         DateTimeOffset? now = null,
-        bool confirmDialogShown = false)
+        bool confirmDialogShown = false,
+        IReadOnlySet<string>? keysInBox = null)
     {
         if (width <= 0)
         {
@@ -78,13 +81,13 @@ public static partial class StatusBar
 
         // The prompt of an overlay is cut to what the hints leave, so its room is the line without it.
         var room = width - TextWidth.Of(overlay ? Left(state, string.Empty) : left) - (overlay ? 1 : 0);
-        var hints = ShownHints(state, keymap, room - reserve);
+        var hints = ShownHints(state, keymap, room - reserve, keysInBox);
 
         // The global hints never give way to the view text: shrink the reserve until they fit again.
-        while (hints.Count == 0 && reserve > 0 && ShownHints(state, keymap, room).Count > 0)
+        while (hints.Count == 0 && reserve > 0 && ShownHints(state, keymap, room, keysInBox).Count > 0)
         {
             reserve--;
-            hints = ShownHints(state, keymap, room - reserve);
+            hints = ShownHints(state, keymap, room - reserve, keysInBox);
         }
 
         var hintWidth = HintBar.Width(hints);
@@ -181,7 +184,7 @@ public static partial class StatusBar
     {
         var used = HintBar.Width(hints.Global);
 
-        if (used == 0 || used + HintGap.Length > room)
+        if (used > 0 && used + HintGap.Length > room)
         {
             return [];
         }
@@ -190,7 +193,7 @@ public static partial class StatusBar
 
         foreach (var chip in hints.Screen)
         {
-            var next = used + chip.Width + HintGap.Length;
+            var next = used + chip.Width + (used > 0 ? HintGap.Length : 0);
 
             if (next + HintGap.Length > room)
             {
@@ -204,7 +207,11 @@ public static partial class StatusBar
         return [.. screen, .. hints.Global];
     }
 
-    private static IReadOnlyList<HintChip> ShownHints(AppState state, KeymapTable keymap, int room)
+    private static IReadOnlyList<HintChip> ShownHints(
+        AppState state,
+        KeymapTable keymap,
+        int room,
+        IReadOnlySet<string>? keysInBox)
     {
         if (state.Settings.StatusHints == HintLevel.Off)
         {
@@ -213,8 +220,28 @@ public static partial class StatusBar
 
         var hints = HintTexts(state, keymap);
 
+        if (keysInBox is { Count: > 0 })
+        {
+            hints = Without(hints, keysInBox);
+        }
+
         // Minimal thins the hints of a screen; an overlay keeps its keys.
         return Fit(SurfaceHints.Of(state, keymap) is null ? Leveled(hints, state) : hints, room);
+    }
+
+    // The hints the box does not draw. When it draws the way out, the write is the one a narrow line keeps.
+    private static HintList Without(HintList hints, IReadOnlySet<string> keysInBox)
+    {
+        var screen = hints.Screen.Where(chip => !keysInBox.Contains(chip.Key)).ToList();
+        var global = hints.Global.Where(chip => !keysInBox.Contains(chip.Key)).ToList();
+
+        if (global.Count == 0)
+        {
+            global = [.. screen.Where(static chip => chip.Label is HintLabels.Save or HintLabels.Create)];
+            screen = [.. screen.Except(global)];
+        }
+
+        return new HintList(screen, global);
     }
 
     /// <summary>Minimal keeps only the three global hints of Normal mode (<c>? help  : commands  q back</c>).</summary>

@@ -15,10 +15,10 @@
 │ │ ╭─ API token (hidden) * ────────────────────────────── not stored yet ─╮ │ │
 │ │ │ ************                                                         │ │ │
 │ │ ╰──────────────────────────────────────────────────────────────────────╯ │ │
-│ │ Ctrl-v/Ctrl-Shift-v paste token   Ctrl-s save                            │ │
+│ │ Ctrl-v/Ctrl-Shift-v paste token                                          │ │
 │ │ Test connection   Save   Cancel                                          │ │
 │ │ Tab/Shift-Tab field   Ctrl-s save   Alt-t test   Esc stop editing        │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- INSERT  API token (hidden)   Tab/Shift-Tab field  Ctrl-s save  Esc stop editing
+ INSERT  API token (hidden)                                                     
