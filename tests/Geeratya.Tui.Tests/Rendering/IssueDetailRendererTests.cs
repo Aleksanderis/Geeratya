@@ -865,6 +865,9 @@ public class IssueDetailRendererTests
 
         if (frame.RowMenuMarker is not { } marker)
         {
+            // Only a row filled with text has no room: an issue row and a Details field always have it.
+            Assert.False(NeedsMarker(state), $"{width}x{height}: no marker on {CursorText(state)}");
+
             return 0;
         }
 
@@ -888,6 +891,59 @@ public class IssueDetailRendererTests
         Assert.Equal(RowMenuMarker.Text, cells.Substring(marker.Left, marker.Width));
 
         return cells[selected..marker.Left].Contains("GCM-", StringComparison.Ordinal) ? 1 : 0;
+    }
+
+    private static bool NeedsMarker(AppState state)
+    {
+        var text = CursorText(state);
+
+        return text.StartsWith("│ GCM-", StringComparison.Ordinal)
+            || (Top(state).SideCursor is not null && !text.Contains("Attachments", StringComparison.Ordinal));
+    }
+
+    private static string CursorText(AppState state)
+    {
+        var top = Top(state);
+
+        return top.SideCursor is { } side
+            ? top.Document!.Side!.Lines[side].PlainText
+            : top.Document!.Lines[top.Cursor].PlainText;
+    }
+
+    private static DetailState Top(AppState state)
+    {
+        return state.Session.Tabs.First(tab => tab.Id == state.Session.Active).Detail[^1];
+    }
+
+    [Theory]
+    [InlineData(120, 36)]
+    [InlineData(80, 40)]
+    public void GivenTheCursorOnTheAttachmentsRowOfDetails_WhenBuilding_ThenTheRowIsHighlighted(int width, int height)
+    {
+        var state = LoadedEpic(width, height);
+        var onRow = false;
+
+        foreach (var keys in new[] { new[] { "Ctrl-l" }, [] })
+        {
+            var moved = Keys(state, keys);
+
+            for (var step = 0; step < 60 && !onRow; step++)
+            {
+                if (CursorText(moved).Contains("Attachments 2 ·", StringComparison.Ordinal))
+                {
+                    var frame = FrameBuilder.BuildStyled(moved, width, height, _keymap)!;
+
+                    Assert.Contains(
+                        frame.Body,
+                        line => line.Spans.Any(span => span.Role == TextRole.Selected && span.Text.Contains("Attachments")));
+                    onRow = true;
+                }
+
+                moved = _reducer.Reduce(moved, new KeyPressed("j")).State;
+            }
+        }
+
+        Assert.True(onRow);
     }
 
     // One char per terminal cell, so cell columns index into it.

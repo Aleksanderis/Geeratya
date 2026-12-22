@@ -48,12 +48,6 @@ public static class RowMenuMarker
                 continue;
             }
 
-            // Selected cells past the limit belong to another pane (the sidebar beside the cursor's one).
-            if (run.Start >= limit)
-            {
-                continue;
-            }
-
             var end = Math.Min(run.End, limit ?? run.End);
 
             if (end - run.Start < MinRowWidth)
@@ -253,7 +247,9 @@ public static class RowMenuMarker
 
     private static bool IsSelected(StyledSpan span)
     {
-        return span.Role == TextRole.Selected || (span.Ground & (SpanGround.Selection | SpanGround.Cursor)) != 0;
+        // A focused field block of the Details pane: its bar and the chips on its focused fill are selected too.
+        return span.Role is TextRole.Selected or TextRole.SelectionBar
+            || (span.Ground & (SpanGround.Selection | SpanGround.Cursor | SpanGround.ValueFocus)) != 0;
     }
 
     // The line with the cells [start, end) drawn as the marker, in the style of the span that holds the first of them;
