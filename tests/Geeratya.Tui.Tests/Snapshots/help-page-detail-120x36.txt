@@ -2,35 +2,35 @@
                                                                                                                         
 ╭─ Sample ─────────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
 │  Key T Sum╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮nee        │
-│  A-1 T Sum│   Issue detail │ Issue                                                                       │igned      │
-│           │   Global       │   <space>o   Open in browser                                                │           │
-│ ╭─────────│   All actions  │   <space>p   Open parent                                                    │─────────╮ │
-│ │ ╭─ A-1 ·│   Commands     │   <space>yy  Copy key                                                       │───────╮ │ │
-│ │ │ Summar│                │   <space>yu  Copy link                                                      │ition  │ │ │
-│ │ ╰───────│                │   <space>ys  Copy key and summary                                           │       │ │ │
-│ │ ╭─ Descr│                │   <space>ie  Edit title                                                     │       │ │ │
-│ │ │ Loadin│                │   <space>w   Assign  (<space>ia)                                            │       │ │ │
-│ │ │       │                │   <space>W   Assign to me  (<space>im)                                      │       │ │ │
-│ │ │       │                │   <space>ip  Change parent                                                  │       │ │ │
-│ │ │       │                │   <space>it  Change type                                                    │       │ │ │
-│ │ │       │                │   <space>c   Change status  (<space>is)                                     │       │ │ │
-│ │ │       │                │   <space>u   Create sub-task  (<space>iC)                                   │       │ │ │
+│  A-1 T Sum│   Basics       │ Move and switch                                                             │igned      │
+│           │   Issue detail │   j/k/↓/↑         Move                                                      │           │
+│ ╭─────────│   Global       │   h/l/←/→         Left and right                                            │─────────╮ │
+│ │ ╭─ A-1 ·│   All actions  │   gg/G            Go to the top, bottom                                     │───────╮ │ │
+│ │ │ Summar│   Commands     │   Enter           Open                                                      │ition  │ │ │
+│ │ ╰───────│                │   Esc/q           Back, close; q quits at the top                           │       │ │ │
+│ │ ╭─ Descr│                │   Ctrl-hjkl/←↓↑→  Switch pane                                               │       │ │ │
+│ │ │ Loadin│                │   Tab/Shift-Tab   Next, previous tab                                        │       │ │ │
 │ │ │       │                │                                                                             │       │ │ │
-│ │ │       │                │ Comment                                                                     │       │ │ │
-│ │ ╰───────│                │   <space>ma  Add comment                                                    │       │ │ │
-│ │ ╭─ Remot│                │   <space>me  Edit comment                                                   │       │ │ │
-│ │ │ Loadin│                │   <space>mr  Reply                                                          │       │ │ │
-│ │ ╰───────│                │   <space>mo  Reverse comment order                                          │       │ │ │
+│ │ │       │                │ Commands and help                                                           │       │ │ │
+│ │ │       │                │   :               Command palette                                           │       │ │ │
+│ │ │       │                │   <space>         Key menu                                                  │       │ │ │
+│ │ │       │                │   /               Search                                                    │       │ │ │
+│ │ │       │                │   ?               Toggle this help                                          │       │ │ │
+│ │ │       │                │                                                                             │       │ │ │
+│ │ ╰───────│                │                                                                             │       │ │ │
+│ │ ╭─ Remot│                │                                                                             │       │ │ │
+│ │ │ Loadin│                │                                                                             │       │ │ │
+│ │ ╰───────│                │                                                                             │       │ │ │
 │ │ ╭─ Comme│                │                                                                             │       │ │ │
-│ │ │ Loadin│                │ Selection                                                                   │       │ │ │
-│ │ │       │                │   v          Visual mode                                                    │       │ │ │
+│ │ │ Loadin│                │                                                                             │       │ │ │
 │ │ │       │                │                                                                             │       │ │ │
-│ │ │       │                │ Navigate                                                                    │       │ │ │
-│ │ ╰───────│                │   j          Move down  (Down)                                              │       │ │ │
-│ │         │                │   k          Move up  (Up)                                                  │       │ │ │
-│ │         │                │   gg         Go to the top  (Home)                                         ▼│       │ │ │
+│ │ │       │                │                                                                             │       │ │ │
+│ │ │       │                │                                                                             │       │ │ │
+│ │ ╰───────│                │                                                                             │       │ │ │
+│ │         │                │                                                                             │       │ │ │
+│ │         │                │                                                                             │       │ │ │
 │ │         ├──────────────────────────────────────────────────────────────────────────────────────────────┤       │ │ │
-│ │         │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │───────╯ │ │
+│ │         │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │───────╯ │ │
 │ ╰─────────╰──────────────────────────────────────────────────────────────────────────────────────────────╯─────────╯ │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

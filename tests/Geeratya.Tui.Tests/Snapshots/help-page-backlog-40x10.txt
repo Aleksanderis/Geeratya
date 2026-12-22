@@ -2,9 +2,9 @@
                                         
 ╭─ Sample ─────────────────── 1 issue ─╮
 │ ╭─ Help ───────────────────────────╮S│
-│ │   Backlog     │ Issue            │○│
-│ │   Global      │   <space>o       │ │
-│ │   All actions │         Open in ▼│ │
+│ │   Basics      │ Move and switch  │○│
+│ │   Backlog     │   j/k/↓/↑        │ │
+│ │   Global      │         Move    ▼│ │
 │ ╰──────────────────────────────────╯ │
 ╰──────────────────────────────────────╯
- HELP      j/k move  Tab page  Esc close
+ HELP            j/k/↓/↑ move  Esc close

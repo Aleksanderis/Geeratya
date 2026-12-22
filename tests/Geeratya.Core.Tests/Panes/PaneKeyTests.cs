@@ -30,6 +30,10 @@ public class PaneKeyTests
     [InlineData("Ctrl-w j", "description")]
     [InlineData("Ctrl-l", "details")]
     [InlineData("Ctrl-w l", "details")]
+    [InlineData("Ctrl-Down", "description")]
+    [InlineData("Ctrl-w Down", "description")]
+    [InlineData("Ctrl-Right", "details")]
+    [InlineData("Ctrl-w Right", "details")]
     public void GivenNormalMode_WhenAPaneKeyIsPressed_ThenTheFocusMoves(string keys, string expected)
     {
         var state = Press(WithPanes(), keys);
@@ -41,6 +45,8 @@ public class PaneKeyTests
     [InlineData("Ctrl-h")]
     [InlineData("Ctrl-Backspace")]
     [InlineData("Ctrl-w h")]
+    [InlineData("Ctrl-Left")]
+    [InlineData("Ctrl-w Left")]
     public void GivenFocusOnTheSidebar_WhenALeftKeyIsPressed_ThenFocusGoesLeft(string keys)
     {
         var state = Press(WithPanes(), "Ctrl-l");

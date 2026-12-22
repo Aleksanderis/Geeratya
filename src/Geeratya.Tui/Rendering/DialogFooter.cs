@@ -16,7 +16,9 @@ public static class DialogFooter
     /// <summary>The chip of <paramref name="action"/>, or null when it has no key in <paramref name="mode"/>.</summary>
     public static HintChip? Chip(KeymapTable keymap, InputMode mode, string action, string label)
     {
-        return keymap.FindKeyLabel(mode, action) is { Length: > 0 } key ? new HintChip(key, label) : null;
+        return ArrowKeys.Label(keymap, mode, compact: false, action) is { Length: > 0 } key
+            ? new HintChip(key, label)
+            : null;
     }
 
     /// <summary>
@@ -25,11 +27,9 @@ public static class DialogFooter
     /// </summary>
     public static HintChip? Pair(KeymapTable keymap, InputMode mode, string first, string second, string label)
     {
-        var keys = new[] { keymap.FindKeyLabel(mode, first), keymap.FindKeyLabel(mode, second) }
-            .Where(static key => key is { Length: > 0 })
-            .ToList();
-
-        return keys.Count == 0 ? null : new HintChip(string.Join('/', keys), label);
+        return ArrowKeys.Label(keymap, mode, compact: false, first, second) is { Length: > 0 } keys
+            ? new HintChip(keys, label)
+            : null;
     }
 
     /// <summary>

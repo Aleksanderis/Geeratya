@@ -57,7 +57,7 @@ public class ActionContextTests
     [Fact]
     public void GivenAKanbanBoard_WhenShowingTheColumnsPage_ThenNoSprintKeyIsListed()
     {
-        var state = StateOf(ViewSourceKind.Board, ViewLayout.Columns, kanban: true) with { Mode = InputMode.Help };
+        var state = StateOf(ViewSourceKind.Board, ViewLayout.Columns, kanban: true) with { Mode = InputMode.Help, HelpPage = 1 };
 
         var lines = HelpPages.Lines(state, _keymap);
 
@@ -68,7 +68,7 @@ public class ActionContextTests
     [Fact]
     public void GivenAScrumBacklog_WhenShowingItsPage_ThenTheSprintKeysAreListed()
     {
-        var state = StateOf(ViewSourceKind.ScrumBacklog, ViewLayout.List, kanban: false) with { Mode = InputMode.Help };
+        var state = StateOf(ViewSourceKind.ScrumBacklog, ViewLayout.List, kanban: false) with { Mode = InputMode.Help, HelpPage = 1 };
 
         var lines = HelpPages.Lines(state, _keymap);
 
@@ -80,7 +80,7 @@ public class ActionContextTests
     {
         var state = StateOf(ViewSourceKind.Jql, ViewLayout.List, kanban: false) with { Mode = InputMode.Help };
 
-        foreach (var page in new[] { 0, 1, 2 })
+        foreach (var page in new[] { 0, 1, 2, 3 })
         {
             var lines = HelpPages.Lines(state with { HelpPage = page }, _keymap).ToList();
             var headers = lines.Where(line => line.Length > 0 && !line.StartsWith(' ')).ToList();
@@ -99,7 +99,7 @@ public class ActionContextTests
     {
         var state = StateOf(ViewSourceKind.Board, ViewLayout.Columns, kanban: true) with { Mode = InputMode.Help };
 
-        var lines = HelpPages.Lines(state with { HelpPage = 2 }, _keymap);
+        var lines = HelpPages.Lines(state with { HelpPage = 3 }, _keymap);
 
         Assert.Contains(lines, line => line.Contains("Move to sprint"));
     }

@@ -47,9 +47,28 @@ public class HelpPageSnapshotTests
     }
 
     [Fact]
+    public void GivenAnEightyByTwentyFourFrame_WhenOpeningTheHelp_ThenTheBasicsFitWithoutScrolling()
+    {
+        var lines = FrameBuilder.Build(StateFor("list"), 80, 24, _keymap);
+
+        Assert.Contains(lines, line => line.Contains("Toggle this help"));
+        Assert.DoesNotContain(lines, line => line.Contains('▼'));
+    }
+
+    [Fact]
+    public void GivenAPageWithGroups_WhenDrawn_ThenTheHeadersHaveTheirOwnRoleAndTheKeysKeepTheKeyRole()
+    {
+        var frame = FrameBuilder.BuildStyled(StateFor("list"), 80, 24, _keymap)!;
+        var spans = frame.Body.SelectMany(line => line.Spans).ToList();
+
+        Assert.Contains(spans, span => span.Role == TextRole.GroupHeading && span.Text.Trim() == "Commands and help");
+        Assert.Contains(spans, span => span.Role == TextRole.Key && span.Text.Trim() == "Ctrl-hjkl/←↓↑→");
+    }
+
+    [Fact]
     public void GivenAKeptFilter_WhenShowingTheAllActionsPage_ThenItMatchesTheSnapshot()
     {
-        var state = StateFor("list") with { HelpPage = 2, HelpFilter = "tab" };
+        var state = StateFor("list") with { HelpPage = 3, HelpFilter = "tab" };
 
         AssertSnapshot("help-page-filter-80x24.txt", FrameBuilder.Build(state, 80, 24, _keymap));
     }
@@ -67,7 +86,7 @@ public class HelpPageSnapshotTests
     [Fact]
     public void GivenALongRow_WhenShowingAPageAt80Columns_ThenItWrapsAndNothingIsCut()
     {
-        var lines = FrameBuilder.Build(StateFor("list") with { HelpPage = 3, HelpFilter = "profile" }, 80, 30, _keymap);
+        var lines = FrameBuilder.Build(StateFor("list") with { HelpPage = 4, HelpFilter = "profile" }, 80, 30, _keymap);
 
         Assert.Contains(lines, line => line.Contains("a profile"));
         Assert.Contains(lines, line => line.Contains("check"));
@@ -146,13 +165,13 @@ public class HelpPageSnapshotTests
         var state = StateFor("list");
         var frame = FrameBuilder.BuildStyled(state, 80, 24, _keymap)!;
         var region = frame.Regions.Single(
-            candidate => candidate.Target == MouseTarget.HelpPage && candidate.Index == 2);
+            candidate => candidate.Target == MouseTarget.HelpPage && candidate.Index == 3);
         var context = MouseContext.From(state, 80, 24, FrameBuilder.HeaderRows, _now, frame.Regions);
 
         var commands = MouseResolver.Resolve(context, region.Left, region.Top, MouseGesture.Click, _now);
         var shown = new AppReducer(_keymap).Reduce(state, commands.Single()).State;
 
-        Assert.Equal(2, shown.HelpPage);
+        Assert.Equal(3, shown.HelpPage);
         Assert.Equal(HelpPages.AllName, HelpPages.Names(shown, _keymap)[shown.HelpPage]);
     }
 

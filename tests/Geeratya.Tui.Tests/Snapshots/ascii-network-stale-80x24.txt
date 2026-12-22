@@ -21,4 +21,4 @@
 |                                                                              |
 |                                                                              |
 +------------------------------------------------------------------------------+
-[NORMAL] stale                  j/k move  Enter open  ? help  : commands  q back
+[NORMAL] stale              j/k/v/^ move  Enter open  ? help  : commands  q back

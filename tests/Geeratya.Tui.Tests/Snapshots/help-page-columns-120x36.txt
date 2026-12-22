@@ -2,35 +2,35 @@
                                                                                                                         
 ╭─ Issues 1 ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ┏━━━━━━━━━╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮━━━━━━━━━┓ │
-│ ┃ Summary │   Columns     │ Issue                                                                        │         ┃ │
-│ ┃         │   Global      │   <space>o   Open in browser                                                 │         ┃ │
-│ ┃ A-1  Tas│   All actions │   <space>yy  Copy key                                                        │    [--] ┃ │
-│ ┗━━━━━━━━━│   Commands    │   <space>yu  Copy link                                                       │━━━━━━━━━┛ │
-│           │               │   <space>ys  Copy key and summary                                            │           │
-│           │               │   <space>ie  Edit title                                                      │           │
-│           │               │   <space>w   Assign  (<space>ia)                                             │           │
-│           │               │   <space>W   Assign to me  (<space>im)                                       │           │
-│           │               │   <space>ip  Change parent                                                   │           │
-│           │               │   <space>it  Change type                                                     │           │
-│           │               │   <space>c   Change status  (<space>is)                                      │           │
-│           │               │   Alt-l      Move to next column                                             │           │
-│           │               │   Alt-h      Move to previous column                                         │           │
-│           │               │   <space>u   Create sub-task  (<space>iC)                                    │           │
-│           │               │   <space>sm  Move to sprint                                                  │           │
-│           │               │   <space>sb  Move to backlog                                                 │           │
+│ ┃ Summary │   Basics      │ Move and switch                                                              │         ┃ │
+│ ┃         │   Columns     │   j/k/↓/↑         Move                                                       │         ┃ │
+│ ┃ A-1  Tas│   Global      │   h/l/←/→         Left and right                                             │    [--] ┃ │
+│ ┗━━━━━━━━━│   All actions │   gg/G            Go to the top, bottom                                      │━━━━━━━━━┛ │
+│           │   Commands    │   Enter           Open                                                       │           │
+│           │               │   Esc/q           Back, close; q quits at the top                            │           │
+│           │               │   Ctrl-hjkl/←↓↑→  Switch pane                                                │           │
+│           │               │   Tab/Shift-Tab   Next, previous tab                                         │           │
 │           │               │                                                                              │           │
-│           │               │ Rank                                                                         │           │
-│           │               │   Alt-k      Rank up                                                         │           │
-│           │               │   Alt-j      Rank down                                                       │           │
+│           │               │ Commands and help                                                            │           │
+│           │               │   :               Command palette                                            │           │
+│           │               │   <space>         Key menu                                                   │           │
+│           │               │   /               Search                                                     │           │
+│           │               │   ?               Toggle this help                                           │           │
 │           │               │                                                                              │           │
-│           │               │ Selection                                                                    │           │
-│           │               │   Alt-m      Mark row                                                        │           │
 │           │               │                                                                              │           │
-│           │               │ View                                                                         │           │
-│           │               │   <space>l   Toggle list or columns                                          │           │
-│           │               │   <space>vf  Cycle quick filter                                             ▼│           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
+│           │               │                                                                              │           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

@@ -2,9 +2,9 @@
                                         
 +- Geeratya ---------------------------+
 | +- Help ---------------------------+ |
-| |   Global      | Issue            | |
-| |   All actions |   <space>ic      | |
-| |   Commands    |         Create  v| |
+| |   Basics      | Move and switch  | |
+| |   Global      |   j/k/v/^        | |
+| |   All actions |         Move    v| |
 | +----------------------------------+ |
 +--------------------------------------+
-[HELP]     j/k move  Tab page  Esc close
+[HELP]           j/k/v/^ move  Esc close

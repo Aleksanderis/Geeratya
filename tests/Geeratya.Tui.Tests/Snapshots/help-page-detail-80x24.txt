@@ -2,23 +2,23 @@
                                                                                 
 ╭─ A-1 · Task ─────────────────────────────────────────────────────────────────╮
 │ ╭─ Help ───────────────────────────────────────────────────────────────────╮ │
-╰─│   Issue detail │ Issue                                                   │─╯
-╭─│   Global       │   <space>o   Open in browser                            │─╮
-│ │   All actions  │   <space>p   Open parent                                │ │
-│ │   Commands     │   <space>yy  Copy key                                   │ │
-│ │                │   <space>yu  Copy link                                  │ │
-│ │                │   <space>ys  Copy key and summary                       │ │
-│ │                │   <space>ie  Edit title                                 │ │
-│ │                │   <space>w   Assign  (<space>ia)                        │ │
-│ │                │   <space>W   Assign to me  (<space>im)                  │ │
-╰─│                │   <space>ip  Change parent                              │─╯
-╭─│                │   <space>it  Change type                                │─╮
-│ │                │   <space>c   Change status  (<space>is)                 │ │
-╰─│                │   <space>u   Create sub-task  (<space>iC)               │─╯
-╭─│                │                                                         │─╮
-│ │                │ Comment                                                ▼│ │
+╰─│   Basics       │ Move and switch                                         │─╯
+╭─│   Issue detail │   j/k/↓/↑         Move                                  │─╮
+│ │   Global       │   h/l/←/→         Left and right                        │ │
+│ │   All actions  │   gg/G            Go to the top, bottom                 │ │
+│ │   Commands     │   Enter           Open                                  │ │
+│ │                │   Esc/q           Back, close; q quits at the top       │ │
+│ │                │   Ctrl-hjkl/←↓↑→  Switch pane                           │ │
+│ │                │   Tab/Shift-Tab   Next, previous tab                    │ │
+│ │                │                                                         │ │
+╰─│                │ Commands and help                                       │─╯
+╭─│                │   :               Command palette                       │─╮
+│ │                │   <space>         Key menu                              │ │
+╰─│                │   /               Search                                │─╯
+╭─│                │   ?               Toggle this help                      │─╮
+│ │                │                                                         │ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
-│ │ j/k move   Tab page   / filter   J/K scroll   Esc close                  │ │
+│ │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close    │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- HELP                        j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP          j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

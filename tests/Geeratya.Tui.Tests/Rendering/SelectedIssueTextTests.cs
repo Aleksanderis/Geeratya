@@ -91,6 +91,7 @@ public class SelectedIssueTextTests
     }
 
     [Theory]
+    [InlineData(160)]
     [InlineData(120)]
     [InlineData(80)]
     [InlineData(40)]
@@ -101,7 +102,7 @@ public class SelectedIssueTextTests
         Assert.Equal(width, line.Length);
         Assert.EndsWith(GlobalHints, line);
 
-        if (width >= 120)
+        if (width >= 160)
         {
             Assert.Contains("A-5 Status", line);
         }
@@ -112,7 +113,7 @@ public class SelectedIssueTextTests
     {
         var line = StatusBar.Render(ActiveOf(BoardTab("A-2")), 80, _keymap);
 
-        Assert.Contains("h/l column  j/k card", line);
+        Assert.Contains("h/l/←/→ column", line);
         Assert.EndsWith(GlobalHints, line);
         Assert.Equal(80, line.Length);
     }
@@ -125,7 +126,7 @@ public class SelectedIssueTextTests
 
         Assert.Contains("A-2 Status", line);
         Assert.Contains("<space>l list", line);
-        Assert.Contains("h/l column  j/k card", withoutPosition);
+        Assert.Contains("h/l/←/→ column  j/k/↓/↑ card", withoutPosition);
     }
 
     [Fact]

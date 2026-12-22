@@ -21,7 +21,7 @@ public class DialogFooterScreensTests
     {
         var text = Text(AppState.Initial with { Mode = InputMode.Help }, 100, 30);
 
-        Assert.Contains("j/k move   Tab page   / filter   J/K scroll   Esc close", text, StringComparison.Ordinal);
+        Assert.Contains("j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class DialogFooterScreensTests
     {
         var text = Text(AppState.Initial with { Mode = InputMode.Help }, 100, 12);
 
-        Assert.DoesNotContain("Tab page   / filter", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("/ filter   J/K", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -37,8 +37,8 @@ public class DialogFooterScreensTests
     {
         var text = Text(StatusMessages.OpenHistory(AppState.Initial with { Mode = InputMode.Help }), 100, 24);
 
-        Assert.Contains("j/k scroll   Esc close", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("Tab page   / filter", text, StringComparison.Ordinal);
+        Assert.Contains("j/k/↓/↑ scroll   Esc close", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("/ filter   J/K", text, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -2,10 +2,10 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Global      │   <space>sc  Complete sprint                                                ▲│           │
-│           │   All actions │   <space>sg  Show goal                                                       │           │
-│           │   Commands    │                                                                              │           │
-│           │               │ Tabs                                                                         │           │
+│           │   Basics      │   <space>sc  Complete sprint                                                ▲│           │
+│           │   Global      │   <space>sg  Show goal                                                       │           │
+│           │   All actions │                                                                              │           │
+│           │   Commands    │ Tabs                                                                         │           │
 │           │               │   Tab        Next tab  (gt, L)                                               │           │
 │           │               │   Shift-Tab  Previous tab  (gT, H)                                           │           │
 │           │               │   Ctrl-^     Previously active tab  (<space><Tab>)                           │           │
@@ -24,13 +24,13 @@
 │           │               │   Ctrl-w r   Rename tab                                                      │           │
 │           │               │                                                                              │           │
 │           │               │ Navigate                                                                     │           │
-│           │               │   j          Move down  (Down)                                               │           │
-│           │               │   k          Move up  (Up)                                                   │           │
-│           │               │   h          Move left  (Left)                                               │           │
-│           │               │   l          Move right  (Right)                                             │           │
+│           │               │   j/↓        Move down                                                       │           │
+│           │               │   k/↑        Move up                                                         │           │
+│           │               │   h/←        Move left                                                       │           │
+│           │               │   l/→        Move right                                                      │           │
 │           │               │   gg         Go to the top  (Home)                                          ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k move   Tab page   / filter   J/K scroll   Esc close                                      │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- HELP                                                                j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP                                                  j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

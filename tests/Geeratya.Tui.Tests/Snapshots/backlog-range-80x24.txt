@@ -21,4 +21,4 @@
 │                                                                              │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- VISUAL  3 selected             j/k move  Enter open  ? help  : commands  q back
+ VISUAL  3 selected         j/k/↓/↑ move  Enter open  ? help  : commands  q back

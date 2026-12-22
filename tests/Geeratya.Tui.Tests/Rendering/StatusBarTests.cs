@@ -20,7 +20,7 @@ public class StatusBarTests
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();
 
     private static readonly string[] _columnsHints =
-        ["h/l column", "j/k card", "Enter open", "<space>l list", "<space>o browser"];
+        ["h/l/←/→ column", "j/k/↓/↑ card", "Enter open", "<space>l list", "<space>o browser"];
 
     [Fact]
     public void GivenVisualModeOrMarks_WhenRenderingTheStatusLine_ThenTheBadgeAndTheCountShow()
@@ -200,8 +200,8 @@ public class StatusBarTests
     {
         var line = StatusBar.Render(AppState.Initial with { Mode = InputMode.Help }, 80, _keymap);
 
-        Assert.Contains("j/k move", line);
-        Assert.Contains("Tab page", line);
+        Assert.Contains("j/k/↓/↑ move", line);
+        Assert.Contains("Ctrl-j/k/↓/↑ group", line);
         Assert.Contains("/ filter", line);
     }
 
@@ -286,7 +286,7 @@ public class StatusBarTests
     {
         var line = StatusBar.Render(With(ViewLayout.Columns), 150, _keymap);
 
-        Assert.Contains("h/l column  j/k card  Enter open  <space>l list  <space>o browser", line);
+        Assert.Contains("h/l/←/→ column  j/k/↓/↑ card  Enter open  <space>l list  <space>o browser", line);
         Assert.EndsWith("? help  : commands  q back", line);
         Assert.Equal(150, line.Length);
     }
@@ -309,7 +309,7 @@ public class StatusBarTests
         var full = With(ViewLayout.Columns);
         var minimal = full with { Settings = new AppSettings(StatusHints: HintLevel.Minimal) };
 
-        Assert.Contains("h/l column", StatusBar.Render(full, 120, _keymap));
+        Assert.Contains("h/l/←/→ column", StatusBar.Render(full, 140, _keymap));
 
         var line = StatusBar.Render(minimal, 120, _keymap);
 
@@ -363,7 +363,7 @@ public class StatusBarTests
     {
         var line = StatusBar.Render(With(ViewLayout.List, source: ViewSourceKind.Jql), 120, _keymap);
 
-        Assert.Contains("j/k move  Enter open  <space>o browser", line);
+        Assert.Contains("j/k/↓/↑ move  Enter open  <space>o browser", line);
         Assert.DoesNotContain("columns", line);
     }
 
@@ -391,7 +391,7 @@ public class StatusBarTests
     [Fact]
     public void GivenListLayoutOnABoard_WhenRendering_ThenTheColumnsSwitchIsOffered()
     {
-        var line = StatusBar.Render(With(ViewLayout.List, source: ViewSourceKind.Board), 120, _keymap);
+        var line = StatusBar.Render(With(ViewLayout.List, source: ViewSourceKind.Board), 140, _keymap);
 
         Assert.Contains("<space>l columns", line);
     }
@@ -421,7 +421,7 @@ public class StatusBarTests
 
         var line = StatusBar.Render(state, 150, _keymap);
 
-        Assert.Contains("j/k field  Enter edit/open  Esc back  <space>o browser  <space>p parent", line);
+        Assert.Contains("j/k/↓/↑ field  Enter edit/open  Esc back  <space>o browser  <space>p parent", line);
         Assert.DoesNotContain("card", line);
     }
 
@@ -439,7 +439,7 @@ public class StatusBarTests
     {
         var hints = StatusBar.ScreenHintsFor(HintScope.Detail, _keymap);
 
-        Assert.Contains("Ctrl-j/Ctrl-k pane", hints);
+        Assert.Contains("Ctrl-j/k/↓/↑ pane", hints);
         Assert.DoesNotContain(hints, hint => hint.Contains("]]"));
     }
 
@@ -451,7 +451,7 @@ public class StatusBarTests
         var zoomed = StatusBar.ScreenHintsFor(HintScope.DetailZoomed, _keymap);
 
         Assert.Contains("<space>z unzoom", zoomed);
-        Assert.Contains("Ctrl-l/Ctrl-h section", zoomed);
+        Assert.Contains("Ctrl-h/l/←/→ section", zoomed);
         Assert.DoesNotContain("<space>z zoom", zoomed);
     }
 

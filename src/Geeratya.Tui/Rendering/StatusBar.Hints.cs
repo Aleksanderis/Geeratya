@@ -55,7 +55,7 @@ public static partial class StatusBar
         new(InputMode.Normal, ActionIds.NavigateDown, "field", HintScope.DetailZoomed, ActionIds.NavigateUp),
         new(InputMode.Normal, ActionIds.ItemOpen, "edit/open", HintScope.DetailZoomed),
         new(InputMode.Normal, ActionIds.PaneZoom, "unzoom", HintScope.DetailZoomed),
-        new(InputMode.Normal, ActionIds.PaneFocusRight, "section", HintScope.DetailZoomed, ActionIds.PaneFocusLeft),
+        new(InputMode.Normal, ActionIds.PaneFocusLeft, "section", HintScope.DetailZoomed, ActionIds.PaneFocusRight),
         new(InputMode.Normal, ActionIds.IssueOpenInBrowser, "browser", HintScope.DetailZoomed),
         new(InputMode.Normal, ActionIds.Cancel, "back", HintScope.DetailZoomed),
     ];
@@ -186,19 +186,18 @@ public static partial class StatusBar
     }
 
     /// <summary>
-    /// The key text of a hint: the first key of its action, or <c>j/k</c> of two for a pair; null when unbound.
+    /// The key text of a hint: the first key of its action, or <c>j/k/↓/↑</c> of two for a pair, arrow twins named
+    /// (<see cref="ArrowKeys"/>); null when unbound.
     /// </summary>
     private static string? KeysOf(StatusHint hint, InputMode mode, KeymapTable keymap)
     {
-        var keys = KeyNotation.Display(keymap.FindKeys(mode, hint.ActionId));
-
-        if (keys is null || hint.SecondActionId is null)
+        if (hint.SecondActionId is not { } second)
         {
-            return keys;
+            return ArrowKeys.Label(keymap, mode, compact: false, hint.ActionId);
         }
 
-        var second = KeyNotation.Display(keymap.FindKeys(mode, hint.SecondActionId));
+        var both = keymap.FindKeys(mode, hint.ActionId) is not null && keymap.FindKeys(mode, second) is not null;
 
-        return second is null ? null : $"{keys}/{second}";
+        return both ? ArrowKeys.Label(keymap, mode, compact: false, hint.ActionId, second) : null;
     }
 }

@@ -28,9 +28,7 @@ public static class HelpOverlay
     private const int TopGap = 1;
     private const int BottomGap = 1;
     private const int MenuGap = 1;
-    private const int ContinuationIndent = 13;
     private const int RowIndent = 2;
-    private const int KeyColumn = 10;
     private const int FooterRows = 2;
     private const int FooterMinimumBox = 12;
 
@@ -81,9 +79,10 @@ public static class HelpOverlay
         var menuCells = Math.Min(names.Max(DisplayWidth.Of) + ActiveMark.Length, Math.Max(1, inner / 2));
         var pageWidth = Math.Max(0, inner - menuCells - MenuGap - Divider.Length - MenuGap);
         var first = ListCursor.FirstVisible(current, names.Count, rows);
+        var keyWidth = HelpPages.KeyWidth(state, keymap);
         var wrapped = HelpPages.Lines(state, keymap)
             .Skip(state.HelpScroll)
-            .SelectMany(line => Wrap(line, pageWidth))
+            .SelectMany(line => Wrap(line, pageWidth, RowIndent + keyWidth + 1))
             .ToList();
         var page = wrapped.Take(rows).ToList();
         var total = state.HelpScroll + wrapped.Count;
@@ -93,7 +92,7 @@ public static class HelpOverlay
         {
             var index = first + row;
             var menu = MenuRow(names, index, current, menuCells);
-            var text = row < page.Count ? PageRow(page[row]) : StyledLine.Empty;
+            var text = row < page.Count ? PageRow(page[row], keyWidth) : StyledLine.Empty;
             var spans = new List<StyledSpan>(menu.Spans)
             {
                 new(new string(' ', MenuGap), TextRole.Body),
@@ -169,10 +168,10 @@ public static class HelpOverlay
     /// A page row cut into rows of at most <paramref name="width"/> columns at spaces; the continuation rows are
     /// indented under the title of the row, so nothing is lost at 80 columns.
     /// </summary>
-    private static List<string> Wrap(string text, int width)
+    private static List<string> Wrap(string text, int width, int continuationIndent)
     {
         var rows = new List<string>();
-        var indent = new string(' ', Math.Min(ContinuationIndent, Math.Max(0, width / 2)));
+        var indent = new string(' ', Math.Min(continuationIndent, Math.Max(0, width / 2)));
         var rest = text;
 
         while (width > 0 && TextWidth.Of(rest) > width)
@@ -191,19 +190,19 @@ public static class HelpOverlay
     }
 
     /// <summary>
-    /// A page row in the colours of the which-key popup: a group name is a heading, the key column of an action row
+    /// A page row in the colours of the which-key popup: a group name is a group heading, the key column of an action row
     /// and a <c>:command</c> are key-coloured, the rest is body text.
     /// </summary>
-    private static StyledLine PageRow(string row)
+    private static StyledLine PageRow(string row, int keyWidth)
     {
         if (row.Length == 0)
         {
             return StyledLine.Empty;
         }
 
-        if (row[0] != ' ')
+        if (HelpPages.IsHeader(row))
         {
-            return StyledLine.Of(row, TextRole.Heading);
+            return StyledLine.Of(row, TextRole.GroupHeading);
         }
 
         var text = row.TrimStart();
@@ -214,7 +213,7 @@ public static class HelpOverlay
             return StyledLine.Of(row, indent == RowIndent ? TextRole.Muted : TextRole.Body);
         }
 
-        var keyEnd = text[0] == ':' ? text.Length : Math.Min(KeyColumn, text.Length);
+        var keyEnd = text[0] == ':' ? text.Length : Math.Min(keyWidth, text.Length);
 
         return new StyledLine(
         [

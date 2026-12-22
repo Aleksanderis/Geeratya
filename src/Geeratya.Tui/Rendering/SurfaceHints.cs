@@ -102,7 +102,6 @@ public static class SurfaceHints
                 ActionIds.NavigateDown,
                 ActionIds.NavigateUp,
                 withPages ? HintLabels.Move : HintLabels.Scroll),
-            withPages ? DialogFooter.Chip(keymap, InputMode.Help, ActionIds.HelpPageNext, HintLabels.Page) : null,
             withPages ? DialogFooter.Chip(keymap, InputMode.Help, ActionIds.HelpFilter, HintLabels.Filter) : null,
             withPages
                 ? DialogFooter.Pair(
@@ -111,6 +110,14 @@ public static class SurfaceHints
                     ActionIds.HelpScrollDown,
                     ActionIds.HelpScrollUp,
                     HintLabels.Scroll)
+                : null,
+            withPages
+                ? DialogFooter.Pair(
+                    keymap,
+                    InputMode.Help,
+                    ActionIds.HelpGroupNext,
+                    ActionIds.HelpGroupPrevious,
+                    HintLabels.Group)
                 : null,
             DialogFooter.Chip(keymap, InputMode.Help, ActionIds.HelpClose, HintLabels.Close),
         ];

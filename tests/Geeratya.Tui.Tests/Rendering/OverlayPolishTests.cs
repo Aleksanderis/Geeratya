@@ -33,7 +33,7 @@ public class OverlayPolishTests
     [InlineData(3, "▲")]
     public void GivenTheHelpPage_WhenBuildingTheFrame_ThenTheRightColumnShowsTheHiddenRowMarkers(int scroll, string marker)
     {
-        var state = AppState.Initial with { Mode = InputMode.Help, HelpScroll = scroll };
+        var state = AppState.Initial with { Mode = InputMode.Help, HelpPage = 2, HelpScroll = scroll };
 
         var lines = FrameBuilder.Build(state, 80, 24, _keymap);
 

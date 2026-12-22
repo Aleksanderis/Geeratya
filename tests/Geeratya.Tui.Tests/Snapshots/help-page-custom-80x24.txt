@@ -2,8 +2,9 @@
                                                                                 
 ╭─ Sample ─────────────────────────────────────────────────────────── 1 issue ─╮
 │ ╭─ Help ───────────────────────────────────────────────────────────────────╮ │
-│ │   List        │   Unbound: q                                             │ │
-│ │   Global      │   Ctrl-q     Quit (app.quit)                             │ │
+│ │   Basics      │   Unbound: q                                             │ │
+│ │   List        │   Ctrl-q     Quit (app.quit)                             │ │
+│ │   Global      │                                                          │ │
 │ │   All actions │                                                          │ │
 │ │   Commands    │                                                          │ │
 │ │   Custom      │                                                          │ │
@@ -16,9 +17,8 @@
 │ │               │                                                          │ │
 │ │               │                                                          │ │
 │ │               │                                                          │ │
-│ │               │                                                          │ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
-│ │ j/k move   Tab page   / filter   J/K scroll   Esc close                  │ │
+│ │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close    │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
- HELP                        j/k move  Tab page  / filter  J/K scroll  Esc close
+ HELP          j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close

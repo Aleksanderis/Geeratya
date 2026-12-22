@@ -11,6 +11,7 @@ namespace Geeratya.Core.Help;
 /// </summary>
 public static class HelpPages
 {
+    public const string BasicsName = "Basics";
     public const string GlobalName = "Global";
     public const string AllName = "All actions";
     public const string CommandsName = "Commands";
@@ -22,12 +23,12 @@ public static class HelpPages
     private const string OthersSeparator = ", ";
 
     /// <summary>
-    /// The page names in order: the active layout (when a tab is open), Global, All actions, Commands, Custom (when
-    /// used).
+    /// The page names in order: Basics, the active layout (when a tab is open), Global, All actions, Commands, Custom
+    /// (when used).
     /// </summary>
     public static IReadOnlyList<string> Names(AppState state, KeymapTable keymap)
     {
-        var names = new List<string>();
+        var names = new List<string> { BasicsName };
 
         if (LayoutScope(state) is { } layout)
         {
@@ -74,6 +75,7 @@ public static class HelpPages
         var context = ActionContext.Of(state);
         var lines = name switch
         {
+            BasicsName => HelpBasics.Lines(keymap, filter),
             GlobalName => ActionLines(keymap, level, filter, row => row.Scope == ActionScope.Global && !row.ModalOnly),
             AllName => AllLines(keymap, level, filter),
             CommandsName => CommandLines(filter),
@@ -87,6 +89,18 @@ public static class HelpPages
         }
 
         return lines;
+    }
+
+    /// <summary>The key column of the shown page's rows.</summary>
+    public static int KeyWidth(AppState state, KeymapTable keymap)
+    {
+        return Names(state, keymap)[Current(state, keymap)] == BasicsName ? HelpBasics.KeyWidth : KeyColumnWidth;
+    }
+
+    /// <summary>True for a group header line of a page: rows are indented, headers are not.</summary>
+    public static bool IsHeader(string line)
+    {
+        return line.Length > 0 && line[0] != ' ';
     }
 
     /// <summary>
@@ -235,9 +249,9 @@ public static class HelpPages
 
         foreach (var definition in ActionCatalog.All)
         {
-            var keys = KeysOf(keymap, definition.Id);
+            var bound = KeysOf(keymap, definition.Id);
 
-            if (keys.Count == 0 || !ActionCatalog.IsShownAt(definition.Id, level))
+            if (bound.Count == 0 || !ActionCatalog.IsShownAt(definition.Id, level))
             {
                 continue;
             }
@@ -245,18 +259,20 @@ public static class HelpPages
             var modalOnly = ActionCatalog.IsModalOnly(definition.Id);
             var group = modalOnly ? DialogsGroup : ActionCatalog.GroupOf(definition.Id) ?? DialogsGroup;
 
-            rows.Add(new HelpRow(definition, keys, ActionCatalog.ScopeOf(definition.Id), modalOnly, group));
+            var shown = bound.Select(keys => KeyNotation.Display(keys)!).ToList();
+
+            rows.Add(new HelpRow(definition, WithArrows(bound), shown, ActionCatalog.ScopeOf(definition.Id), modalOnly, group));
         }
 
         return rows;
     }
 
-    // The Normal mode keys of the action, or every key it has when it is bound only in dialogs.
+    // The Normal mode keys of the action, or every key it has when it is bound only in dialogs (stored spelling).
     private static List<string> KeysOf(KeymapTable keymap, string action)
     {
         var normal = keymap.Bindings
             .Where(binding => binding.Mode == InputMode.Normal && binding.Action == action)
-            .Select(binding => KeyNotation.Display(binding.Keys))
+            .Select(binding => binding.Keys)
             .Distinct()
             .ToList();
 
@@ -265,18 +281,28 @@ public static class HelpPages
             return normal;
         }
 
+        return [.. keymap.Bindings.Where(binding => binding.Action == action).Select(binding => binding.Keys).Distinct()];
+    }
+
+    // The shown keys, an h j k l key and its bound arrow twin as one entry (j/↓).
+    private static List<string> WithArrows(List<string> keys)
+    {
+        var twins = keys.Select(ArrowKeys.TwinOf).Where(twin => twin is not null && keys.Contains(twin)).ToHashSet();
+
         return
         [
-            .. keymap.Bindings
-                .Where(binding => binding.Action == action)
-                .Select(binding => KeyNotation.Display(binding.Keys))
-                .Distinct(),
+            .. keys
+                .Where(key => !twins.Contains(key))
+                .Select(key => ArrowKeys.Merged(
+                    key,
+                    ArrowKeys.TwinOf(key) is { } twin && keys.Contains(twin) ? ArrowKeys.GlyphOf(key) : null)),
         ];
     }
 
     private sealed record HelpRow(
         ActionDefinition Definition,
         IReadOnlyList<string> Keys,
+        IReadOnlyList<string> BoundKeys,
         ActionScope Scope,
         bool ModalOnly,
         string Group)
@@ -303,7 +329,7 @@ public static class HelpPages
             return filter.Length == 0
                 || Definition.Title.Contains(filter, StringComparison.OrdinalIgnoreCase)
                 || Definition.Id.Contains(filter, StringComparison.OrdinalIgnoreCase)
-                || Keys.Any(keys => keys.Contains(filter, StringComparison.OrdinalIgnoreCase));
+                || Keys.Concat(BoundKeys).Any(keys => keys.Contains(filter, StringComparison.OrdinalIgnoreCase));
         }
     }
 }
