@@ -272,7 +272,9 @@ public class FooterContractTests
         foreach (var line in frame.Body)
         {
             var spans = line.Spans
-                .Where(static span => span.Text.Trim().Length > 0 && !IsWall(span.Text))
+                // Dimmed spans are the view behind the box, which may share the footer's line.
+                .Where(static span => span.Text.Trim().Length > 0 && !IsWall(span.Text)
+                    && !span.Ground.HasFlag(SpanGround.Dim))
                 .ToList();
 
             if (spans.Count < 2 || spans.Count % 2 != 0)

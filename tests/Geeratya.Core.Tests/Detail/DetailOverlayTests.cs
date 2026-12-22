@@ -24,12 +24,12 @@ public class DetailOverlayTests
     [Theory]
     [InlineData(64, 24, 0, 0, 64, 24, true)]
     [InlineData(99, 24, 0, 0, 99, 24, true)]
-    [InlineData(100, 24, 4, 5, 92, 17, false)]
-    [InlineData(120, 30, 4, 5, 112, 23, false)]
-    [InlineData(200, 40, 22, 5, 156, 33, false)]
+    [InlineData(100, 24, 4, 2, 92, 20, false)]
+    [InlineData(120, 34, 4, 2, 112, 30, false)]
+    [InlineData(200, 48, 4, 2, 192, 44, false)]
+    [InlineData(300, 90, 4, 2, 292, 86, false)]
     [InlineData(120, 9, 4, 2, 112, 5, false)]
-    [InlineData(120, 12, 4, 2, 112, 8, false)]
-    public void GivenATerminal_WhenPlacing_ThenTheOverlayIsCentredCappedAndFillsBelow100(
+    public void GivenATerminal_WhenPlacing_ThenTheOverlayTakesTheSpaceWithASmallMarginAndFillsBelow100(
         int width,
         int bodyHeight,
         int left,
@@ -49,11 +49,11 @@ public class DetailOverlayTests
     {
         var box = DetailOverlayGeometry.Place(120, 30);
 
-        Assert.True(box.Contains(2, 4));
+        Assert.True(box.Contains(2, 1));
         Assert.True(box.Contains(117, 28));
         Assert.False(box.Contains(1, 5));
         Assert.False(box.Contains(118, 5));
-        Assert.False(box.Contains(5, 3));
+        Assert.False(box.Contains(5, 0));
         Assert.False(box.Contains(5, 29));
     }
 
@@ -87,7 +87,7 @@ public class DetailOverlayTests
         var wide = _reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State;
         var opened = Open(wide);
 
-        Assert.Equal(DetailOverlayGeometry.MaxWidth - (2 * DetailOverlayGeometry.CardInsetColumns), Active(opened).Detail[^1].Document!.Width);
+        Assert.Equal(192, Active(opened).Detail[^1].Document!.Width);
     }
 
     [Fact]

@@ -108,7 +108,7 @@ public class DetailMouseTests
         var state = Opened();
         var context = MouseContext.From(state, Width, Height, Header, _now);
 
-        var commands = MouseResolver.Resolve(context, 0, Header + 5, MouseGesture.WheelDown, _now);
+        var commands = MouseResolver.Resolve(context, 0, Header + _box.Top, MouseGesture.WheelDown, _now);
 
         var wheeled = Assert.IsType<DetailWheeled>(Assert.Single(commands));
         var result = _reducer.Reduce(state, wheeled).State;

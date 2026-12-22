@@ -199,9 +199,9 @@ public sealed class IssueDetailRenderer : IBodyRenderer
             else if (index < side.Lines.Count - 1)
             {
                 var line = SideEdge(side.Lines[index], focused, false);
-                var inBlock = block is not null && index > block.Start && index < block.End;
+                var inBlock = block is not null && index >= block.Start && index < block.End;
 
-                lines.Add(inBlock ? FieldBlock.Focus(line, ascii) : line);
+                lines.Add(inBlock ? DetailsRow(line, index, block!, ascii) : line);
             }
             else
             {
@@ -374,13 +374,25 @@ public sealed class IssueDetailRenderer : IBodyRenderer
 
             if (filled)
             {
-                return index == block.Start ? drawn : FieldBlock.Focus(drawn, ascii);
+                return DetailsRow(drawn, index, block, ascii);
             }
 
             return FieldLine(drawn, index == block.Start, ascii);
         }
 
         return index == cursor ? CursorLine(Untinted(drawn)) : drawn;
+    }
+
+    // A row of the focused Details block: the label row stays, the value rows take the field focus. A block of one
+    // row (the attachments row) has no value row, so it is marked like any other cursor row.
+    private static StyledLine DetailsRow(StyledLine line, int index, LineBlock block, bool ascii)
+    {
+        if (block.End - block.Start == 1)
+        {
+            return CursorLine(line);
+        }
+
+        return index == block.Start ? line : FieldBlock.Focus(line, ascii);
     }
 
     /// <summary>A comment's header bar loses its tint under the cursor: the selection tint takes its place.</summary>

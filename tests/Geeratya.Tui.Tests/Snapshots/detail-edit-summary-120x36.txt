@@ -1,15 +1,12 @@
  1 JQL My open issues x   +                                                                  : commands   <space>g jump 
                                                                                                                         
 ╭─ My open issues ─────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
-│  Key    T Summary                                                                     Status         Assignee        │
-│  GCM-12 T Row summary                                                                 In Progress    Unassigned      │
-│                                                                                                                      │
 │ ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │
 │ │ ╭─ GCM-12 · Task ────────────────────────────────────────────────── editing ─╮ ╭─ Details ─────────────────────╮ │ │
 │ │ │ Fix login redirect                                                         │ │ Status  moves via transition  │ │ │
 │ │ │ Ctrl-s save   Esc cancel                                                   │ │  ● In Progress ▾              │ │ │
 │ │ ╰────────────────────────────────────────────────────────────────────────────╯ │                               │ │ │
-│ │ ╭─ Description ────────────────── 1-7 of 40 · za expand · (edit in browser) ─╮ │ Priority                      │ │ │
+│ │ ╭─ Description ────────────────── 1-8 of 40 · za expand · (edit in browser) ─╮ │ Priority                      │ │ │
 │ │ │ Heading one                                                               ▲│ │  ▲ High                       │ │ │
 │ │ │                                                                           █│ │                               │ │ │
 │ │ │ Heading three                                                             ░│ │ Assignee                      │ │ │
@@ -17,20 +14,23 @@
 │ │ │ Plain, bold, italic, struck, code, a link <https://example.com/page>,     ░│ │                               │ │ │
 │ │ │ emoji 😄 and unicode: żółć 日本語 🚀                                      ░│ │ Reporter                      │ │ │
 │ │ │ after break                                                               ░│ │   ON  Ola Nordmann            │ │ │
-│ │ │ … 33 more lines                                                           ▼│ │                               │ │ │
-│ │ ╰────────────────────────────────────────────────────────────────────────────╯ │ Labels                        │ │ │
-│ │ ╭─ Comments 3 ──────────────────────────────────────────────── oldest first ─╮ │   auth   bug-bash             │ │ │
-│ │ │ Jane Doe                                                           1 d ago │ │                               │ │ │
-│ │ │ Found it: the redirect target is dropped after the refresh.                │ │ Parent                        │ │ │
-│ │ │                                                                            │ │  GCM-17 Reporting overhaul    │ │ │
-│ │ │ 日本語の作者                                                       3 h ago │ │                               │ │ │
-│ │ │ 日本語のコメント。これは長い文章で、折り返しが必要になります。             │ │ Due None · Updated 2 h ago    │ │ │
+│ │ │                                                                           ░│ │                               │ │ │
+│ │ │ … 32 more lines                                                           ▼│ │ Labels                        │ │ │
+│ │ ╰────────────────────────────────────────────────────────────────────────────╯ │   auth   bug-bash             │ │ │
+│ │ ╭─ Comments 3 ──────────────────────────────────────────────── oldest first ─╮ │                               │ │ │
+│ │ │ Jane Doe                                                           1 d ago │ │ Parent                        │ │ │
+│ │ │ Found it: the redirect target is dropped after the refresh.                │ │  GCM-17 Reporting overhaul    │ │ │
+│ │ │                                                                            │ │                               │ │ │
+│ │ │ 日本語の作者                                                       3 h ago │ │ Due None · Updated 2 h ago    │ │ │
+│ │ │ 日本語のコメント。これは長い文章で、折り返しが必要になります。             │ │                               │ │ │
 │ │ │                                                                            │ │                               │ │ │
 │ │ │ Ola Nordmann                                                     5 min ago │ │                               │ │ │
 │ │ │ See also café and 😀 in the second paragraph, which is long enough to      │ │                               │ │ │
 │ │ │ wrap.                                                                      │ │                               │ │ │
 │ │ │                                                                            │ │                               │ │ │
-│ │ ╰────────────────────────────────────────────────────────────────────────────╯ ╰───────────────────────────────╯ │ │
+│ │ ╰────────────────────────────────────────────────────────────────────────────╯ │                               │ │ │
+│ │                                                                                │                               │ │ │
+│ │                                                                                ╰───────────────────────────────╯ │ │
 │ ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
  INSERT  Edit GCM-12 · Summary                                                                   Ctrl-s save  Esc cancel
