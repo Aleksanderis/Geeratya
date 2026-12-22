@@ -119,6 +119,47 @@ public sealed class TokenFileTests : IDisposable
         Assert.DoesNotContain(Token, exception.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task GivenAFileThatCannotBeRead_WhenSaving_ThenFailsAndTheOtherTokensStay()
+    {
+        // Permissions cannot be taken away on Windows, nor from root.
+        if (OperatingSystem.IsWindows() || Environment.IsPrivilegedProcess)
+        {
+            return;
+        }
+
+        var file = Create();
+        await file.SetAsync("one", Token, CancellationToken.None);
+        File.SetUnixFileMode(FilePath, UnixFileMode.None);
+
+        await Assert.ThrowsAsync<TokenFileException>(() => file.SetAsync("two", "second", CancellationToken.None));
+        File.SetUnixFileMode(FilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+
+        Assert.Equal(Token, await file.GetAsync("one", CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GivenALeftOverTemporaryFile_WhenSavingOrDeleting_ThenItIsRemoved(bool delete)
+    {
+        var file = Create();
+        await file.SetAsync("one", Token, CancellationToken.None);
+        var stray = $"{FilePath}.1.abc.tmp";
+        File.WriteAllText(stray, Token);
+
+        if (delete)
+        {
+            await file.DeleteAsync("one", CancellationToken.None);
+        }
+        else
+        {
+            await file.SetAsync("two", "second", CancellationToken.None);
+        }
+
+        Assert.False(File.Exists(stray));
+    }
+
     private TokenFile Create()
     {
         return new TokenFile(_directory, OperatingSystemKind.Linux);

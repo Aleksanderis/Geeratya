@@ -57,7 +57,7 @@ Where the token is kept: in the system's own secret store, with no extra program
 
 When the secret store cannot be used (no keyring, as on many servers and over SSH, or a locked or refused one), the profile form says why and offers **Keep the token in a file** (Linux and macOS): tick the box with `Alt-k` or a click, then save. The file is `tokens.json` in the state folder (`~/.local/state/geeratya/`, or under `XDG_STATE_HOME`), readable only by you but **not encrypted**. Nothing is written there unless you tick the box. You can instead set the environment variable `GEERATYA_TOKEN` (it works while exactly one profile exists) and save the profile with the Token field empty.
 
-The token is looked up in this order: secret store, `GEERATYA_TOKEN`, file. Saving a token to the secret store later removes the file copy, and removing a profile removes its token from both.
+The token is looked up in this order: secret store, `GEERATYA_TOKEN`, file. Saving a token to the secret store later removes the file copy, and removing a profile removes its token from both. A keyring that cannot be reached at that moment (for example over SSH) keeps its entry until you delete it with the desktop's password manager.
 
 #### Updating
 

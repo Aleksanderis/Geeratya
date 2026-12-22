@@ -222,6 +222,7 @@ public static class ProfileFormOverlay
             TokenSourceKind.SecretStore => ("stored", TextRole.StatusDone),
             TokenSourceKind.EnvironmentVariable => (TokenProvider.EnvironmentVariable, TextRole.Muted),
             TokenSourceKind.TokenFile => ("stored in a file", TextRole.StatusDone),
+            TokenSourceKind.TokenFileUnreadable => ("token file unreadable", TextRole.Warning),
             TokenSourceKind.Unavailable => ("secret store unavailable", TextRole.Warning),
             TokenSourceKind.None => ("not stored", TextRole.Warning),
             _ when form.IsEdit => ("checking...", TextRole.Muted),
@@ -237,7 +238,9 @@ public static class ProfileFormOverlay
 
         if (field == ProfileFormField.Token && form.Token.IsEmpty)
         {
-            var kept = form.IsEdit && token is not (TokenSourceKind.None or TokenSourceKind.Unavailable);
+            var missing = token is TokenSourceKind.None or TokenSourceKind.Unavailable
+                or TokenSourceKind.TokenFileUnreadable;
+            var kept = form.IsEdit && !missing;
             var placeholder = new StyledSpan(kept ? KeptText : EmptyText, TextRole.Muted);
             var caret = new StyledSpan(" ", TextRole.EditCaret);
 

@@ -234,7 +234,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Ctrl-a` | Add profile | `profile.add` | everyday |
 | `Ctrl-e` | Edit profile | `profile.edit` | everyday |
 | `Alt-t` | Test connection | `profile.test` | everyday |
-| `Alt-k` | Keep the token in a file | `profile.token-file` | everyday |
+| `Alt-k` | Keep token in file | `profile.token-file` | everyday |
 | `Tab` | Next field | `form.field-next` | everyday |
 | `Shift-Tab` | Previous field | `form.field-previous` | everyday |
 | `Ctrl-s` | Save | `form.submit` | everyday |

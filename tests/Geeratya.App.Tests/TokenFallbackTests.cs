@@ -256,6 +256,19 @@ public sealed class TokenFallbackTests : IDisposable
         Assert.Contains("keyring locked", tested.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task GivenADamagedTokenFile_WhenListingSources_ThenTheFileIsNamed()
+    {
+        var fixture = Create(new FakeSecretStore());
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "not json");
+
+        var outcome = await fixture.Handler.RunAsync(new LoadTokenSourcesEffect([_work]), CancellationToken.None);
+
+        var loaded = Assert.IsType<TokenSourcesLoaded>(outcome);
+        Assert.Equal(TokenSourceKind.TokenFileUnreadable, loaded.Sources[_work.CredentialKey]);
+    }
+
     private static AddProfileEffect Add(string token, bool keepInFile)
     {
         return new AddProfileEffect(_work, new SecretText(token), ProfileCatalog.Empty.With(_work))

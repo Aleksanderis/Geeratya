@@ -194,7 +194,7 @@ public static class ActionCatalog
         new(ActionIds.ProfileAdd, "Add profile"),
         new(ActionIds.ProfileEdit, "Edit profile"),
         new(ActionIds.ProfileTest, "Test connection"),
-        new(ActionIds.ProfileTokenFile, "Keep the token in a file"),
+        new(ActionIds.ProfileTokenFile, "Keep token in file"),
         new(ActionIds.ProfileRemove, "Remove profile"),
         new(ActionIds.PickerPrevious, "Previous row"),
         new(ActionIds.PickerNext, "Next row"),

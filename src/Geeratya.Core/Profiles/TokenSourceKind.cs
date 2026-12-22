@@ -17,4 +17,7 @@ public enum TokenSourceKind
 
     /// <summary>The unencrypted token file holds it.</summary>
     TokenFile,
+
+    /// <summary>The token file could not be read (damaged, or no permission), so the source is not known.</summary>
+    TokenFileUnreadable,
 }

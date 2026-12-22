@@ -267,6 +267,10 @@ public sealed partial class ProfileEffectHandler : ILocalEffectHandler
                 _ => TokenSourceKind.None,
             };
         }
+        catch (TokenFileException)
+        {
+            return TokenSourceKind.TokenFileUnreadable;
+        }
         catch (SecretStoreException)
         {
             return TokenSourceKind.Unavailable;

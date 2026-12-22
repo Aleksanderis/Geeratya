@@ -70,7 +70,15 @@ public sealed class TokenFile : ISecretStore
 
         lock (_lock)
         {
-            if (!IsAvailable || !File.Exists(_path))
+            if (!IsAvailable)
+            {
+                return Task.CompletedTask;
+            }
+
+            // A killed write leaves tokens in its temporary file.
+            AtomicFile.DeleteStrayTemporaries(_path);
+
+            if (!File.Exists(_path))
             {
                 return Task.CompletedTask;
             }
@@ -90,6 +98,33 @@ public sealed class TokenFile : ISecretStore
     {
         try
         {
+            return Parse();
+        }
+        catch (JsonException)
+        {
+            // The parser's message may quote the content, so it is not passed on.
+            throw new TokenFileException($"{_path} is damaged; paste the token again to rewrite it.");
+        }
+    }
+
+    // A damaged file holds no usable token any more, so saving one replaces it. A file that only cannot be read still
+    // holds the others, so that fails.
+    private Dictionary<string, string> LoadOrEmpty()
+    {
+        try
+        {
+            return Parse();
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    private Dictionary<string, string> Parse()
+    {
+        try
+        {
             if (!File.Exists(_path))
             {
                 return [];
@@ -99,27 +134,9 @@ public sealed class TokenFile : ISecretStore
 
             return JsonSerializer.Deserialize(text, TokenFileJsonContext.Default.DictionaryStringString) ?? [];
         }
-        catch (JsonException)
-        {
-            // The parser's message may quote the content, so it is not passed on.
-            throw new TokenFileException($"{_path} is damaged; paste the token again to rewrite it.");
-        }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             throw new TokenFileException($"{_path} cannot be read: {exception.Message}");
-        }
-    }
-
-    // A damaged file holds no usable token any more, so saving one replaces it.
-    private Dictionary<string, string> LoadOrEmpty()
-    {
-        try
-        {
-            return Load();
-        }
-        catch (TokenFileException)
-        {
-            return [];
         }
     }
 
@@ -127,6 +144,8 @@ public sealed class TokenFile : ISecretStore
     {
         try
         {
+            AtomicFile.DeleteStrayTemporaries(_path);
+
             if (tokens.Count == 0)
             {
                 File.Delete(_path);

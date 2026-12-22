@@ -125,7 +125,8 @@ public sealed partial class ProfileEffectHandler
         }
 
         // Found, or a store that could not be asked: either way nothing was changed.
-        if (found is TokenSourceKind.SecretStore or TokenSourceKind.Unavailable)
+        if (found is TokenSourceKind.SecretStore or TokenSourceKind.Unavailable
+            or TokenSourceKind.TokenFileUnreadable)
         {
             return new ProfilesChanged(update.Catalog, $"Updated profile {name}; the stored token is kept.");
         }

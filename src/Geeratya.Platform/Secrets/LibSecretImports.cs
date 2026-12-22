@@ -95,6 +95,9 @@ internal static partial class LibSecretImports
     [LibraryImport(Gio, EntryPoint = "g_dbus_connection_set_exit_on_close")]
     internal static partial void ConnectionSetExitOnClose(IntPtr connection, int exitOnClose);
 
+    [LibraryImport(Gio, EntryPoint = "g_dbus_connection_is_closed")]
+    internal static partial int ConnectionIsClosed(IntPtr connection);
+
     /// <summary>Drops a GLib log message: its default handler would write it over the terminal screen.</summary>
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     [SuppressMessage("Style", "IDE0060", Justification = "The signature of a GLib log handler.")]

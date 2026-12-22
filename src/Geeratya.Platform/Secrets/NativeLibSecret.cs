@@ -31,6 +31,9 @@ public sealed class NativeLibSecret : ILibSecret
     private const string SecretErrors = "secret-error";
     private const int DetailLength = 160;
 
+    private readonly Lock _busLock = new();
+    private IntPtr _bus;
+
     public LibSecretReply Lookup(string account, CancellationToken cancellationToken)
     {
         return Run(account, Find, cancellationToken);
@@ -47,7 +50,7 @@ public sealed class NativeLibSecret : ILibSecret
     }
 
     // Loads the libraries, connects to the secret service, builds the attributes and hands both to the operation.
-    private static LibSecretReply Run(
+    private LibSecretReply Run(
         string account,
         Func<Call, LibSecretReply> operation,
         CancellationToken cancellationToken)
@@ -85,18 +88,43 @@ public sealed class NativeLibSecret : ILibSecret
         LibSecretImports.LogSetDefaultHandler(&LibSecretImports.IgnoreLog, IntPtr.Zero);
     }
 
-    private static LibSecretReply Connect(string account, Func<Call, LibSecretReply> operation, IntPtr cancellable)
+    // Holds the session bus connection that libsecret shares for as long as the process runs: released, GLib would
+    // drop it and hand libsecret a new one that ends the whole process (SIGTERM) when the bus closes.
+    private bool HoldBus(IntPtr cancellable, out IntPtr error)
     {
-        var bus = LibSecretImports.BusGet(SessionBus, cancellable, out var error);
+        lock (_busLock)
+        {
+            error = IntPtr.Zero;
 
-        if (bus == IntPtr.Zero)
+            if (_bus != IntPtr.Zero && LibSecretImports.ConnectionIsClosed(_bus) == 0)
+            {
+                return true;
+            }
+
+            if (_bus != IntPtr.Zero)
+            {
+                LibSecretImports.ObjectUnref(_bus);
+            }
+
+            _bus = LibSecretImports.BusGet(SessionBus, cancellable, out error);
+
+            if (_bus == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            LibSecretImports.ConnectionSetExitOnClose(_bus, 0);
+
+            return true;
+        }
+    }
+
+    private LibSecretReply Connect(string account, Func<Call, LibSecretReply> operation, IntPtr cancellable)
+    {
+        if (!HoldBus(cancellable, out var error))
         {
             return NoService(error);
         }
-
-        // A closed session bus would otherwise end the whole process (GLib raises SIGTERM).
-        LibSecretImports.ConnectionSetExitOnClose(bus, 0);
-        LibSecretImports.ObjectUnref(bus);
 
         var service = LibSecretImports.ServiceGet(OpenSession, cancellable, out error);
 
