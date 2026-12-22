@@ -11,8 +11,7 @@ using Geeratya.Tui.Rendering;
 namespace Geeratya.Tui.Tests.Rendering;
 
 /// <summary>
-    The layout help page of each layout at the three snapshot sizes, plus a filtered page and the Custom page. To
-    /// refresh
+/// The layout help page of each layout at the three snapshot sizes, plus a filtered and the Custom page. To refresh
 /// after an intended change run the tests with <c>GEERATYA_UPDATE_SNAPSHOTS=1</c> and review the diff.
 /// </summary>
 public class HelpPageSnapshotTests
