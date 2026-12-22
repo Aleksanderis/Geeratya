@@ -259,7 +259,7 @@ public static class HelpPages
             var modalOnly = ActionCatalog.IsModalOnly(definition.Id);
             var group = modalOnly ? DialogsGroup : ActionCatalog.GroupOf(definition.Id) ?? DialogsGroup;
 
-            var shown = bound.Select(keys => KeyNotation.Display(keys)!).ToList();
+            var shown = bound.Select(keys => KeyNotation.Display(keys)).ToList();
 
             rows.Add(new HelpRow(definition, WithArrows(bound), shown, ActionCatalog.ScopeOf(definition.Id), modalOnly, group));
         }
