@@ -40,7 +40,7 @@ cat > "$work/deb-ctl/control" <<CTL
 Package: geeratya
 Version: $pkgver
 Depends: libc6, libssl3 | libssl3t64, zlib1g
-Recommends: libsecret-tools
+Recommends: libsecret-1-0
 Section: utils
 Priority: optional
 Architecture: $deb_arch
@@ -108,7 +108,7 @@ arch = $arch_arch
 license = MIT
 depend = openssl
 depend = zlib
-optdepend = libsecret: keep the API token in the secret store (secret-tool)
+optdepend = libsecret: keep the API token in the keyring
 INFO
 pkg="$out/geeratya-${version//-/_}-1-$arch_arch.pkg.tar.zst"
 rm -f "$pkg"

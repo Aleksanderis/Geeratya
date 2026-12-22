@@ -165,6 +165,55 @@ public class ProfileFormOverlaySnapshotTests
         Assert.Null(cancelled.State.Form);
     }
 
+    [Theory]
+    [InlineData(120, 36)]
+    [InlineData(80, 24)]
+    [InlineData(60, 16)]
+    public void GivenNoUsableStore_WhenBuildingTheFrame_ThenTheBoxOffersTheFileAndAClickTicksIt(int width, int height)
+    {
+        var state = Editing() with { SecretStoreProblem = "no keyring answers", TokenFileOffered = true };
+
+        var frame = FrameBuilder.BuildStyled(state, width, height, _keymap)!;
+        var box = Assert.Single(RegionProbe.Rows(frame, MouseTarget.ProfileTokenFile));
+        var ticked = RegionProbe.Click(state, frame, box.Region, MouseGesture.Click)!.State;
+        var after = FrameBuilder.Build(ticked, width, height, _keymap);
+
+        Assert.Contains("[ ] Keep the token in a file (not encrypted)  Alt-k", box.Text, StringComparison.Ordinal);
+        Assert.Contains(after, static line => line.Contains("[x] Keep the token", StringComparison.Ordinal));
+        Assert.Single(RegionProbe.Rows(frame, MouseTarget.ProfileSaveButton));
+    }
+
+    [Fact]
+    public void GivenAWorkingStore_WhenBuildingTheFrame_ThenNoFileIsOffered()
+    {
+        var state = Editing() with { TokenFileOffered = true };
+
+        var frame = FrameBuilder.BuildStyled(state, 80, 24, _keymap)!;
+
+        Assert.Empty(RegionProbe.Rows(frame, MouseTarget.ProfileTokenFile));
+        Assert.DoesNotContain(frame.PlainLines(), static line => line.Contains("Alt-k", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void GivenATokenInTheFile_WhenBuildingTheFrame_ThenTheBoxSaysSoInsteadOfOfferingIt()
+    {
+        var editing = Editing();
+        var profile = editing.Profiles.Find(editing.Form!.EditingName)!;
+        var sources = new Dictionary<string, TokenSourceKind> { [profile.CredentialKey] = TokenSourceKind.TokenFile };
+        var state = editing with
+        {
+            TokenSources = sources,
+            SecretStoreProblem = "no keyring answers",
+            TokenFileOffered = true,
+        };
+
+        var frame = FrameBuilder.BuildStyled(state, 80, 24, _keymap)!;
+
+        Assert.Empty(RegionProbe.Rows(frame, MouseTarget.ProfileTokenFile));
+        Assert.Contains(frame.PlainLines(), static line => line.Contains("stored in a file", StringComparison.Ordinal));
+        Assert.Contains(frame.PlainLines(), static line => line.Contains("not encrypted", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void GivenATestResultAndANote_WhenBuildingTheFrame_ThenTheBoxShowsThem()
     {

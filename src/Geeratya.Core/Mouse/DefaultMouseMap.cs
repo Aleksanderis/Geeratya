@@ -57,6 +57,7 @@ public static class DefaultMouseMap
         new(MouseTarget.ProfileTestButton, MouseGesture.Click, ActionIds.ProfileTest, 1, 'O'),
         new(MouseTarget.ProfileSaveButton, MouseGesture.Click, ActionIds.FormSubmit, 1, 'O'),
         new(MouseTarget.ProfileCancelButton, MouseGesture.Click, ActionIds.Cancel, 1, 'O'),
+        new(MouseTarget.ProfileTokenFile, MouseGesture.Click, ActionIds.ProfileTokenFile, 1, 'O'),
         new(MouseTarget.FormField, MouseGesture.Click, ActionIds.FormFieldNext, 1, 'O'),
         new(MouseTarget.FormChoice, MouseGesture.Click, ActionIds.FormNext, 1, 'O'),
         new(MouseTarget.FormChoice, MouseGesture.WheelUp, ActionIds.PickerPrevious, PopupWheelRows, 'O'),

@@ -14,4 +14,10 @@ public enum TokenSourceKind
 
     /// <summary>The secret store could not be read (locked or missing), so the source is not known.</summary>
     Unavailable,
+
+    /// <summary>The unencrypted token file holds it.</summary>
+    TokenFile,
+
+    /// <summary>The token file could not be read (damaged, or no permission), so the source is not known.</summary>
+    TokenFileUnreadable,
 }

@@ -31,6 +31,15 @@ say() { printf '%s\n' "$*"; }
 fail() { printf 'geeratya install: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# Whether libsecret is installed: ask the loader cache, else look in the usual library folders.
+has_libsecret() {
+  if have ldconfig && ldconfig -p 2>/dev/null | grep -q 'libsecret-1\.so\.0'; then return 0; fi
+  for library in /usr/lib/libsecret-1.so.0 /usr/lib64/libsecret-1.so.0 /usr/lib/*/libsecret-1.so.0; do
+    [ -e "$library" ] && return 0
+  done
+  return 1
+}
+
 # Downloads $1 to the file $2 (curl or wget). $3 is an optional hint added to the failure. GitHub now and then answers
 # 502/503/504 (#872): curl retries those (and 408/429) up to four times with doubling waits, wget retries failed tries.
 download() {
@@ -138,11 +147,11 @@ main() {
   if [ "$os" = "Darwin" ]; then
     say "macOS: the binary is not signed. If it is blocked, run: xattr -d com.apple.quarantine $installed_binary"
   fi
-  if [ "$os" = "Linux" ] && ! command -v secret-tool >/dev/null 2>&1; then
-    say "Note: secret-tool is missing, so the API token cannot be saved. Install it: apt install libsecret-tools (Fedora, Arch: libsecret), or set GEERATYA_TOKEN (one profile only)."
+  if [ "$os" = "Linux" ] && ! has_libsecret; then
+    say "Note: libsecret is missing, so the API token cannot go to the keyring. Install it: apt install libsecret-1-0 (Fedora, Arch: libsecret). Without it Geeratya offers an unencrypted token file, or set GEERATYA_TOKEN."
   fi
   say "Geeratya $version installed. Run: geeratya"
-  say "To uninstall: rm $installed_binary (your profiles and cache are kept; tokens live in the OS secret store)"
+  say "To uninstall: rm $installed_binary (your profiles and cache are kept; tokens live in the OS secret store, or in the token file if you chose it)"
 }
 
 main "$@"

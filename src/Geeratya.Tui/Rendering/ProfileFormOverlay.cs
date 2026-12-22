@@ -36,6 +36,15 @@ public static class ProfileFormOverlay
     private const string KeptText = "kept (type or paste to replace)";
     private const string EmptyText = "type or paste the API token";
     private const string TerminalPaste = "Ctrl-Shift-v";
+    private const string TokenFileAdvice =
+        "Keep it in a file (not encrypted, only you can read it): tick the box below, or set GEERATYA_TOKEN " +
+        "(one profile only) and leave Token empty.";
+
+    private const string TokenFileBox = "Keep the token in a file (not encrypted)";
+
+    private const string FileTokenNote =
+        "The token is in a file that is not encrypted; a new one replaces it there if it cannot be stored otherwise.";
+
     private const string TestingText = "Testing the connection...";
 
     private const string NoStoreAdvice =
@@ -53,7 +62,8 @@ public static class ProfileFormOverlay
     /// <summary>
     /// Draws the form over <paramref name="body"/> (exactly <paramref name="height"/> lines), or returns null when not
     /// even one field fits. <paramref name="token"/> is where the token of the edited profile comes from (null while
-    /// unknown), <paramref name="storeProblem"/> why none can be stored.
+    /// unknown), <paramref name="storeProblem"/> why none can be stored, <paramref name="offersTokenFile"/> whether
+    /// the token file can be ticked instead.
     /// </summary>
     public static IReadOnlyList<StyledLine>? Compose(
         IReadOnlyList<StyledLine> body,
@@ -63,7 +73,8 @@ public static class ProfileFormOverlay
         int height,
         List<OverlayRegion>? regions = null,
         TokenSourceKind? token = null,
-        string? storeProblem = null)
+        string? storeProblem = null,
+        bool offersTokenFile = false)
     {
         var boxWidth = Math.Min(width - Margin, MaxBoxWidth);
 
@@ -73,9 +84,12 @@ public static class ProfileFormOverlay
         }
 
         var contentWidth = boxWidth - 2;
-        var notes = NoteLines(form, storeProblem, contentWidth);
+        // A token already in the file needs no box: saving keeps it there.
+        var inFile = token == TokenSourceKind.TokenFile;
+        var boxRows = offersTokenFile && !inFile ? 1 : 0;
+        var notes = NoteLines(form, Advice(storeProblem, offersTokenFile, inFile), contentWidth);
         var help = HelpLine(keymap, storeProblem, contentWidth);
-        var spare = height - FrameRows - FieldRows;
+        var spare = height - FrameRows - FieldRows - boxRows;
 
         if (spare < 0)
         {
@@ -85,7 +99,7 @@ public static class ProfileFormOverlay
         // A short terminal loses the paste help first, then note rows; the focused field and the keys stay.
         var helpRows = help is not null && spare > notes.Count ? 1 : 0;
         var noteRows = Math.Min(notes.Count, spare);
-        var area = Math.Min(FieldCount * FieldRows, height - FrameRows - noteRows - helpRows);
+        var area = Math.Min(FieldCount * FieldRows, height - FrameRows - noteRows - helpRows - boxRows);
         var fields = FieldLines(form, contentWidth - 2, token);
         var first = Math.Clamp((int)form.Field * FieldRows + FieldRows - area, 0, fields.Count - area);
         var title = form.IsEdit ? $"{EditTitle} · {form.EditingName}" : AddTitle;
@@ -103,6 +117,11 @@ public static class ProfileFormOverlay
         if (helpRows > 0)
         {
             lines.Add(OverlayBox.Wall(help!, contentWidth));
+        }
+
+        if (boxRows > 0)
+        {
+            lines.Add(OverlayBox.Wall(TokenFileLine(keymap, form), contentWidth));
         }
 
         lines.Add(OverlayBox.Wall(ChipButtons.Line(_buttons), contentWidth));
@@ -123,7 +142,16 @@ public static class ProfileFormOverlay
         if (regions is not null)
         {
             MarkFields(regions, top, left, boxWidth, first, area);
-            ChipButtons.Mark(regions, top + 1 + area + noteRows + helpRows, left + 2, _buttons);
+            var below = top + 1 + area + noteRows + helpRows;
+
+            if (boxRows > 0)
+            {
+                var box = new OverlayRegion(MouseTarget.ProfileTokenFile, below, left + 1, boxWidth - 2, 1, 0);
+
+                regions.Add(box);
+            }
+
+            ChipButtons.Mark(regions, below + boxRows, left + 2, _buttons);
         }
 
         return result;
@@ -193,6 +221,8 @@ public static class ProfileFormOverlay
         {
             TokenSourceKind.SecretStore => ("stored", TextRole.StatusDone),
             TokenSourceKind.EnvironmentVariable => (TokenProvider.EnvironmentVariable, TextRole.Muted),
+            TokenSourceKind.TokenFile => ("stored in a file", TextRole.StatusDone),
+            TokenSourceKind.TokenFileUnreadable => ("token file unreadable", TextRole.Warning),
             TokenSourceKind.Unavailable => ("secret store unavailable", TextRole.Warning),
             TokenSourceKind.None => ("not stored", TextRole.Warning),
             _ when form.IsEdit => ("checking...", TextRole.Muted),
@@ -208,7 +238,9 @@ public static class ProfileFormOverlay
 
         if (field == ProfileFormField.Token && form.Token.IsEmpty)
         {
-            var kept = form.IsEdit && token is not (TokenSourceKind.None or TokenSourceKind.Unavailable);
+            var missing = token is TokenSourceKind.None or TokenSourceKind.Unavailable
+                or TokenSourceKind.TokenFileUnreadable;
+            var kept = form.IsEdit && !missing;
             var placeholder = new StyledSpan(kept ? KeptText : EmptyText, TextRole.Muted);
             var caret = new StyledSpan(" ", TextRole.EditCaret);
 
@@ -240,9 +272,41 @@ public static class ProfileFormOverlay
         return field == form.Field ? TextBuffer.FromBack(text, form.Back) : TextBuffer.Of(text);
     }
 
-    // What needs saying under the fields: the error (wrapped as on every form), a test, else that nothing can be
-    // stored here, said before a token is typed.
-    private static List<StyledLine> NoteLines(ProfileForm form, string? storeProblem, int contentWidth)
+    // What to say about where the token can go, or null when the secret store works.
+    private static string? Advice(string? storeProblem, bool offersTokenFile, bool inFile)
+    {
+        if (inFile)
+        {
+            return FileTokenNote;
+        }
+
+        if (storeProblem is null)
+        {
+            return null;
+        }
+
+        var choice = offersTokenFile ? TokenFileAdvice : NoStoreAdvice;
+
+        return $"The token cannot be stored here: {storeProblem}. {choice}";
+    }
+
+    // The box with its key beside it: the footer has no room for one more chip.
+    private static StyledLine TokenFileLine(KeymapTable keymap, ProfileForm form)
+    {
+        var tick = form.KeepInFile ? "[x]" : "[ ]";
+        var key = keymap.FindKeyLabel(InputMode.Insert, ActionIds.ProfileTokenFile);
+
+        return new StyledLine(
+        [
+            new StyledSpan(tick, TextRole.Key),
+            new StyledSpan($" {TokenFileBox}  ", TextRole.Body),
+            new StyledSpan(key ?? string.Empty, TextRole.Key),
+        ]);
+    }
+
+    // What needs saying under the fields: the error (wrapped as on every form), a test, else where the token can go,
+    // said before one is typed.
+    private static List<StyledLine> NoteLines(ProfileForm form, string? advice, int contentWidth)
     {
         if (form.Error is { } error)
         {
@@ -261,14 +325,12 @@ public static class ProfileFormOverlay
             return [.. ConfirmDialog.Wrap(result, contentWidth - 2).Select(row => StyledLine.Of(row, role))];
         }
 
-        if (storeProblem is null)
+        if (advice is null)
         {
             return [];
         }
 
-        var warning = $"The token cannot be stored here: {storeProblem}. {NoStoreAdvice}";
-
-        return [.. ConfirmDialog.Wrap(warning, contentWidth - 2).Select(row => StyledLine.Of(row, TextRole.Warning))];
+        return [.. ConfirmDialog.Wrap(advice, contentWidth - 2).Select(row => StyledLine.Of(row, TextRole.Warning))];
     }
 
     // How to get the token in and keep it, the keys from the keymap.

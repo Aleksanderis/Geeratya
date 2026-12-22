@@ -37,6 +37,8 @@ public sealed partial class AppReducer
             MouseTarget.ProfileTestButton when cleared.Form is not null => ProfileReducer.TestConnection(cleared),
             MouseTarget.ProfileSaveButton when cleared.Form is not null => ProfileReducer.Save(cleared),
             MouseTarget.ProfileCancelButton when cleared.Form is not null => Result(ToNormal(cleared)),
+            MouseTarget.ProfileTokenFile when cleared.Form is not null
+                => Result(ProfileReducer.ToggleTokenFile(cleared)),
             MouseTarget.FormField when cleared.Form is not null
                 => Result(ProfileReducer.FocusField(cleared, clicked.Index)),
             MouseTarget.FormField or MouseTarget.FormChoice or MouseTarget.FormMoreFields

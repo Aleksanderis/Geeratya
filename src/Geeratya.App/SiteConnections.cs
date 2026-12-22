@@ -23,6 +23,8 @@ public sealed class SiteConnections : IDisposable
     private const string NoTokenSingleProfileMessage =
         $"No API token for this profile: :profile edit and paste one, or set {TokenProvider.EnvironmentVariable}.";
 
+    private const string FileHint = " :profile edit can keep the token in a file.";
+
     private const string BadSiteMessage = "The profile's site URL cannot be used: it must be https.";
 
     private readonly TokenProvider _tokens;
@@ -239,7 +241,7 @@ public sealed class SiteConnections : IDisposable
         {
             ForgetFailed(profile, profileCount);
 
-            return new ConnectionFailed(profile, $"The secret store failed: {exception.Message}");
+            return new ConnectionFailed(profile, StoreFailureText(exception));
         }
 
         if (string.IsNullOrWhiteSpace(resolution.Token))
@@ -286,6 +288,18 @@ public sealed class SiteConnections : IDisposable
         return null;
     }
 
+    private string StoreFailureText(SecretStoreException exception)
+    {
+        if (exception is TokenFileException)
+        {
+            return $"The token file failed: {exception.Message}";
+        }
+
+        var hint = _tokens.TokenFile.IsAvailable ? FileHint : string.Empty;
+
+        return $"The secret store failed: {exception.Message}{hint}";
+    }
+
     // Why there is no token: a system that cannot store one says that, not "paste one".
     private string NoTokenText(bool allowEnvironment)
     {
@@ -293,7 +307,9 @@ public sealed class SiteConnections : IDisposable
         {
             var variable = allowEnvironment ? $" Or set {TokenProvider.EnvironmentVariable}." : string.Empty;
 
-            return $"No API token: it cannot be stored, {_tokens.Store.UnavailableReason}.{variable}";
+            var file = _tokens.TokenFile.IsAvailable ? FileHint : string.Empty;
+
+            return $"No API token: it cannot be stored, {_tokens.Store.UnavailableReason}.{file}{variable}";
         }
 
         return allowEnvironment ? NoTokenSingleProfileMessage : NoTokenMessage;

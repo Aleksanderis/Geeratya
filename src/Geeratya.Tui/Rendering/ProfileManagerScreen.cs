@@ -43,6 +43,7 @@ public static class ProfileManagerScreen
     private const string CheckingText = "looking up...";
     private const string NotSetText = "not set";
     private const string StoreText = "OS secret store";
+    private const string FileText = "token file (not encrypted)";
     private const string NotCheckedText = "not checked (Enter switches to it)";
 
     /// <summary>
@@ -94,6 +95,8 @@ public static class ProfileManagerScreen
         {
             TokenSourceKind.SecretStore => StoreText,
             TokenSourceKind.EnvironmentVariable => $"env {TokenProvider.EnvironmentVariable}",
+            TokenSourceKind.TokenFile => FileText,
+            TokenSourceKind.TokenFileUnreadable => "token file unreadable",
             TokenSourceKind.Unavailable => "secret store unavailable",
             _ => NotSetText,
         };
@@ -269,7 +272,9 @@ public static class ProfileManagerScreen
 
         lines.Add(StyledLine.Empty);
 
-        foreach (var text in ConfirmDialog.Wrap("The token is kept in the OS secret store and never shown.", room - 2))
+        var note = "The token is kept in the OS secret store (or a file you choose) and never shown.";
+
+        foreach (var text in ConfirmDialog.Wrap(note, room - 2))
         {
             lines.Add(StyledLine.Of(text, TextRole.Muted));
         }

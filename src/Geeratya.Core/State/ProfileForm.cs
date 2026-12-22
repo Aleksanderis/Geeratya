@@ -24,6 +24,9 @@ public sealed record ProfileForm(
     /// <summary>Units between the caret and the end of the focused field's text; see <c>TextBuffer</c>.</summary>
     public int Back { get; init; }
 
+    /// <summary>Keep the token in the unencrypted file if the secret store cannot take it (off unless ticked).</summary>
+    public bool KeepInFile { get; init; }
+
     /// <summary>The outcome line of the last connection test; cleared by any edit.</summary>
     public string? TestResult { get; init; }
 

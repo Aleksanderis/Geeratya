@@ -11,7 +11,7 @@ public static class SecretStores
         return operatingSystem switch
         {
             OperatingSystemKind.Windows when OperatingSystem.IsWindows() => new WindowsSecretStore(),
-            OperatingSystemKind.Linux => new LinuxSecretStore(processRunner),
+            OperatingSystemKind.Linux => new LinuxSecretStore(new NativeLibSecret()),
             OperatingSystemKind.MacOs => new MacOsSecretStore(processRunner),
             _ => new UnsupportedSecretStore(),
         };

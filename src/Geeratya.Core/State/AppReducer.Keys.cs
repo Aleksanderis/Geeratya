@@ -145,7 +145,8 @@ public sealed partial class AppReducer
 
         return action switch
         {
-            ActionIds.Cancel or ActionIds.FormSubmit or ActionIds.ProfileTest => Apply(cleared, action, at),
+            ActionIds.Cancel or ActionIds.FormSubmit or ActionIds.ProfileTest or ActionIds.ProfileTokenFile
+                => Apply(cleared, action, at),
             _ => Result(state),
         };
     }

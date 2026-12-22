@@ -193,6 +193,7 @@
     { "mode": "insert", "keys": "Ctrl-a", "action": "profile.add" },
     { "mode": "insert", "keys": "Ctrl-e", "action": "profile.edit" },
     { "mode": "insert", "keys": "Alt-t", "action": "profile.test" },
+    { "mode": "insert", "keys": "Alt-k", "action": "profile.token-file" },
     { "mode": "insert", "keys": "Tab", "action": "form.field-next" },
     { "mode": "insert", "keys": "Shift-Tab", "action": "form.field-previous" },
     { "mode": "insert", "keys": "Ctrl-s", "action": "form.submit" },

@@ -362,6 +362,77 @@ public class ProfileEditTests
         return new OverlayRowClicked(target, 0, action);
     }
 
+    [Theory]
+    [InlineData(true, "keyring locked", true)]
+    [InlineData(true, null, false)]
+    [InlineData(false, "keyring locked", false)]
+    public void GivenTheStoreCheck_WhenPressingAltK_ThenTheBoxTicksOnlyWhereTheFileIsOffered(
+        bool offered,
+        string? problem,
+        bool ticked)
+    {
+        var opened = Palette(AppState.Initial, "profile add").State;
+        var checkedState = _reducer.Reduce(opened, new SecretStoreChecked(problem, false, offered)).State;
+
+        var result = Press(checkedState, "Alt-k");
+
+        Assert.Equal(ticked, result.State.Form!.KeepInFile);
+        Assert.Empty(result.Effects);
+    }
+
+    [Fact]
+    public void GivenATickedBox_WhenSaving_ThenTheEffectCarriesTheChoiceAndAFailedSaveKeepsIt()
+    {
+        var state = TickedForm(Palette(WithProfiles(_work), "profile edit work").State);
+        state = state with { Form = state.Form! with { Token = new SecretText("pasted") } };
+
+        var saved = Press(state, "Ctrl-s");
+
+        var effect = Assert.IsType<UpdateProfileEffect>(Assert.Single(saved.Effects));
+        Assert.True(effect.KeepInFile);
+        Assert.True(effect.Form!.KeepInFile);
+    }
+
+    [Fact]
+    public void GivenATickedBoxInTheNavigateState_WhenPressingAltK_ThenItUnticks()
+    {
+        var state = TickedForm(Palette(AppState.Initial, "profile add").State);
+        state = state with { Form = state.Form! with { Navigating = true } };
+
+        var result = Press(state, "Alt-k");
+
+        Assert.False(result.State.Form!.KeepInFile);
+    }
+
+    [Fact]
+    public void GivenATickedBoxAndNoToken_WhenSavingANewProfile_ThenTheTokenIsAsked()
+    {
+        var state = TickedForm(Palette(AppState.Initial, "profile add").State);
+        var form = state.Form! with { Name = "work", SiteUrl = _work.SiteUrl, Email = _work.Email };
+
+        var result = Press(state with { Form = form }, "Ctrl-s");
+
+        Assert.Equal(ProfileFormField.Token, result.State.Form!.Field);
+        Assert.Empty(result.Effects);
+    }
+
+    [Fact]
+    public void GivenATokenCheckedFromTheFile_WhenTheAnswerArrives_ThenTheMessageNamesTheFile()
+    {
+        var verified = new ProfileVerified(_work, true, false, "Connected as Me.", true) { FromFile = true };
+
+        var result = _reducer.Reduce(WithProfiles(_work), verified);
+
+        Assert.Equal("Profile work: token in the token file. Connected as Me.", result.State.Message);
+    }
+
+    private AppState TickedForm(AppState opened)
+    {
+        var checkedState = _reducer.Reduce(opened, new SecretStoreChecked("keyring locked", false, true)).State;
+
+        return Press(checkedState, "Alt-k").State;
+    }
+
     private static AppState WithProfiles(params Profile[] profiles)
     {
         var catalog = profiles.Aggregate(ProfileCatalog.Empty, (current, profile) => current.With(profile));

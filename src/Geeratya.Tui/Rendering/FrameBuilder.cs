@@ -172,7 +172,8 @@ public static class FrameBuilder
                 bodyHeight,
                 regions,
                 TokenSourceOf(state, profileForm),
-                state.SecretStoreProblem);
+                state.SecretStoreProblem,
+                ProfileReducer.OffersTokenFile(state, profileForm));
 
             dialogShown = composed is not null;
             body = Fit(composed ?? body, width, bodyHeight);

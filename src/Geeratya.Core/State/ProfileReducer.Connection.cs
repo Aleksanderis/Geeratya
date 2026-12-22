@@ -67,6 +67,7 @@ public static partial class ProfileReducer
             var add = new AddProfileEffect(profile, token ?? SecretText.Empty, state.Profiles.With(profile))
             {
                 Form = kept,
+                KeepInFile = form.KeepInFile,
             };
 
             return new ReduceResult(busy, [add]);
@@ -74,7 +75,11 @@ public static partial class ProfileReducer
 
         var catalog = state.Profiles.Replace(original.Name, profile);
         var shared = catalog.Profiles.Any(other => other.CredentialKey == original.CredentialKey);
-        var update = new UpdateProfileEffect(original, profile, token, catalog, shared) { Form = kept };
+        var update = new UpdateProfileEffect(original, profile, token, catalog, shared)
+        {
+            Form = kept,
+            KeepInFile = form.KeepInFile,
+        };
 
         return new ReduceResult(busy, [update]);
     }
@@ -225,6 +230,11 @@ public static partial class ProfileReducer
         }
 
         var source = verified.Stored ? "token stored" : "token from GEERATYA_TOKEN";
+
+        if (verified.FromFile)
+        {
+            source = "token in the token file";
+        }
         var prefix = $"Profile {profile.Name}: {source}";
 
         if (verified.Succeeded)

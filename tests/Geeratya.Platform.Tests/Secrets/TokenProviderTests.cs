@@ -70,4 +70,51 @@ public class TokenProviderTests
 
         Assert.DoesNotContain("super-secret", resolution.ToString());
     }
+
+    [Fact]
+    public async Task GivenAllThreeSources_WhenResolving_ThenStoreThenVariableThenFile()
+    {
+        var store = new FakeSecretStore();
+        var file = new FakeSecretStore();
+        await file.SetAsync("key", "from-file", CancellationToken.None);
+        var provider = new TokenProvider(store, new EnvironmentReader(_ => "from-environment"), file);
+
+        var variable = await provider.ResolveAsync("key", allowEnvironment: true, CancellationToken.None);
+        var filed = await provider.ResolveAsync("key", allowEnvironment: false, CancellationToken.None);
+        await store.SetAsync("key", "from-store", CancellationToken.None);
+        var stored = await provider.ResolveAsync("key", allowEnvironment: true, CancellationToken.None);
+
+        Assert.Equal(TokenSource.EnvironmentVariable, variable.Source);
+        Assert.Equal(TokenSource.TokenFile, filed.Source);
+        Assert.Equal("from-file", filed.Token);
+        Assert.Equal("from-store", stored.Token);
+    }
+
+    [Fact]
+    public async Task GivenALockedStoreAndAFiledToken_WhenResolving_ThenTheFileIsUsed()
+    {
+        var file = new FakeSecretStore();
+        await file.SetAsync("key", "from-file", CancellationToken.None);
+        var provider = new TokenProvider(Locked(), new EnvironmentReader(_ => null), file);
+
+        var resolution = await provider.ResolveAsync("key", allowEnvironment: true, CancellationToken.None);
+
+        Assert.Equal(TokenSource.TokenFile, resolution.Source);
+    }
+
+    [Fact]
+    public async Task GivenALockedStoreAndNoFallback_WhenResolving_ThenTheFailureIsThrownNotNoToken()
+    {
+        var provider = new TokenProvider(Locked(), new EnvironmentReader(_ => null), new FakeSecretStore());
+
+        var exception = await Assert.ThrowsAsync<SecretStoreException>(
+            () => provider.ResolveAsync("key", allowEnvironment: true, CancellationToken.None));
+
+        Assert.Contains("locked", exception.Message, StringComparison.Ordinal);
+    }
+
+    private static LinuxSecretStore Locked()
+    {
+        return new LinuxSecretStore(new FakeLibSecret(LibSecretStatus.Locked));
+    }
 }
