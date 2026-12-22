@@ -364,14 +364,15 @@ public static partial class StatusBar
         var yes = KeyNotation.Display(keymap.FindKeys(InputMode.Confirm, ActionIds.ConfirmYes));
         var no = KeyNotation.Display(keymap.FindKeys(InputMode.Confirm, ActionIds.ConfirmNo));
 
+        // The dialog lists the answer keys, so the line names none while it is drawn (#1164).
+        if (dialogShown)
+        {
+            return state.Confirm?.Title ?? ConfirmDialog.StatusText;
+        }
+
         if (state.Confirm?.Title is { } title)
         {
             return $"{title}  ({yes}/{no} close)";
-        }
-
-        if (dialogShown)
-        {
-            return $"{ConfirmDialog.StatusText}  ({yes}/{no})";
         }
 
         var suffix = $" ({yes}/{no})";

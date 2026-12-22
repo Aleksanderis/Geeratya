@@ -21,4 +21,4 @@
 | Add   Edit                   |                                               |
 | Up/Down move   Esc close     |                                               |
 +------------------------------+-----------------------------------------------+
-[NORMAL] Active: work          Up/Down move  Enter switch  Ctrl-a add  Esc close
+[NORMAL] Active: work       Enter switch  Ctrl-a add  Ctrl-e edit  Ctrl-x remove

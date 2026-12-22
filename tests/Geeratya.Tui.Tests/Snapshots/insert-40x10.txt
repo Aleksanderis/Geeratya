@@ -7,4 +7,4 @@
 │ │ Test connection   Save   Cancel  │ │
 │ │ Esc stop editing                 │ │
 ╰─╰──────────────────────────────────╯─╯
- INSERT  API token (hidden)             
+ INSERT  API token (hidden)   Alt-t test

@@ -33,4 +33,4 @@
 │                                                                                                                      │
 │                                                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- INSERT  Jump to an issue                                                            Up/Down move  Enter open  Esc close
+ INSERT  Jump to an issue                                                                                               

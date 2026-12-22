@@ -21,4 +21,4 @@
 | | ------------------------------------------------------------------------ | |
 | | Tab/Shift-Tab field   Ctrl-o browser   Ctrl-s save   Esc cancel          | |
 +-+--------------------------------------------------------------------------+-+
-[INSERT] Edit A-1 - Labels       Tab/Shift-Tab field  Ctrl-o browser  Esc cancel
+[INSERT] Edit A-1 - Labels                                                      

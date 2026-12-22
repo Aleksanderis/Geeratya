@@ -93,8 +93,11 @@ public class ProfileFormOverlaySnapshotTests
 
         var lines = FrameBuilder.Build(state, 100, 30, _keymap);
 
-        Assert.Contains(expected, lines[^1], StringComparison.Ordinal);
-        Assert.Contains("Ctrl-s save", lines[^1], StringComparison.Ordinal);
+        var text = string.Join('\n', lines);
+
+        Assert.Single(lines, line => line.Contains(expected, StringComparison.Ordinal));
+        Assert.Single(lines, line => line.Contains("Ctrl-s save", StringComparison.Ordinal));
+        Assert.Equal(1, text.Split("Ctrl-s save").Length - 1);
     }
 
     [Fact]

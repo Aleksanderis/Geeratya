@@ -21,4 +21,4 @@
 |                                                                              |
 |                                                                              |
 +------------------------------------------------------------------------------+
-[INSERT] Choose the issue type             Up/Down move  Enter choose  Esc close
+[INSERT] Choose the issue type                                                  

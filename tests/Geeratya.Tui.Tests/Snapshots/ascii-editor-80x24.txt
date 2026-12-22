@@ -21,4 +21,4 @@
 |                                                                              |
 |                                                                              |
 +------------------------------------------------------------------------------+
-[INSERT] Commenting on A-1               Ctrl-s send  Enter new line  Esc cancel
+[INSERT] Commenting on A-1                                                      

@@ -33,4 +33,4 @@
 │                                                                                                                      │
 │                                                                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
- INSERT  Switch sprint                                               Up/Down move  Enter open  Ctrl-t new tab  Esc close
+ INSERT  Switch sprint                                                                                                  
