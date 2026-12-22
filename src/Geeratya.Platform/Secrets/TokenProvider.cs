@@ -41,20 +41,21 @@ public sealed class TokenProvider
         CancellationToken cancellationToken)
     {
         SecretStoreException? failure = null;
-        string? filed = null;
+        string? filed;
 
         try
         {
             filed = await TokenFile.GetAsync(credentialKey, cancellationToken);
+
+            if (filed is not null)
+            {
+                filed = await RemoveStaleAsync(credentialKey, cancellationToken);
+            }
         }
         catch (SecretStoreException exception)
         {
             failure = exception;
-        }
-
-        if (filed is not null)
-        {
-            filed = await RemoveStaleAsync(credentialKey, cancellationToken);
+            filed = null;
         }
 
         if (filed is null)

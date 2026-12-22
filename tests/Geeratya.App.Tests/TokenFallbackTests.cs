@@ -251,6 +251,7 @@ public sealed class TokenFallbackTests : IDisposable
 
         var store = new FakeSecretStore();
         var fixture = Create(store);
+        await store.SetAsync(_work.CredentialKey, "in use", CancellationToken.None);
         await fixture.TokenFile.SetAsync(_work.CredentialKey, filed, CancellationToken.None);
         var folder = Path.GetDirectoryName(FilePath)!;
         var mode = File.GetUnixFileMode(folder);
@@ -276,9 +277,12 @@ public sealed class TokenFallbackTests : IDisposable
             else
             {
                 var failed = Assert.IsType<ProfileOperationFailed>(outcome);
-                Assert.Contains("could not be deleted", failed.Message, StringComparison.Ordinal);
+                var expected = readable ? "could not be deleted" : "cannot be read";
+                Assert.Contains(expected, failed.Message, StringComparison.Ordinal);
                 Assert.DoesNotContain(Token, failed.Message, StringComparison.Ordinal);
-                Assert.Empty(store.Secrets);
+
+                // Unreadable: the store is not touched. Read-only: the stale copy is taken out again.
+                Assert.Equal(readable ? null : "in use", store.Secrets.GetValueOrDefault(_work.CredentialKey));
             }
         }
         finally
@@ -286,6 +290,23 @@ public sealed class TokenFallbackTests : IDisposable
             File.SetUnixFileMode(folder, mode);
             File.SetUnixFileMode(FilePath, fileMode);
         }
+    }
+
+    [Fact]
+    public async Task GivenASaveWaitingOnTheStore_WhenLookingUp_ThenTheNewTokenSurvives()
+    {
+        var store = new PausingSecretStore();
+        var fixture = Create(store);
+        await fixture.TokenFile.SetAsync(_work.CredentialKey, "old", CancellationToken.None);
+        var saving = fixture.Handler.RunAsync(Edit(_work, _work, Token), CancellationToken.None);
+
+        var resolving = fixture.Profiles.Tokens.ResolveAsync(_work.CredentialKey, false, CancellationToken.None);
+
+        Assert.False(resolving.IsCompleted);
+        store.Release();
+        await saving;
+        Assert.Equal(Token, (await resolving).Token);
+        Assert.Equal(Token, store.Secrets[_work.CredentialKey]);
     }
 
     [Fact]
@@ -376,7 +397,7 @@ public sealed class TokenFallbackTests : IDisposable
     }
 
     private Fixture Create(
-        FakeSecretStore store,
+        ISecretStore store,
         HttpMessageHandler? http = null,
         EnvironmentReader? environment = null)
     {
