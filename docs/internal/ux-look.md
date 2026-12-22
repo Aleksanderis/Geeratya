@@ -305,10 +305,10 @@ The manager is a full-body screen, not an overlay (it is also the first-run scre
 │ > personal   me@home.net       │ Account  me@home.net                        │
 │                                │ Token    OS secret store (stored)           │
 │                                │ Status   Connected as Me (checked 2 min ago)│
-│                                │                                             │
-│                                │                                             │
+│ Add   Edit                     │                                             │
+│ Up/Down move   Esc close       │                                             │
 ╰────────────────────────────────┴─────────────────────────────────────────────╯
- NORMAL  Active: work
+ NORMAL  Active: work       Enter switch  Ctrl-a add  Ctrl-e edit  Ctrl-x remove
 ```
 
 `●` (ASCII `*`) marks the active profile, in the `good` role. The tab row shows a single `Profiles` chip while the screen is open (it is not a tab of the active site; it can be opened without a connection). The details pane never shows a token, only its source (`OS secret store`, `env GEERATYA_TOKEN`, `not set`). Keys are proposed here; #528 settled them (see the end of this section). Remove asks (confirm box above: `Remove profile "personal"? Deletes the entry and its stored token. Jira data is untouched.`).
