@@ -4,6 +4,7 @@ using Geeratya.Tui.Tests.Fakes;
 
 namespace Geeratya.Tui.Tests;
 
+[Trait("Os", "Platform")]
 public class ApplicationRunnerTests
 {
     [Fact]

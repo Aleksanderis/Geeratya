@@ -4,6 +4,7 @@ using Geeratya.Platform.Processes;
 
 namespace Geeratya.Platform.Tests.Editors;
 
+[Trait("Os", "Platform")]
 public sealed class ExternalEditorTests : IDisposable
 {
     private const string Wide = "世界 👍 héllo";

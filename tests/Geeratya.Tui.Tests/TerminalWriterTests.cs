@@ -2,7 +2,7 @@ using Geeratya.Platform.Clipboard;
 
 namespace Geeratya.Tui.Tests;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public sealed class TerminalWriterTests : IDisposable
 {
     private readonly StringWriter _console = new();

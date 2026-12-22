@@ -8,6 +8,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Comments;
 
+[Trait("Os", "Independent")]
 public sealed class CommentWriteTests
 {
     private const string ListPath = "/rest/api/3/issue/GTM-5/comment";

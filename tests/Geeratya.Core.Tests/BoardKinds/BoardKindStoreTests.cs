@@ -4,6 +4,7 @@ using Geeratya.Jira.Sprints.Models;
 
 namespace Geeratya.Core.Tests.BoardKinds;
 
+[Trait("Os", "Platform")]
 public sealed class BoardKindStoreTests : IDisposable
 {
     private static readonly Profile _work = new("work", "https://work.atlassian.net", "me@work.test");

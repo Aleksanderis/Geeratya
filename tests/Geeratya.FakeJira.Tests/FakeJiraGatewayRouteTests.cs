@@ -4,6 +4,7 @@ using System.Text.Json;
 
 namespace Geeratya.FakeJira.Tests;
 
+[Trait("Os", "Independent")]
 public sealed class FakeJiraGatewayRouteTests : IDisposable
 {
     private const string NavigationQuery = "query N($ids: [ID!]!) { jira_boardsByIds(ids: $ids) { x } }";

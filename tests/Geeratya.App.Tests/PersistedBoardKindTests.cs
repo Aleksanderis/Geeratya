@@ -9,6 +9,7 @@ using Geeratya.Platform.Secrets;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Platform")]
 public sealed class PersistedBoardKindTests : IDisposable
 {
     private const string SprintPage = """{"maxResults":1,"startAt":0,"isLast":true,"values":[]}""";

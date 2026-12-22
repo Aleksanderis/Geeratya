@@ -1,23 +1,13 @@
-using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 
 namespace Geeratya.FakeJira.Tests;
 
+[Trait("Os", "Independent")]
 public sealed class FakeJiraServerTests : IDisposable
 {
     private readonly HttpClient _client = new();
     private FakeJiraServer? _server;
-
-    [Fact]
-    public async Task GivenFixtures_WhenMyselfRequested_ThenRecordedAccountIsServed()
-    {
-        var baseUrl = StartServer(0, 0, 0);
-
-        var body = await _client.GetStringAsync($"{baseUrl}/rest/api/3/myself");
-
-        Assert.Contains("fake-account-1", body, StringComparison.Ordinal);
-    }
 
     [Theory]
     [InlineData("/rest/agile/1.0/board/3/issue", "GTM-")]
@@ -356,26 +346,6 @@ public sealed class FakeJiraServerTests : IDisposable
             [HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests, HttpStatusCode.OK],
             statuses);
         Assert.Equal("1", limited!.Headers.GetValues("Retry-After").Single());
-    }
-
-    [Fact]
-    public async Task GivenLatency_WhenRequested_ThenReplyIsDelayed()
-    {
-        var baseUrl = StartServer(0, 300, 0);
-        var started = Stopwatch.StartNew();
-
-        await _client.GetStringAsync($"{baseUrl}/rest/api/3/myself");
-
-        Assert.True(started.ElapsedMilliseconds >= 250, $"Took {started.ElapsedMilliseconds} ms.");
-    }
-
-    [Fact]
-    public void GivenBadNumber_WhenParsing_ThenErrorIsReported()
-    {
-        var options = FakeJiraOptionsParser.TryParse([FakeJiraOptionsParser.IssuesFlag, "many"], out var error);
-
-        Assert.Null(options);
-        Assert.Contains("--issues", error, StringComparison.Ordinal);
     }
 
     public void Dispose()

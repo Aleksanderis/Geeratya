@@ -3,6 +3,7 @@ using Geeratya.Platform.Updates;
 
 namespace Geeratya.Platform.Tests.Updates;
 
+[Trait("Os", "Platform")]
 public sealed class ExecutableSwapTests : IDisposable
 {
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("geeratya-swap-");

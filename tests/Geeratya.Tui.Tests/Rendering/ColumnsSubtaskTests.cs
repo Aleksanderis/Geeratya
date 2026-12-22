@@ -19,6 +19,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// The sub-task row of a board card and its expanded list (#520), on the recorded boards of both project kinds with
 /// the <c>subtasks</c> stubs added to the parents.
 /// </summary>
+[Trait("Os", "Independent")]
 public class ColumnsSubtaskTests
 {
     private const int Width = 120;

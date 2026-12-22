@@ -1,6 +1,6 @@
 namespace Geeratya.Platform.Tests;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class EnvironmentReaderTests
 {
     [Theory]

@@ -3,6 +3,7 @@ using Geeratya.Platform.Secrets;
 namespace Geeratya.Platform.Tests.Secrets;
 
 /// <summary>The real libsecret calls, with a throwaway account and a dummy value that are removed afterwards.</summary>
+[Trait("Os", "Platform")]
 public class NativeLibSecretTests
 {
     private const string Value = "dummy-value-žą";

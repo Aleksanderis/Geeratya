@@ -5,6 +5,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Gateway;
 
+[Trait("Os", "Independent")]
 public sealed class BoardViewClientTests
 {
     private const string ViewMarker = ":view/activation/";

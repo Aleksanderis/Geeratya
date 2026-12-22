@@ -1,5 +1,6 @@
 namespace Geeratya.Tui.Tests.Rendering;
 
+[Trait("Os", "Independent")]
 public class FrameSnapshotTests
 {
     private static readonly string[] _modes = ["normal", "help", "command", "confirm", "insert"];
@@ -113,10 +114,7 @@ public class FrameSnapshotTests
         var names = _scrolls.Select(scroll => $"help-all-scroll{scroll}-120x36.txt")
             .Append("help-120x36.txt")
             .Append("help-commands-120x36.txt");
-        var text = string.Concat(names.Select(name => File.ReadAllText(Path.Combine(
-            AppContext.BaseDirectory,
-            "Snapshots",
-            name))));
+        var text = string.Concat(names.Select(SnapshotFile.Read));
 
         foreach (var section in _sections)
         {

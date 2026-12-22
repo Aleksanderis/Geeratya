@@ -2,6 +2,7 @@ using System.Diagnostics;
 
 namespace Geeratya.FakeJira.Tests;
 
+[Trait("Os", "Platform")]
 public sealed class ParentProcessWatcherTests
 {
     [Fact]

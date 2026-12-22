@@ -14,6 +14,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// refresh after an intended change, copy the actual frame from the failure into the matching file and review the
 /// diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class ColumnsSnapshotTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

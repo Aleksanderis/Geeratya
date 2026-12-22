@@ -4,6 +4,7 @@ using Geeratya.Platform.Secrets;
 
 namespace Geeratya.App.Tests.Tokens;
 
+[Trait("Os", "Platform")]
 public sealed class TokenFileTests : IDisposable
 {
     private const string Token = "hunter2-secret";

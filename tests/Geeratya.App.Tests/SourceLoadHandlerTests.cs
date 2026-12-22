@@ -11,6 +11,7 @@ using Geeratya.App.Tests.Fakes;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Independent")]
 public sealed class SourceLoadHandlerTests
 {
     private static readonly Profile _a = new("a", "https://a.atlassian.net", "me@a.test");
@@ -172,10 +173,7 @@ public sealed class SourceLoadHandlerTests
         Assert.All(posted.OfType<SourceListFailed>(), failed => Assert.Contains("Not connected", failed.Error.Message));
     }
 
-    private static string Read(string folder, string name)
-    {
-        return File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", folder, $"{name}.json"));
-    }
+    private static string Read(string folder, string name) => RecordedFixtures.Read($"{folder}/{name}.json");
 
     private static async Task<Fixture> ConnectedAsync(Action<ScriptedJiraHandler> script)
     {

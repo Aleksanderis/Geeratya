@@ -13,6 +13,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// resolver and reducer. To refresh a snapshot after an intended change run with <c>GEERATYA_UPDATE_SNAPSHOTS=1</c>
 /// and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class SettingsScreenTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

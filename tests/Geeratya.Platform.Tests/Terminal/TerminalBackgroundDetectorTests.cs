@@ -3,7 +3,7 @@ using Geeratya.Platform.Terminal;
 
 namespace Geeratya.Platform.Tests.Terminal;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class TerminalBackgroundDetectorTests
 {
     private const string LightAnswer = "]11;rgb:ffff/ffff/ffff\\";

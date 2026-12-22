@@ -6,6 +6,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Suggestions;
 
+[Trait("Os", "Independent")]
 public sealed class SuggestionClientTests
 {
     private const string Assignable = "/rest/api/3/user/assignable/search";

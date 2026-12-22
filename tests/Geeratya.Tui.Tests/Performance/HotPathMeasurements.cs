@@ -21,6 +21,7 @@ namespace Geeratya.Tui.Tests.Performance;
 /// not Native AOT; with-parent rows sit in the same column as their parent. They exclude the terminal draw and tmux.
 /// </summary>
 [Trait("Category", "Measurement")]
+[Trait("Os", "Independent")]
 public sealed class HotPathMeasurements(ITestOutputHelper output)
 {
     private const int Rows = 10_000;
@@ -180,8 +181,6 @@ public sealed class HotPathMeasurements(ITestOutputHelper output)
 
         Report($"BoardColumns.Visible alone, 10k cards{(withParents ? " with parents" : string.Empty)}", samples);
     }
-
-    internal static bool Enabled => Environment.GetEnvironmentVariable("GEERATYA_BENCH") == "1";
 
     private static List<IssueSummary> Issues(bool withParents)
     {

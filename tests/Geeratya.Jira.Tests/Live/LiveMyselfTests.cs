@@ -2,6 +2,7 @@ using Geeratya.Jira.Users;
 
 namespace Geeratya.Jira.Tests.Live;
 
+[Trait("Os", "Independent")]
 public class LiveMyselfTests
 {
     [LiveFact]

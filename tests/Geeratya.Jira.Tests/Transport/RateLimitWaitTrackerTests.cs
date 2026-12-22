@@ -2,6 +2,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Transport;
 
+[Trait("Os", "Independent")]
 public sealed class RateLimitWaitTrackerTests
 {
     private static readonly DateTimeOffset _start = new(2026, 11, 1, 12, 0, 0, default);

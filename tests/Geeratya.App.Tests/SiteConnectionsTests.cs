@@ -5,6 +5,7 @@ using Geeratya.App.Tests.Fakes;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Independent")]
 public sealed class SiteConnectionsTests
 {
     private static readonly Profile _work = new("work", "https://work.atlassian.net", "me@work.test");

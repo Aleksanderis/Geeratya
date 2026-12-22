@@ -7,6 +7,7 @@ using Size = System.Drawing.Size;
 
 namespace Geeratya.Tui.Tests.Views;
 
+[Trait("Os", "Independent")]
 public class ShellScreenFrameTests : IDisposable
 {
     private readonly ShellScreen _screen = new(

@@ -6,6 +6,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Sprints;
 
+[Trait("Os", "Independent")]
 public sealed class SprintMoveClientTests
 {
     private const string SprintIssuePath = "/rest/agile/1.0/sprint/7/issue";

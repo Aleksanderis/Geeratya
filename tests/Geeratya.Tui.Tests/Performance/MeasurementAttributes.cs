@@ -6,7 +6,7 @@ public sealed class MeasurementFactAttribute : FactAttribute
 {
     public MeasurementFactAttribute()
     {
-        Skip = HotPathMeasurements.Enabled ? null : "Set GEERATYA_BENCH=1 to run measurements.";
+        Skip = BenchSwitch.Enabled ? null : "Set GEERATYA_BENCH=1 to run measurements.";
     }
 }
 
@@ -16,6 +16,11 @@ public sealed class MeasurementTheoryAttribute : TheoryAttribute
 {
     public MeasurementTheoryAttribute()
     {
-        Skip = HotPathMeasurements.Enabled ? null : "Set GEERATYA_BENCH=1 to run measurements.";
+        Skip = BenchSwitch.Enabled ? null : "Set GEERATYA_BENCH=1 to run measurements.";
     }
+}
+
+internal static class BenchSwitch
+{
+    internal static bool Enabled => Environment.GetEnvironmentVariable("GEERATYA_BENCH") == "1";
 }

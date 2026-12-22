@@ -12,6 +12,7 @@ namespace Geeratya.Jira.Tests.Live;
 /// Issue #281: the sub-task JQL and the delete flow of #165 on the team-managed sandbox. The test creates its own
 /// parent and sub-task (label <c>geeratya-test-&lt;run id&gt;</c>) and deletes them with the parent at the end.
 /// </summary>
+[Trait("Os", "Independent")]
 public class LiveSubtaskDeleteTests
 {
     private const string IssuePath = "/rest/api/3/issue";

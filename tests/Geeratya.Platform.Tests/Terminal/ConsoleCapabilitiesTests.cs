@@ -3,6 +3,7 @@ using Geeratya.Platform.Terminal;
 
 namespace Geeratya.Platform.Tests.Terminal;
 
+[Trait("Os", "Platform")]
 public class ConsoleCapabilitiesTests
 {
     [Fact]

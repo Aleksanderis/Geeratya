@@ -17,6 +17,7 @@ using Geeratya.Jira.Sprints.Models;
 
 namespace Geeratya.Core.Tests.Cache;
 
+[Trait("Os", "Platform")]
 public sealed class IssueCacheTests : IDisposable
 {
     private static readonly DateTimeOffset _saved = new(2026, 11, 1, 8, 0, 0, TimeSpan.Zero);

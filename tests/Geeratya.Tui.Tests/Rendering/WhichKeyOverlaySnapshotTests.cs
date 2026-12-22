@@ -3,6 +3,7 @@ using Geeratya.Tui.Rendering;
 
 namespace Geeratya.Tui.Tests.Rendering;
 
+[Trait("Os", "Independent")]
 public class WhichKeyOverlaySnapshotTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

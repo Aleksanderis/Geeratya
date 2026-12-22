@@ -5,6 +5,7 @@ using Geeratya.Jira.Users;
 
 namespace Geeratya.Jira.Tests.Transport;
 
+[Trait("Os", "Independent")]
 public sealed class JiraTransportSchedulingTests
 {
     private const string MyselfPath = JiraUserClient.MyselfPath;

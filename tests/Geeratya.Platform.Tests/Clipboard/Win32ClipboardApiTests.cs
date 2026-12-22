@@ -2,6 +2,7 @@ using Geeratya.Platform.Clipboard;
 
 namespace Geeratya.Platform.Tests.Clipboard;
 
+[Trait("Os", "Platform")]
 public class Win32ClipboardApiTests
 {
     [Fact]

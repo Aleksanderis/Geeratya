@@ -5,6 +5,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Boards;
 
+[Trait("Os", "Independent")]
 public sealed class QueryLaneClientTests
 {
     [Fact]

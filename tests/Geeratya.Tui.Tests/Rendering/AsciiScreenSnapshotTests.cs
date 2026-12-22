@@ -10,6 +10,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// issue or field text (wide and accented letters, only on the jump and form screens), so a Unicode glyph that leaks in fails here. To refresh after an
 /// intended change, run with <c>GEERATYA_UPDATE_SNAPSHOTS=1</c> and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class AsciiScreenSnapshotTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

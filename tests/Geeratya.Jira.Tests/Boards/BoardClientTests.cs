@@ -11,6 +11,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Boards;
 
+[Trait("Os", "Independent")]
 public sealed class BoardClientTests
 {
     private const string GcmIssuesPath = "/rest/agile/1.0/board/4/issue";

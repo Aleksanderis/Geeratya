@@ -11,6 +11,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// The add-profile prompt box at the three snapshot sizes, the status-line fallback and the masked token. To refresh
 /// after an intended change run with <c>GEERATYA_UPDATE_SNAPSHOTS=1</c> and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class ProfileFormOverlaySnapshotTests
 {
     private const string Token = "s3cr3t-token-value";

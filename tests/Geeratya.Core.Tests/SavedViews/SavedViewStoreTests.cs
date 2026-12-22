@@ -4,6 +4,7 @@ using Geeratya.Core.Views;
 
 namespace Geeratya.Core.Tests.SavedViews;
 
+[Trait("Os", "Platform")]
 public sealed class SavedViewStoreTests : IDisposable
 {
     private static readonly Profile _work = new("work", "https://work.atlassian.net", "me@work.test");

@@ -13,6 +13,7 @@ namespace Geeratya.Jira.Tests.Live;
 /// the editor's text and back unchanged. Each run makes one issue labelled <c>geeratya-test-&lt;run id&gt;</c>;
 /// <c>GCM</c> refuses deletes (#19), so that issue stays.
 /// </summary>
+[Trait("Os", "Independent")]
 public class LiveEditorTokensTests
 {
     private const string IssuePath = "/rest/api/3/issue";

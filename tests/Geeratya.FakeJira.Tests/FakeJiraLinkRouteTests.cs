@@ -4,6 +4,7 @@ using System.Text.Json;
 
 namespace Geeratya.FakeJira.Tests;
 
+[Trait("Os", "Independent")]
 public sealed class FakeJiraLinkRouteTests : IDisposable
 {
     private readonly HttpClient _client = new();

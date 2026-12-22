@@ -9,6 +9,7 @@ namespace Geeratya.Core.Tests.Mouse;
 /// the gesture on that target, so a row cannot sit in the table and the document without doing anything. Rows of a
 /// part that is not wired must say so in the document.
 /// </summary>
+[Trait("Os", "Independent")]
 public partial class MouseMapTests
 {
     private const int Width = 100;
@@ -57,10 +58,9 @@ public partial class MouseMapTests
     [Fact]
     public void GivenTheDocument_WhenReadingTheWiredFlag_ThenOnlyRowsOfUnwiredPartsSayNotWired()
     {
-        var path = Path.Combine(FindRepositoryRoot(), "docs", "internal", "ux-mouse.md");
         var wrong = new List<string>();
 
-        foreach (var line in File.ReadAllLines(path).Where(static line => line.StartsWith("| ", StringComparison.Ordinal)))
+        foreach (var line in RepositoryFiles.ReadLines("docs", "internal", "ux-mouse.md").Where(static line => line.StartsWith("| ", StringComparison.Ordinal)))
         {
             var cells = line.Trim('|').Split('|').Select(static cell => cell.Trim()).ToArray();
 

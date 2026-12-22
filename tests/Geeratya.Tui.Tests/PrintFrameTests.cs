@@ -14,6 +14,7 @@ using Geeratya.Tui.Tests.Rendering;
 
 namespace Geeratya.Tui.Tests;
 
+[Trait("Os", "Platform")]
 public sealed partial class PrintFrameTests : IDisposable
 {
     private const string LiveHostsVariable = "GEERATYA_LIVE_HOSTS";

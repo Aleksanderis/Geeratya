@@ -4,6 +4,7 @@ using Geeratya.Core.Tests.Fakes;
 
 namespace Geeratya.Core.Tests.Profiles;
 
+[Trait("Os", "Platform")]
 public sealed class ProfileStoreTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), $"geeratya-{Guid.NewGuid():N}");

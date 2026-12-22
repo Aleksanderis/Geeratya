@@ -19,8 +19,17 @@ internal static class SnapshotFile
             return actual;
         }
 
-        return File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Snapshots", name));
+        return Read(name);
     }
+
+    public static string Read(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Snapshots", name));
+
+    /// <summary>Name and text of every committed text snapshot.</summary>
+    public static IReadOnlyList<(string Name, string Text)> ReadAll() =>
+    [
+        .. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Snapshots"), "*.txt")
+            .Select(file => (Path.GetFileName(file), File.ReadAllText(file))),
+    ];
 
     private static string SourcePath(string file)
     {

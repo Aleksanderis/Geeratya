@@ -2,6 +2,7 @@ using Geeratya.Platform.Secrets;
 
 namespace Geeratya.Platform.Tests.Secrets;
 
+[Trait("Os", "Platform")]
 public class WindowsSecretStoreTests
 {
     [Fact]

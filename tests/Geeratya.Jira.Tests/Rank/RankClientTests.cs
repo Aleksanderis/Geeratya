@@ -6,6 +6,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Rank;
 
+[Trait("Os", "Independent")]
 public sealed class RankClientTests
 {
     private const string RankPath = "/rest/agile/1.0/issue/rank";
