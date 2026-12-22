@@ -293,6 +293,20 @@ public sealed class TokenFallbackTests : IDisposable
     }
 
     [Fact]
+    public async Task GivenADamagedTokenFile_WhenTheStoreWorks_ThenTheTokenIsStored()
+    {
+        var store = new FakeSecretStore();
+        var fixture = Create(store);
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "not json");
+
+        var outcome = await fixture.Handler.RunAsync(Edit(_work, _work, Token), CancellationToken.None);
+
+        Assert.IsType<ProfilesChanged>(outcome);
+        Assert.Equal(Token, store.Secrets[_work.CredentialKey]);
+    }
+
+    [Fact]
     public async Task GivenASaveWaitingOnTheStore_WhenLookingUp_ThenTheNewTokenSurvives()
     {
         var store = new PausingSecretStore();
