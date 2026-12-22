@@ -1,8 +1,8 @@
 namespace Geeratya.Core.Keymap;
 
 /// <summary>
-/// The arrow twins of <c>h j k l</c> (<c>docs/internal/ux-keymap.md</c>, "Arrow keys"): bare, with <c>Ctrl-</c> and at the
-/// end of a <c>Ctrl-w</c> chord. Hints, the help and which-key name both as one entry (<c>j/k/↓/↑</c>,
+/// The arrow twins of <c>h j k l</c> (<c>docs/internal/ux-keymap.md</c>, "Arrow keys"): bare, with <c>Ctrl-</c> and
+/// at the end of a <c>Ctrl-w</c> chord. Hints, the help and which-key name both as one entry (<c>j/k/↓/↑</c>,
 /// <c>Ctrl-hjkl/←↓↑→</c>), the arrow only where the keymap really binds it to the same action. Leader
 /// (<c>&lt;space&gt;</c>) sequences are mnemonics and have no twins. Pure.
 /// </summary>
@@ -103,7 +103,8 @@ public static class ArrowKeys
     {
         var twin = TwinOf(keys);
         var bound = twin is not null
-            && keymap.Bindings.Any(binding => binding.Mode == mode && binding.Keys == twin && binding.Action == action);
+            && keymap.Bindings.Any(
+                binding => binding.Mode == mode && binding.Keys == twin && binding.Action == action);
 
         return bound ? GlyphOf(keys) : null;
     }

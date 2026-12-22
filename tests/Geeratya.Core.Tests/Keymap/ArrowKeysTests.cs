@@ -44,7 +44,10 @@ public class ArrowKeysTests
     [InlineData(false, "Ctrl-j/k/↓/↑", ActionIds.PaneFocusDown, ActionIds.PaneFocusUp)]
     [InlineData(false, "gg/G", ActionIds.NavigateTop, ActionIds.NavigateBottom)]
     [InlineData(false, "Ctrl-h/←", ActionIds.PaneFocusLeft)]
-    public void GivenActions_WhenLabelling_ThenTheArrowsFollowTheLetters(bool compact, string label, params string[] actions)
+    public void GivenActions_WhenLabelling_ThenTheArrowsFollowTheLetters(
+        bool compact,
+        string label,
+        params string[] actions)
     {
         Assert.Equal(label, ArrowKeys.Label(_keymap, InputMode.Normal, compact, actions));
     }
@@ -69,13 +72,16 @@ public class ArrowKeysTests
     {
         var keymap = new KeymapTable([new KeyBinding(InputMode.Normal, "j", ActionIds.NavigateDown)]);
 
-        Assert.Equal("j", ArrowKeys.Label(keymap, InputMode.Normal, false, ActionIds.NavigateDown, ActionIds.NavigateUp));
+        var label = ArrowKeys.Label(keymap, InputMode.Normal, false, ActionIds.NavigateDown, ActionIds.NavigateUp);
+
+        Assert.Equal("j", label);
     }
 
     [Fact]
     public void GivenThePendingCtrlW_WhenBuildingWhichKey_ThenEachPaneKeyIsOneRowWithItsArrow()
     {
-        var rows = WhichKeyBuilder.Build(_keymap, InputMode.Normal, "Ctrl-w").Where(row => !row.IsHeader && !row.IsBlank);
+        var rows = WhichKeyBuilder.Build(_keymap, InputMode.Normal, "Ctrl-w")
+            .Where(row => !row.IsHeader && !row.IsBlank);
         var keys = rows.Select(row => row.Key).ToList();
 
         Assert.Contains("h/←", keys);

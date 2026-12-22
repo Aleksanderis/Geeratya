@@ -159,6 +159,18 @@ public class PaneKeyTests
         Assert.Equal(1, moved.Session.Tabs[0].Form!.Focus);
     }
 
+    [Theory]
+    [InlineData("Ctrl-Down", 1)]
+    [InlineData("Ctrl-Up", 1)]
+    public void GivenANavigatingFormWithoutPanes_WhenACtrlArrowIsPressed_ThenTheFieldStepsLikeCtrlJk(
+        string keys,
+        int focus)
+    {
+        var moved = Press(WithForm(Tabbed()), keys);
+
+        Assert.Equal(focus, moved.Session.Tabs[0].Form!.Focus);
+    }
+
     [Fact]
     public void GivenANavigatingFormWithoutPanes_WhenCtrlLIsPressed_ThenItStillStartsEditing()
     {

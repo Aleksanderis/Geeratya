@@ -109,7 +109,12 @@ public static class HelpReducer
                 return Step(state, keymap, -1);
         }
 
-        switch (keymap.Resolve(InputMode.Help, string.Empty, key).Action)
+        // A printable key is always filter text, whatever keymap.json binds it to.
+        var command = KeyNotation.ToText(key) is null
+            ? keymap.Resolve(InputMode.Help, string.Empty, key).Action
+            : null;
+
+        switch (command)
         {
             case ActionIds.HelpGroupNext:
                 return StepGroup(state, keymap, 1);

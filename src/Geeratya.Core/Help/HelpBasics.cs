@@ -3,9 +3,9 @@ using Geeratya.Core.Keymap;
 namespace Geeratya.Core.Help;
 
 /// <summary>
-/// The first page of the help, the few keys needed to get around (<c>docs/internal/ux.md</c>, "Help"): short fixed wording,
-/// the keys from the keymap. A row whose keys are unbound is left out, and so is a group without rows. Sized to fit
-/// an 80x24 terminal without scrolling. Pure.
+/// The first page of the help, the few keys needed to get around (<c>docs/internal/ux.md</c>, "Help"): short fixed
+/// wording, the keys from the keymap. A row whose keys are unbound is left out, and so is a group without rows. Sized
+/// to fit an 80x24 terminal without scrolling. Pure.
 /// </summary>
 internal static class HelpBasics
 {
@@ -20,7 +20,7 @@ internal static class HelpBasics
             new("Left and right", ActionIds.NavigateLeft, ActionIds.NavigateRight),
             new("Go to the top, bottom", ActionIds.NavigateTop, ActionIds.NavigateBottom),
             new("Open", ActionIds.ItemOpen),
-            new("Back, close; q quits at the top", ActionIds.Cancel, ActionIds.NavigateClose),
+            new("Back, close; quit at the top", ActionIds.Cancel, ActionIds.NavigateClose),
 
             new(
                 "Switch pane",

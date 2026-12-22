@@ -57,7 +57,8 @@ public class ActionContextTests
     [Fact]
     public void GivenAKanbanBoard_WhenShowingTheColumnsPage_ThenNoSprintKeyIsListed()
     {
-        var state = StateOf(ViewSourceKind.Board, ViewLayout.Columns, kanban: true) with { Mode = InputMode.Help, HelpPage = 1 };
+        var board = StateOf(ViewSourceKind.Board, ViewLayout.Columns, kanban: true);
+        var state = board with { Mode = InputMode.Help, HelpPage = 1 };
 
         var lines = HelpPages.Lines(state, _keymap);
 
@@ -68,7 +69,8 @@ public class ActionContextTests
     [Fact]
     public void GivenAScrumBacklog_WhenShowingItsPage_ThenTheSprintKeysAreListed()
     {
-        var state = StateOf(ViewSourceKind.ScrumBacklog, ViewLayout.List, kanban: false) with { Mode = InputMode.Help, HelpPage = 1 };
+        var backlog = StateOf(ViewSourceKind.ScrumBacklog, ViewLayout.List, kanban: false);
+        var state = backlog with { Mode = InputMode.Help, HelpPage = 1 };
 
         var lines = HelpPages.Lines(state, _keymap);
 

@@ -39,9 +39,10 @@ public class HelpPageSnapshotTests
 
     [Theory]
     [MemberData(nameof(Layouts))]
-    public void GivenALayout_WhenShowingTheFirstHelpPage_ThenItMatchesTheSnapshot(string layout, int width, int height)
+    public void GivenALayout_WhenShowingItsHelpPage_ThenItMatchesTheSnapshot(string layout, int width, int height)
     {
-        var lines = FrameBuilder.Build(StateFor(layout), width, height, _keymap);
+        // Page 0 is Basics, the same for every layout; page 1 is the layout's own.
+        var lines = FrameBuilder.Build(StateFor(layout) with { HelpPage = 1 }, width, height, _keymap);
 
         AssertSnapshot($"help-page-{layout}-{width}x{height}.txt", lines);
     }

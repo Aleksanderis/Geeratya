@@ -75,6 +75,19 @@ public class HelpGroupTests
     }
 
     [Fact]
+    public void GivenAPrintableKeyBoundToAGroupJump_WhenTypingTheFilter_ThenItIsText()
+    {
+        var binding = new KeyBinding(InputMode.Help, "x", ActionIds.HelpGroupNext);
+        var reducer = new AppReducer(new KeymapTable([.. _keymap.Bindings, binding]));
+        var typing = Press(AllActions(), "/");
+
+        var state = reducer.Reduce(typing, new KeyPressed("x")).State;
+
+        Assert.Equal("x", state.HelpFilter);
+        Assert.Equal(0, state.HelpScroll);
+    }
+
+    [Fact]
     public void GivenAPageWithoutHeaders_WhenPressingCtrlJ_ThenNothingMoves()
     {
         var state = AllActions();

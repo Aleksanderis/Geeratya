@@ -261,7 +261,9 @@ public static class HelpPages
 
             var shown = bound.Select(keys => KeyNotation.Display(keys)).ToList();
 
-            rows.Add(new HelpRow(definition, WithArrows(bound), shown, ActionCatalog.ScopeOf(definition.Id), modalOnly, group));
+            var scope = ActionCatalog.ScopeOf(definition.Id);
+
+            rows.Add(new HelpRow(definition, WithArrows(bound), shown, scope, modalOnly, group));
         }
 
         return rows;
@@ -281,7 +283,10 @@ public static class HelpPages
             return normal;
         }
 
-        return [.. keymap.Bindings.Where(binding => binding.Action == action).Select(binding => binding.Keys).Distinct()];
+        return
+        [
+            .. keymap.Bindings.Where(binding => binding.Action == action).Select(binding => binding.Keys).Distinct(),
+        ];
     }
 
     // The shown keys, an h j k l key and its bound arrow twin as one entry (j/↓).

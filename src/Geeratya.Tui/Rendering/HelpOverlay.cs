@@ -190,8 +190,8 @@ public static class HelpOverlay
     }
 
     /// <summary>
-    /// A page row in the colours of the which-key popup: a group name is a group heading, the key column of an action row
-    /// and a <c>:command</c> are key-coloured, the rest is body text.
+    /// A page row in the colours of the which-key popup: a group name is a group heading, the key column of an
+    /// action row and a <c>:command</c> are key-coloured, the rest is body text.
     /// </summary>
     private static StyledLine PageRow(string row, int keyWidth)
     {

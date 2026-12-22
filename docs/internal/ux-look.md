@@ -120,7 +120,7 @@ Chip kinds: the **focused** pane's chip is the filled accent chip (accent backgr
 
 ### Pane navigation (no new keys)
 
-Moving between panes uses the keys the views already have, so `ux-keymap.md` does not change: on the board `h`/`l` move to the previous/next column; in the Scrum backlog the chords `] ]` and `[ [` (`detail.section-next`, `detail.section-previous`) jump to the next and previous pane, and in the issue detail `Ctrl-j`/`Ctrl-k` (`pane.focus-down`, `pane.focus-up`, #702) do; `j`/`k` move the cursor and cross pane edges, so the focused pane follows the cursor. A click focuses the pane it lands in by placing the cursor there (the existing column, row and line targets; no pane-focus target of its own, so `ux-mouse.md` is unchanged). The hints `]] pane` (backlog) and `Ctrl-j/Ctrl-k pane` (detail), last of the screen hints, name the keys. The wheel scrolls the document as today.
+Moving between panes uses the keys the views already have, so `ux-keymap.md` does not change: on the board `h`/`l` move to the previous/next column; in the Scrum backlog the chords `] ]` and `[ [` (`detail.section-next`, `detail.section-previous`) jump to the next and previous pane, and in the issue detail `Ctrl-j`/`Ctrl-k` (`pane.focus-down`, `pane.focus-up`, #702) do; `j`/`k` move the cursor and cross pane edges, so the focused pane follows the cursor. A click focuses the pane it lands in by placing the cursor there (the existing column, row and line targets; no pane-focus target of its own, so `ux-mouse.md` is unchanged). The hints `]] pane` (backlog) and `Ctrl-j/k/↓/↑ pane` (detail), last of the screen hints, name the keys. The wheel scrolls the document as today.
 
 ## 5. Chrome: tab row, status bar, key hints (#527)
 
