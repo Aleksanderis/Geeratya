@@ -7,7 +7,8 @@
 │ │   All actions │   h/l/←/→         Left and right                         │ │
 │ │   Commands    │   gg/G            Go to the top, bottom                  │ │
 │ │               │   Enter           Open                                   │ │
-│ │               │   Esc/q           Back, close; quit at the top           │ │
+│ │               │   Esc/q           Back, close                            │ │
+│ │               │   q               Quit at the top                        │ │
 │ │               │   Ctrl-hjkl/←↓↑→  Switch pane                            │ │
 │ │               │   Tab/Shift-Tab   Next, previous tab                     │ │
 │ │               │                                                          │ │
@@ -16,7 +17,6 @@
 │ │               │   <space>         Key menu                               │ │
 │ │               │   /               Search                                 │ │
 │ │               │   ?               Toggle this help                       │ │
-│ │               │                                                          │ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
 │ │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close    │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │

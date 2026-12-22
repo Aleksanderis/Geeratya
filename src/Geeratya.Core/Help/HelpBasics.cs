@@ -20,7 +20,8 @@ internal static class HelpBasics
             new("Left and right", ActionIds.NavigateLeft, ActionIds.NavigateRight),
             new("Go to the top, bottom", ActionIds.NavigateTop, ActionIds.NavigateBottom),
             new("Open", ActionIds.ItemOpen),
-            new("Back, close; quit at the top", ActionIds.Cancel, ActionIds.NavigateClose),
+            new("Back, close", ActionIds.Cancel, ActionIds.NavigateClose),
+            new("Quit at the top", ActionIds.NavigateClose),
 
             new(
                 "Switch pane",

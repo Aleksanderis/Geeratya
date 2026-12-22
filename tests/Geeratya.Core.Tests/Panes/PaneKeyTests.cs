@@ -161,12 +161,12 @@ public class PaneKeyTests
 
     [Theory]
     [InlineData("Ctrl-Down", 1)]
-    [InlineData("Ctrl-Up", 1)]
+    [InlineData("Ctrl-Up", 2)]
     public void GivenANavigatingFormWithoutPanes_WhenACtrlArrowIsPressed_ThenTheFieldStepsLikeCtrlJk(
         string keys,
         int focus)
     {
-        var moved = Press(WithForm(Tabbed()), keys);
+        var moved = Press(WithForm(Tabbed(), fields: 3), keys);
 
         Assert.Equal(focus, moved.Session.Tabs[0].Form!.Focus);
     }
@@ -301,7 +301,7 @@ public class PaneKeyTests
         };
     }
 
-    private AppState WithForm(AppState state)
+    private AppState WithForm(AppState state, int fields = 2)
     {
         var opened = _reducer.Reduce(
             state with { Mode = InputMode.Command, PaletteText = "labels" },
@@ -311,7 +311,14 @@ public class PaneKeyTests
         var two = FormField.Create("labelsText", "Other", FormFieldKind.Text, false, []);
 
         return NavigableFormState.Apply(
-            _reducer.Reduce(opened, new FormMetadataLoaded(tab.Id, tab.Form!.RequestId, [one, two])).State);
+            _reducer.Reduce(opened, new FormMetadataLoaded(tab.Id, tab.Form!.RequestId, Fields(one, two, fields))).State);
+    }
+
+    private static FormField[] Fields(FormField one, FormField two, int count)
+    {
+        var three = FormField.Create("note", "Note", FormFieldKind.Text, false, []);
+
+        return count == 3 ? [one, two, three] : [one, two];
     }
 
     private AppState Tabbed()
