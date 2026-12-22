@@ -19,6 +19,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// field at the bottom of the form, and the loading, failed and empty states. To refresh after an intended change,
 /// copy the actual frame from the failure into the matching file and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class FormSuggestionOverlayTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

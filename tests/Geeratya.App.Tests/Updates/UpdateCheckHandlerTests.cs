@@ -9,6 +9,7 @@ using Geeratya.Platform.Updates;
 
 namespace Geeratya.App.Tests.Updates;
 
+[Trait("Os", "Platform")]
 public sealed class UpdateCheckHandlerTests : IDisposable
 {
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("geeratya-check-test-");

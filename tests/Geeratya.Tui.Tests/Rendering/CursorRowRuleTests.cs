@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Geeratya.Tui.Tests.Rendering;
 
+[Trait("Os", "Independent")]
 public class CursorRowRuleTests
 {
     private static readonly Regex _mark = new(@"^[│|]?\s?>\S?\s?\S", RegexOptions.Compiled);
@@ -9,19 +10,18 @@ public class CursorRowRuleTests
     [Fact]
     public void GivenEverySnapshot_WhenReadingItsLines_ThenNoRowStartsWithACursorMarkExceptTheInputPrompts()
     {
-        var directory = Path.Combine(AppContext.BaseDirectory, "Snapshots");
-        var files = Directory.GetFiles(directory, "*.txt")
-            .Where(file => !Path.GetFileName(file).Contains("jump", StringComparison.Ordinal)
-                && !Path.GetFileName(file).Contains("picker", StringComparison.Ordinal)
-                && !Path.GetFileName(file).Contains("prompt", StringComparison.Ordinal))
+        var files = SnapshotFile.ReadAll()
+            .Where(file => !file.Name.Contains("jump", StringComparison.Ordinal)
+                && !file.Name.Contains("picker", StringComparison.Ordinal)
+                && !file.Name.Contains("prompt", StringComparison.Ordinal))
             .ToList();
 
         Assert.NotEmpty(files);
 
         var offenders = files
-            .SelectMany(file => File.ReadLines(file).Select(line => (file, line)))
+            .SelectMany(file => file.Text.ReplaceLineEndings("\n").Split('\n').Select(line => (file.Name, line)))
             .Where(entry => _mark.IsMatch(entry.line))
-            .Select(entry => $"{Path.GetFileName(entry.file)}: {entry.line}")
+            .Select(entry => $"{entry.Name}: {entry.line}")
             .ToList();
 
         Assert.Empty(offenders);

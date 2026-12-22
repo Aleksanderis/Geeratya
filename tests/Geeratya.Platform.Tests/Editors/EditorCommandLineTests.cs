@@ -2,7 +2,7 @@ using Geeratya.Platform.Editors;
 
 namespace Geeratya.Platform.Tests.Editors;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class EditorCommandLineTests
 {
     [Theory]

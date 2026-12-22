@@ -4,6 +4,7 @@ using Geeratya.Jira.Search;
 
 namespace Geeratya.Jira.Tests.Live;
 
+[Trait("Os", "Independent")]
 public class LiveQueryLaneTests
 {
     private const long CompanyManagedBoard = 4;

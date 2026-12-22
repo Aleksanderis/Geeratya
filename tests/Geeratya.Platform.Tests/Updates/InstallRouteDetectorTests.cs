@@ -3,7 +3,7 @@ using Geeratya.Platform.Updates;
 
 namespace Geeratya.Platform.Tests.Updates;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class InstallRouteDetectorTests
 {
     private const string Home = "/home/ann";

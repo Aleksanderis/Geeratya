@@ -7,6 +7,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Issues;
 
+[Trait("Os", "Independent")]
 public sealed class IssueClientTests
 {
     [Fact]

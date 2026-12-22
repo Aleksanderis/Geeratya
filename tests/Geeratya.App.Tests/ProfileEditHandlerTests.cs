@@ -11,6 +11,7 @@ using Geeratya.Platform.Secrets;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Platform")]
 public sealed class ProfileEditHandlerTests : IDisposable
 {
     private const string Token = "tok-s3cret-value";

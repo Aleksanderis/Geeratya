@@ -7,9 +7,14 @@ description: Write, run and debug Geeratya tests; record and scrub Jira fixtures
 
 This skill is the procedure. Strategy, layers and the measurement harness are in `docs/internal/testing.md`; open it only for the section you need, not up front. Pieces marked "(M0)" do not exist yet and are built in the first milestone; until then, create the smallest version you need and register the rest.
 
-## Mark OS-independent tests
+## Mark every test class
 
-The Windows CI leg runs `--filter "Os!=Independent"`; Linux runs everything. Put `[Trait("Os", "Independent")]` on a test class only when it is pure: in-memory data, the in-process fake Jira handler, no file system, temp dirs, paths, environment, process, sockets, terminal or ANSI capability, line endings or encodings. Unmarked is the default and means "runs on Windows", so when unsure leave it unmarked. A guard test fails when a marked file uses one of those APIs (`tests/Geeratya.Jira.Tests/Guards`).
+Every test class carries exactly one `[Trait("Os", ...)]`, on the class, never on a method. The Windows CI leg runs `--filter "Os=Platform"`; Linux runs everything. `OsTraitMarkTests` (`tests/Common`, linked into every test project) fails on a class with none or both.
+
+- `Os=Platform` (runs on Windows too): the code under test, or the test, depends on the system: files it writes (stores, caches, locks, atomic writes, temp folders), paths, processes, ports, the console, secret stores, line endings or encodings (`Environment.NewLine`), the platform abstraction, packaging and install. Everything in `Geeratya.Platform.Tests`.
+- `Os=Independent` (Linux only): logic. In-memory data, the in-process fake Jira handler, fake secret stores and launchers, rendering into a `StringWriter`. Reading committed fixtures, snapshots or documents through a helper (`FixtureFiles`, `RecordedFixtures`, `SnapshotFile`, `RepositoryFiles`) is fine, and so are the fake Jira server's route tests (the loopback socket only carries the request).
+
+A guard (`tests/Geeratya.Jira.Tests/Guards`) fails when an Independent class uses a file, path, process, environment, console, socket or OS API, builds a disk store, or sits in the Platform test project. It only reads source text, so it cannot see a dependency behind a helper or in the code under test: when in doubt, mark `Platform`. Where only a few tests of a large class touch the disk, put those in a class of their own.
 
 ## Pick the layer
 

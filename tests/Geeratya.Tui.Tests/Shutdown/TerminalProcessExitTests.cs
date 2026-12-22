@@ -5,7 +5,7 @@ using Geeratya.Tui.Shutdown;
 
 namespace Geeratya.Tui.Tests.Shutdown;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public sealed class TerminalProcessExitTests : IDisposable
 {
     private readonly ManualTimeProvider _clock = new();

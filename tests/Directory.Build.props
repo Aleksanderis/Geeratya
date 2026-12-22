@@ -9,5 +9,7 @@
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <Using Include="Xunit" />
+    <!-- Every test project checks that its classes carry an Os mark (#1155). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Common\OsTraitMarkTests.cs" Link="Common\OsTraitMarkTests.cs" />
   </ItemGroup>
 </Project>

@@ -13,6 +13,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// every note starts one column inside the frame. To refresh after an intended change, run with
 /// <c>GEERATYA_UPDATE_SNAPSHOTS=1</c> and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class StateBodySnapshotTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

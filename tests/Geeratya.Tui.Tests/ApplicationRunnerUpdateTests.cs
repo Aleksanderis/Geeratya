@@ -2,6 +2,7 @@ using Geeratya.App.Updates;
 
 namespace Geeratya.Tui.Tests;
 
+[Trait("Os", "Platform")]
 public class ApplicationRunnerUpdateTests
 {
     [Theory]

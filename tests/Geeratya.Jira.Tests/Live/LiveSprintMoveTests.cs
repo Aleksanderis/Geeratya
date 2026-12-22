@@ -12,6 +12,7 @@ namespace Geeratya.Jira.Tests.Live;
 /// <c>geeratya-test-&lt;run id&gt;</c>; the sprint is deleted at the end (asserted) and the issue too, best
 /// effort: GCS refuses issue deletes (#19), so a leftover <c>geeratya-test-*</c> issue is expected there. Cleanup runs also when a step fails.
 /// </summary>
+[Trait("Os", "Independent")]
 public class LiveSprintMoveTests
 {
     private const string IssuePath = "/rest/api/3/issue";

@@ -14,6 +14,7 @@ namespace Geeratya.App.Tests;
 /// What saving a profile says happened: the token stored and found again, checked with Jira, or not stored and why
 /// (#1150). The secret store and Jira are fakes.
 /// </summary>
+[Trait("Os", "Platform")]
 public sealed class ProfileSaveOutcomeTests : IDisposable
 {
     private const string Token = "hunter2-secret";

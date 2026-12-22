@@ -3,10 +3,9 @@ using Geeratya.Core.Mouse;
 
 namespace Geeratya.Core.Tests.Mouse;
 
+[Trait("Os", "Independent")]
 public partial class MouseMapTests
 {
-    private const string SolutionFile = "Geeratya.slnx";
-
     [Fact]
     public void GivenMouseTableInDocument_WhenComparingWithMap_ThenRowsMatchExactly()
     {
@@ -62,7 +61,7 @@ public partial class MouseMapTests
     [Fact]
     public void GivenExclusions_WhenReadingTheDocument_ThenEveryExcludedActionIsNamed()
     {
-        var text = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "docs", "internal", "ux-mouse.md"));
+        var text = RepositoryFiles.Read("docs", "internal", "ux-mouse.md");
 
         var named = DefaultMouseMap.Exclusions.Keys
             .Where(key => !key.StartsWith("tab.go-to.", StringComparison.Ordinal));
@@ -100,11 +99,10 @@ public partial class MouseMapTests
 
     private static List<string> ReadTableRows()
     {
-        var path = Path.Combine(FindRepositoryRoot(), "docs", "internal", "ux-mouse.md");
         var rows = new List<string>();
         var inTable = false;
 
-        foreach (var line in File.ReadAllLines(path))
+        foreach (var line in RepositoryFiles.ReadLines("docs", "internal", "ux-mouse.md"))
         {
             if (line.StartsWith("| Target | Gesture", StringComparison.Ordinal))
             {
@@ -134,17 +132,5 @@ public partial class MouseMapTests
         }
 
         return rows;
-    }
-
-    private static string FindRepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, SolutionFile)))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("Repository root not found.");
     }
 }

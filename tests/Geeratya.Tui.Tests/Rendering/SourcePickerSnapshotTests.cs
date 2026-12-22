@@ -17,6 +17,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// The source picker at the three snapshot sizes, with wide characters and a long name. To refresh after an
 /// intended change, copy the actual frame from the failure into the matching file and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class SourcePickerSnapshotTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

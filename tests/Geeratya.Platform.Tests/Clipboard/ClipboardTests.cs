@@ -5,7 +5,7 @@ using Geeratya.Platform.Processes;
 
 namespace Geeratya.Platform.Tests.Clipboard;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class ClipboardTests
 {
     // The escape character that starts the OSC 52 sequence, built so the OS-independence guard sees no terminal API.

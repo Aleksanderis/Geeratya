@@ -6,6 +6,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Edit;
 
+[Trait("Os", "Independent")]
 public sealed class EditClientDeleteTests
 {
     private const string IssuePath = "/rest/api/3/issue/GTM-6";

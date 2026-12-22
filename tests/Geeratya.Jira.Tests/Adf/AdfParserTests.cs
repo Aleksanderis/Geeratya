@@ -5,6 +5,7 @@ using Geeratya.Jira.Tests.Fakes;
 
 namespace Geeratya.Jira.Tests.Adf;
 
+[Trait("Os", "Independent")]
 public sealed class AdfParserTests
 {
     private const string RichDescription = "adf/issue-gtm5-rich-description.json";

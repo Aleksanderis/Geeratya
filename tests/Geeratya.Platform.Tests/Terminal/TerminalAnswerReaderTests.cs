@@ -3,7 +3,7 @@ using Geeratya.Platform.Terminal;
 
 namespace Geeratya.Platform.Tests.Terminal;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class TerminalAnswerReaderTests
 {
     private static readonly char _escape = (char)27;

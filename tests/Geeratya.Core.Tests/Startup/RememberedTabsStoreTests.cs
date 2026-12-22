@@ -3,6 +3,7 @@ using Geeratya.Core.Startup;
 
 namespace Geeratya.Core.Tests.Startup;
 
+[Trait("Os", "Platform")]
 public sealed class RememberedTabsStoreTests : IDisposable
 {
     private static readonly Profile _work = new("work", "https://work.atlassian.net", "me@work.test");

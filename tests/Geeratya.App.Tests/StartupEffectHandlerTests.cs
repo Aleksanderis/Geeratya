@@ -9,6 +9,7 @@ using Geeratya.Jira.Users;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Platform")]
 public sealed class StartupEffectHandlerTests : IDisposable
 {
     private static readonly Profile _work = new("work", "https://work.atlassian.net", "me@work.test");

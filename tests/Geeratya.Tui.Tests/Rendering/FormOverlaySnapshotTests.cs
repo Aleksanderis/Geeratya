@@ -17,6 +17,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// server error at a field and a field the form cannot edit. To refresh after an intended change, copy the actual
 /// frame from the failure into the matching file and review the diff.
 /// </summary>
+[Trait("Os", "Independent")]
 public class FormOverlaySnapshotTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();

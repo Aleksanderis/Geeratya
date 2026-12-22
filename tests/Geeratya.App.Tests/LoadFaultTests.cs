@@ -17,6 +17,7 @@ namespace Geeratya.App.Tests;
 /// A load that throws must end as a failure the reducer can show, never as silence (#924): the view load, the detail
 /// load and a local effect, each with an unexpected exception and with a cancellation nobody asked for.
 /// </summary>
+[Trait("Os", "Platform")]
 public sealed class LoadFaultTests : IDisposable
 {
     private static readonly Profile _profile = new("a", "https://a.atlassian.net", "me@a.test");

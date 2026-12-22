@@ -2,12 +2,13 @@ using Geeratya.Core.Settings;
 
 namespace Geeratya.Core.Tests.Settings;
 
+[Trait("Os", "Independent")]
 public sealed class SettingsDocumentTests
 {
     [Fact]
     public void GivenTheRegistry_WhenReadingTheDocument_ThenItsTableIsTheGeneratedOne()
     {
-        var document = File.ReadAllText(DocumentPath());
+        var document = RepositoryFiles.Read("docs", "settings.md");
 
         Assert.Contains(SettingsRegistry.DocumentationTable(), document.ReplaceLineEndings("\n"));
     }
@@ -30,17 +31,5 @@ public sealed class SettingsDocumentTests
             Assert.Equal(setting.Default, setting.Read(AppSettings.Default));
             Assert.Equal(AppSettings.Default, setting.Apply(AppSettings.Default, setting.Default));
         }
-    }
-
-    private static string DocumentPath()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "docs", "settings.md")))
-        {
-            directory = directory.Parent;
-        }
-
-        return Path.Combine(directory?.FullName ?? throw new FileNotFoundException("docs/settings.md"), "docs", "settings.md");
     }
 }

@@ -6,7 +6,7 @@ using Geeratya.Platform.Tests.Secrets;
 
 namespace Geeratya.Platform.Tests.Clipboard;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class ClipboardReaderTests
 {
     [Theory]

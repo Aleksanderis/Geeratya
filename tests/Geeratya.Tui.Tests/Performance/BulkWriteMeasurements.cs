@@ -18,6 +18,7 @@ namespace Geeratya.Tui.Tests.Performance;
 /// <see cref="HotPathMeasurements"/>, filter <c>BulkWriteMeasurements</c>.
 /// </summary>
 [Trait("Category", "Measurement")]
+[Trait("Os", "Independent")]
 public sealed class BulkWriteMeasurements(ITestOutputHelper output)
 {
     private const int Rows = 10_000;

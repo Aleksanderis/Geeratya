@@ -10,6 +10,7 @@ namespace Geeratya.Jira.Tests.Boards;
 /// Guards the Scrum survey (#172, <c>docs/internal/jira-layer.md</c>, "Scrum survey"): the recorded fixtures under
 /// <c>Fixtures/scrum</c> must stay scrubbed, and the existing board client must read the two Scrum boards.
 /// </summary>
+[Trait("Os", "Independent")]
 public sealed partial class ScrumSurveyFixtureTests
 {
     private static readonly string[] _futureSprintKeys = ["GCS-15", "GCS-16", "GCS-17"];
@@ -17,14 +18,12 @@ public sealed partial class ScrumSurveyFixtureTests
     [Fact]
     public void GivenScrumFixtures_WhenScanned_ThenEachParsesAndCarriesNoRealHostOrAccountData()
     {
-        var directory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "scrum");
-        var files = Directory.GetFiles(directory, "*.json");
+        var files = FixtureFiles.ReadAll("scrum").Where(file => file.Name.EndsWith(".json", StringComparison.Ordinal)).ToList();
 
         Assert.NotEmpty(files);
 
-        foreach (var file in files)
+        foreach (var (_, text) in files)
         {
-            var text = File.ReadAllText(file);
             using var document = JsonDocument.Parse(text);
 
             foreach (Match match in HostPattern().Matches(text))

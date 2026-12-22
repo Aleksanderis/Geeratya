@@ -4,6 +4,7 @@ using Geeratya.Jira.Tests.Fakes;
 
 namespace Geeratya.Jira.Tests.Adf;
 
+[Trait("Os", "Independent")]
 public sealed class AdfRoundTripTests
 {
     private const string Comments = "adf/comments-gtm5.json";

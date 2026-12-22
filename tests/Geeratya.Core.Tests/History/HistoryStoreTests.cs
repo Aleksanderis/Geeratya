@@ -3,6 +3,7 @@ using Geeratya.Core.Profiles;
 
 namespace Geeratya.Core.Tests.History;
 
+[Trait("Os", "Platform")]
 public sealed class HistoryStoreTests : IDisposable
 {
     private static readonly Profile _work = new("work", "https://work.atlassian.net", "me@work.test");

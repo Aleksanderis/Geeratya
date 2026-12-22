@@ -2,7 +2,7 @@ using Geeratya.Platform.Clipboard;
 
 namespace Geeratya.Platform.Tests.Clipboard;
 
-[Trait("Os", "Independent")]
+[Trait("Os", "Platform")]
 public class NativeWindowsClipboardTests
 {
     [Fact]

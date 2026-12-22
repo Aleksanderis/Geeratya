@@ -5,6 +5,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Gateway;
 
+[Trait("Os", "Independent")]
 public sealed class DoneCutoffReaderTests
 {
     private static readonly DateTimeOffset _start = new(2026, 11, 4, 9, 0, 0, TimeSpan.Zero);

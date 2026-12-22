@@ -3,6 +3,7 @@ using Geeratya.Tui.Rendering.Themes;
 
 namespace Geeratya.Tui.Tests.Rendering.Themes;
 
+[Trait("Os", "Platform")]
 public sealed class ThemeCatalogTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), $"geeratya-themes-{Guid.NewGuid():N}");

@@ -11,6 +11,7 @@ using Geeratya.Jira.Tests.Fakes;
 
 namespace Geeratya.Jira.Tests.Search;
 
+[Trait("Os", "Independent")]
 public sealed class SprintFieldMappingTests
 {
     private static readonly IssueExtraFields _teamFields = new("customfield_10020", ["customfield_10016"]);

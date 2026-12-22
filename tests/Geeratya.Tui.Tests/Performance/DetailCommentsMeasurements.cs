@@ -20,6 +20,7 @@ namespace Geeratya.Tui.Tests.Performance;
 /// reducer and the frame. Run like <see cref="HotPathMeasurements"/>, filter <c>DetailCommentsMeasurements</c>.
 /// </summary>
 [Trait("Category", "Measurement")]
+[Trait("Os", "Independent")]
 public sealed class DetailCommentsMeasurements(ITestOutputHelper output)
 {
     private const int CommentCount = 1000;

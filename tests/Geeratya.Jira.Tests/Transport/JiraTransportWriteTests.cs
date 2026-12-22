@@ -6,6 +6,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Transport;
 
+[Trait("Os", "Independent")]
 public sealed class JiraTransportWriteTests
 {
     private const string WritePath = "/rest/api/3/issue";

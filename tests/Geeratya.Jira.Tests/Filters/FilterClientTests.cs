@@ -8,6 +8,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Filters;
 
+[Trait("Os", "Independent")]
 public sealed class FilterClientTests
 {
     private const string SearchPath = "/rest/api/3/filter/search";

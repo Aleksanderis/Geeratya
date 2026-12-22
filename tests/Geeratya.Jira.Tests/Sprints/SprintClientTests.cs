@@ -10,6 +10,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Sprints;
 
+[Trait("Os", "Independent")]
 public sealed class SprintClientTests
 {
     private const string CompanySprintsPath = "/rest/agile/1.0/board/6/sprint";

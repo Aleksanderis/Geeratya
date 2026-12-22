@@ -15,6 +15,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// <c>docs/internal/ui-consistency.md</c>): the drawn frame gives the cells, the real resolver and reducer act. A new
 /// pick list is added to <see cref="Scenario.For"/> and the two theory data lists, not given tests of its own.
 /// </summary>
+[Trait("Os", "Independent")]
 public class OverlayWheelContractTests
 {
     private const int Width = 100;

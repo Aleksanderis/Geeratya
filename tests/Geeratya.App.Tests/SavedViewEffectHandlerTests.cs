@@ -7,6 +7,7 @@ using Geeratya.Core.Views;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Platform")]
 public sealed class SavedViewEffectHandlerTests : IDisposable
 {
     private static readonly Profile _work = new("work", "https://work.atlassian.net", "me@work.test");

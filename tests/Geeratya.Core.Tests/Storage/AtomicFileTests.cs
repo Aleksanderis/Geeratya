@@ -3,6 +3,7 @@ using Geeratya.Core.Tests.Fakes;
 
 namespace Geeratya.Core.Tests.Storage;
 
+[Trait("Os", "Platform")]
 public sealed class AtomicFileTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), $"geeratya-atomic-{Guid.NewGuid():N}");

@@ -2,6 +2,7 @@ using Geeratya.Platform.Directories;
 
 namespace Geeratya.Platform.Tests.Directories;
 
+[Trait("Os", "Platform")]
 public class ApplicationDirectoriesTests
 {
     private static readonly string _home = Path.Combine(Path.GetTempPath(), "home");

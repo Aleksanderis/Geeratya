@@ -4,6 +4,7 @@ using Geeratya.Jira.Tests.Fakes;
 
 namespace Geeratya.Jira.Tests.Search;
 
+[Trait("Os", "Independent")]
 public sealed class GroupFieldMappingTests
 {
     private const string SearchPath = JiraSearchClient.SearchPath;

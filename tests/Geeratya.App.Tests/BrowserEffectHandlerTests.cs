@@ -4,6 +4,7 @@ using Geeratya.App.Tests.Fakes;
 
 namespace Geeratya.App.Tests;
 
+[Trait("Os", "Independent")]
 public class BrowserEffectHandlerTests
 {
     private static readonly Uri _url = new("https://work.atlassian.net/browse/ABC-1");

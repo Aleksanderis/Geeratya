@@ -29,6 +29,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// comments. To refresh after an intended change, run the tests with <c>GEERATYA_UPDATE_SNAPSHOTS=1</c> and review the
 /// diff of the written files.
 /// </summary>
+[Trait("Os", "Independent")]
 public class IssueDetailRendererTests
 {
     private static readonly DateTimeOffset _now = new(2026, 11, 1, 12, 0, 0, TimeSpan.Zero);

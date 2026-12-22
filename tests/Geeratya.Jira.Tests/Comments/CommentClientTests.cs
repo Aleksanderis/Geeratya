@@ -6,6 +6,7 @@ using Geeratya.Jira.Transport;
 
 namespace Geeratya.Jira.Tests.Comments;
 
+[Trait("Os", "Independent")]
 public sealed class CommentClientTests
 {
     private const string GcmPath = "/rest/api/3/issue/GCM-6/comment";

@@ -2,6 +2,7 @@ using Geeratya.Platform.Editors;
 
 namespace Geeratya.Platform.Tests.Editors;
 
+[Trait("Os", "Platform")]
 public sealed class TerminalProgramRunnerWindowsTests : IDisposable
 {
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("geeratya cmd test ");

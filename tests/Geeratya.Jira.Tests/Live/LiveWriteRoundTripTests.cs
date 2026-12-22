@@ -10,6 +10,7 @@ namespace Geeratya.Jira.Tests.Live;
 /// (GCM rejects them, issue #19). The issue carries the label <c>geeratya-test-&lt;run id&gt;</c> and is deleted at
 /// the end even when a step fails.
 /// </summary>
+[Trait("Os", "Independent")]
 public class LiveWriteRoundTripTests
 {
     private const string Project = "GTM";

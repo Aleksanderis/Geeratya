@@ -9,6 +9,7 @@ using Geeratya.Jira.Writes.Models;
 
 namespace Geeratya.Jira.Tests.Transitions;
 
+[Trait("Os", "Independent")]
 public sealed class TransitionClientTests
 {
     private const string GcmPath = "/rest/api/3/issue/GCM-1/transitions";

@@ -3,6 +3,7 @@ using Geeratya.Platform.Editors;
 
 namespace Geeratya.Platform.Tests.Editors;
 
+[Trait("Os", "Platform")]
 public sealed class WindowsEditorTests : IDisposable
 {
     private const string VisualCode = @"C:\Users\me\AppData\Local\Programs\Microsoft VS Code\bin";

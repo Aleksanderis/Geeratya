@@ -8,6 +8,7 @@ using Geeratya.Tui.Rendering;
 namespace Geeratya.Tui.Tests.Rendering;
 
 /// <summary>The tab list (the source picker in its tabs scope) at the snapshot sizes.</summary>
+[Trait("Os", "Independent")]
 public class TabListOverlayTests
 {
     private static readonly KeymapTable _keymap = DefaultKeymap.Load();
