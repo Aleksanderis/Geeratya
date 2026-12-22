@@ -33,6 +33,12 @@ public sealed record ProfileForm(
     /// <summary>A connection test is running.</summary>
     public bool Testing { get; init; }
 
+    /// <summary>
+    /// The navigate state every form with several fields has (<c>FormShell.IsNavigable</c>): the fields are stops and
+    /// nothing is typed. <c>Esc</c> or an accepted <c>Enter</c> gets here, <c>Enter</c> or <c>i</c> edits again.
+    /// </summary>
+    public bool Navigating { get; init; }
+
     public bool IsEdit => EditingName is not null;
 
     /// <summary>The form of an existing profile, focused on the site (the token stays out of it).</summary>

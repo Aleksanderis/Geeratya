@@ -1,9 +1,12 @@
 using Geeratya.Core.Editing;
+using Geeratya.Core.Detail;
 using Geeratya.Core.Forms;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Mouse;
+using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
 using Geeratya.Core.Text;
+using Geeratya.Platform.Secrets;
 
 namespace Geeratya.Tui.Rendering;
 
@@ -30,18 +33,27 @@ public static class ProfileFormOverlay
     private const string TestLabel = "Test connection";
     private const string SaveLabel = "Save";
     private const string CancelLabel = "Cancel";
-    private const string KeptText = "kept (type to replace)";
+    private const string KeptText = "kept (type or paste to replace)";
+    private const string EmptyText = "type or paste the API token";
+    private const string TerminalPaste = "Ctrl-Shift-v";
     private const string TestingText = "Testing the connection...";
-    private const int MaxBoxWidth = 72;
+
+    private const string NoStoreAdvice =
+        "Use GEERATYA_TOKEN instead (it works with one profile only): leave Token empty and save.";
+
+    private const int MaxBoxWidth = 76;
     private const int MinBoxWidth = 34;
     private const int Margin = 4;
-    private const int LabelWidth = 13;
-    private const int BoxRows = 9;
+    private const int FieldRows = 3;
+
+    // The top edge, the buttons, the key footer and the bottom edge.
+    private const int FrameRows = 4;
     private const char MaskChar = '*';
 
     /// <summary>
-    /// Draws the form over <paramref name="body"/> (exactly <paramref name="height"/> lines), or returns null when it
-    /// does not fit.
+    /// Draws the form over <paramref name="body"/> (exactly <paramref name="height"/> lines), or returns null when not
+    /// even one field fits. <paramref name="token"/> is where the token of the edited profile comes from (null while
+    /// unknown), <paramref name="storeProblem"/> why none can be stored.
     /// </summary>
     public static IReadOnlyList<StyledLine>? Compose(
         IReadOnlyList<StyledLine> body,
@@ -49,38 +61,55 @@ public static class ProfileFormOverlay
         KeymapTable keymap,
         int width,
         int height,
-        List<OverlayRegion>? regions = null)
+        List<OverlayRegion>? regions = null,
+        TokenSourceKind? token = null,
+        string? storeProblem = null)
     {
         var boxWidth = Math.Min(width - Margin, MaxBoxWidth);
 
-        if (boxWidth < MinBoxWidth || height < BoxRows)
+        if (boxWidth < MinBoxWidth)
         {
             return null;
         }
 
         var contentWidth = boxWidth - 2;
+        var notes = NoteLines(form, storeProblem, contentWidth);
+        var help = HelpLine(keymap, storeProblem, contentWidth);
+        var spare = height - FrameRows - FieldRows;
+
+        if (spare < 0)
+        {
+            return null;
+        }
+
+        // A short terminal loses the paste help first, then note rows; the focused field and the keys stay.
+        var helpRows = help is not null && spare > notes.Count ? 1 : 0;
+        var noteRows = Math.Min(notes.Count, spare);
+        var area = Math.Min(FieldCount * FieldRows, height - FrameRows - noteRows - helpRows);
+        var fields = FieldLines(form, contentWidth - 2, token);
+        var first = Math.Clamp((int)form.Field * FieldRows + FieldRows - area, 0, fields.Count - area);
         var title = form.IsEdit ? $"{EditTitle} · {form.EditingName}" : AddTitle;
         var lines = new List<StyledLine> { OverlayBox.Top(boxWidth, title) };
 
-        foreach (var field in Enum.GetValues<ProfileFormField>())
+        for (var row = 0; row < area; row++)
         {
-            lines.Add(OverlayBox.Wall(FieldLine(form, field, contentWidth - 2), contentWidth));
+            var marker = OverlayBox.ScrollMarker(row, area, first, fields.Count);
+
+            lines.Add(OverlayBox.Wall(fields[first + row], contentWidth, marker));
         }
 
-        // The error shows as every form shows it (FormErrors: wrapped, "! " first, error role); the box grows by the
-        // rows it needs while the terminal has them.
-        var notes = NoteLines(form, contentWidth, height - BoxRows + 1);
+        lines.AddRange(notes.Take(noteRows).Select(note => OverlayBox.Wall(note, contentWidth)));
 
-        foreach (var note in notes)
+        if (helpRows > 0)
         {
-            lines.Add(OverlayBox.Wall(note, contentWidth));
+            lines.Add(OverlayBox.Wall(help!, contentWidth));
         }
 
         lines.Add(OverlayBox.Wall(ChipButtons.Line(_buttons), contentWidth));
-        lines.Add(OverlayBox.Wall(Footer(keymap, form.Field, contentWidth), contentWidth));
+        lines.Add(OverlayBox.Wall(Footer(keymap, form, contentWidth), contentWidth));
         lines.Add(OverlayBox.Bottom(boxWidth));
 
-        var top = (height - lines.Count) / 2;
+        var top = Math.Max(0, (height - lines.Count) / 2);
         var left = (width - boxWidth) / 2;
         var result = OverlayBox.Backdrop(body);
 
@@ -91,7 +120,11 @@ public static class ProfileFormOverlay
             result[top + index] = OverlayBox.Over(result[top + index], lines[index], left, width);
         }
 
-        MarkRegions(regions, top, left, boxWidth, notes.Count);
+        if (regions is not null)
+        {
+            MarkFields(regions, top, left, boxWidth, first, area);
+            ChipButtons.Mark(regions, top + 1 + area + noteRows + helpRows, left + 2, _buttons);
+        }
 
         return result;
     }
@@ -102,7 +135,12 @@ public static class ProfileFormOverlay
     /// </summary>
     public static string StatusText(ProfileForm form)
     {
-        return form.Error is { } error ? $"! {Label(form.Field)}: {error}" : Label(form.Field);
+        if (form.Error is { } error)
+        {
+            return $"! {Label(form.Field)}: {error}";
+        }
+
+        return form.Navigating ? $"{Label(form.Field)}  {FormShell.NavigateNote}" : Label(form.Field);
     }
 
     /// <summary>The name of a field as the form and the status line show it.</summary>
@@ -128,51 +166,63 @@ public static class ProfileFormOverlay
         };
     }
 
-    private static string LabelOf(ProfileFormField field)
+    // Every field is a box of the field forms (FieldBox), labelled and marked required by FieldLabels.
+    private static List<StyledLine> FieldLines(ProfileForm form, int width, TokenSourceKind? token)
     {
-        return field switch
+        var lines = new List<StyledLine>(FieldCount * FieldRows);
+
+        foreach (var field in Enum.GetValues<ProfileFormField>())
         {
-            ProfileFormField.Name => "Name",
-            ProfileFormField.SiteUrl => "Site URL",
-            ProfileFormField.Email => "Account",
-            _ => "Token",
-        };
+            var focused = field == form.Field;
+            var isToken = field == ProfileFormField.Token;
+            var required = !isToken || (!form.IsEdit && token is null);
+            var title = new StyledSpan(FieldLabels.With(Label(field), required), TextRole.Heading);
+            var value = ValueLine(form, field, Panel.InnerWidth(width), token);
+            var chip = isToken ? TokenChip(form, token) : null;
+
+            lines.AddRange(FieldBox.Build([title], [value], width, focused, chip));
+        }
+
+        return lines;
     }
 
-    private static StyledLine FieldLine(ProfileForm form, ProfileFormField field, int width)
+    // Whether a token is already stored, in the token box's edge.
+    private static List<StyledSpan> TokenChip(ProfileForm form, TokenSourceKind? token)
     {
-        var focused = field == form.Field;
-        var spans = new List<StyledSpan>
+        var (text, role) = token switch
         {
-            new("  ", TextRole.Body),
-            new(TextWidth.Pad(LabelOf(field), LabelWidth), TextRole.Muted),
+            TokenSourceKind.SecretStore => ("stored", TextRole.StatusDone),
+            TokenSourceKind.EnvironmentVariable => (TokenProvider.EnvironmentVariable, TextRole.Muted),
+            TokenSourceKind.Unavailable => ("secret store unavailable", TextRole.Warning),
+            TokenSourceKind.None => ("not stored", TextRole.Warning),
+            _ when form.IsEdit => ("checking...", TextRole.Muted),
+            _ => ("not stored yet", TextRole.Muted),
         };
-        var room = Math.Max(0, width - 2 - LabelWidth - 1);
 
-        if (field == ProfileFormField.Token && form.Token.IsEmpty && form.IsEdit)
+        return [new StyledSpan(text, role)];
+    }
+
+    private static StyledLine ValueLine(ProfileForm form, ProfileFormField field, int width, TokenSourceKind? token)
+    {
+        var editing = field == form.Field && !form.Navigating;
+
+        if (field == ProfileFormField.Token && form.Token.IsEmpty)
         {
-            spans.Add(new StyledSpan(KeptText, TextRole.Muted));
+            var kept = form.IsEdit && token is not (TokenSourceKind.None or TokenSourceKind.Unavailable);
+            var placeholder = new StyledSpan(kept ? KeptText : EmptyText, TextRole.Muted);
+            var caret = new StyledSpan(" ", TextRole.EditCaret);
 
-            if (focused)
-            {
-                spans.Add(new StyledSpan(" ", TextRole.EditCaret));
-            }
-
-            return StyledLines.Fit(new StyledLine(spans), width);
+            return new StyledLine(editing ? [caret, placeholder] : [placeholder]);
         }
 
         var prompt = PromptOf(form, field);
 
-        if (!focused)
+        if (!editing)
         {
-            spans.Add(new StyledSpan(StatusBar.Tail(prompt.Text, room), TextRole.Body));
-
-            return StyledLines.Fit(new StyledLine(spans), width);
+            return StyledLine.Of(StatusBar.Tail(prompt.Text, width), TextRole.Body);
         }
 
-        spans.AddRange(CaretText.Spans(prompt, room));
-
-        return StyledLines.Fit(new StyledLine(spans), width);
+        return new StyledLine([.. CaretText.Spans(prompt, width)]);
     }
 
     // The text of a field with its caret; the token is one mask character per letter with the caret in the same place.
@@ -190,11 +240,13 @@ public static class ProfileFormOverlay
         return field == form.Field ? TextBuffer.FromBack(text, form.Back) : TextBuffer.Of(text);
     }
 
-    private static List<StyledLine> NoteLines(ProfileForm form, int contentWidth, int room)
+    // What needs saying under the fields: the error (wrapped as on every form), a test, else that nothing can be
+    // stored here, said before a token is typed.
+    private static List<StyledLine> NoteLines(ProfileForm form, string? storeProblem, int contentWidth)
     {
         if (form.Error is { } error)
         {
-            return [.. FormErrors.Lines(error, contentWidth - 1).Take(Math.Max(1, room))];
+            return FormErrors.Lines(error, contentWidth - 1);
         }
 
         if (form.Testing)
@@ -204,29 +256,56 @@ public static class ProfileFormOverlay
 
         if (form.TestResult is { } result)
         {
-            return [StyledLine.Of(result, form.TestFailed ? TextRole.Error : TextRole.StatusDone)];
+            var role = form.TestFailed ? TextRole.Error : TextRole.StatusDone;
+
+            return [.. ConfirmDialog.Wrap(result, contentWidth - 2).Select(row => StyledLine.Of(row, role))];
         }
 
-        return [StyledLine.Empty];
-    }
-
-    private static void MarkRegions(List<OverlayRegion>? regions, int top, int left, int boxWidth, int noteRows)
-    {
-        if (regions is null)
+        if (storeProblem is null)
         {
-            return;
+            return [];
         }
 
-        var fields = Enumerable.Range(0, FieldCount);
+        var warning = $"The token cannot be stored here: {storeProblem}. {NoStoreAdvice}";
 
-        OverlayBox.Mark(regions, MouseTarget.FormField, top, left, boxWidth, 1, fields);
-
-        var buttonRow = top + 1 + FieldCount + noteRows;
-        ChipButtons.Mark(regions, buttonRow, left + 2, _buttons);
+        return [.. ConfirmDialog.Wrap(warning, contentWidth - 2).Select(row => StyledLine.Of(row, TextRole.Warning))];
     }
 
-    private static StyledLine Footer(KeymapTable keymap, ProfileFormField field, int width)
+    // How to get the token in and keep it, the keys from the keymap.
+    private static StyledLine? HelpLine(KeymapTable keymap, string? storeProblem, int contentWidth)
     {
-        return DialogFooter.Fitted(SurfaceHints.ProfileForm(keymap, field), width - 2);
+        if (storeProblem is not null)
+        {
+            return null;
+        }
+
+        var key = keymap.FindKeyLabel(InputMode.Insert, ActionIds.EditorPaste);
+        var paste = string.IsNullOrEmpty(key) ? TerminalPaste : $"{key}/{TerminalPaste}";
+        var chips = new[]
+        {
+            new HintChip(paste, HintLabels.PasteToken),
+            DialogFooter.Chip(keymap, InputMode.Insert, ActionIds.FormSubmit, HintLabels.Save),
+        };
+
+        return DialogFooter.Fitted(chips, contentWidth - 2);
+    }
+
+    private static void MarkFields(List<OverlayRegion> regions, int top, int left, int boxWidth, int first, int area)
+    {
+        var row = 0;
+
+        while (row < area)
+        {
+            var index = (first + row) / FieldRows;
+            var rows = Math.Min(area - row, (index + 1) * FieldRows - first - row);
+
+            regions.Add(new OverlayRegion(MouseTarget.FormField, top + 1 + row, left + 1, boxWidth - 2, rows, index));
+            row += rows;
+        }
+    }
+
+    private static StyledLine Footer(KeymapTable keymap, ProfileForm form, int width)
+    {
+        return DialogFooter.Fitted(SurfaceHints.ProfileForm(keymap, form), width - 2);
     }
 }

@@ -138,6 +138,9 @@ main() {
   if [ "$os" = "Darwin" ]; then
     say "macOS: the binary is not signed. If it is blocked, run: xattr -d com.apple.quarantine $installed_binary"
   fi
+  if [ "$os" = "Linux" ] && ! command -v secret-tool >/dev/null 2>&1; then
+    say "Note: secret-tool is missing, so the API token cannot be saved. Install it: apt install libsecret-tools (Fedora, Arch: libsecret), or set GEERATYA_TOKEN (one profile only)."
+  fi
   say "Geeratya $version installed. Run: geeratya"
   say "To uninstall: rm $installed_binary (your profiles and cache are kept; tokens live in the OS secret store)"
 }

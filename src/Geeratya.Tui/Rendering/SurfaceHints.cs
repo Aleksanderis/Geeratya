@@ -145,18 +145,28 @@ public static class SurfaceHints
         ];
     }
 
-    /// <summary>The chips of the profile form on <paramref name="field"/>.</summary>
-    public static List<HintChip?> ProfileForm(KeymapTable keymap, ProfileFormField field)
+    /// <summary>
+    /// The chips of the profile form, by its state as for the field forms: editing a field (<c>Esc</c> steps back to
+    /// the navigate state) or navigating (<c>Enter</c> edits, <c>Esc</c> cancels). <c>Ctrl-s</c> saves from both.
+    /// </summary>
+    public static List<HintChip?> ProfileForm(KeymapTable keymap, ProfileForm form)
     {
-        var last = field == ProfileFormField.Token;
-
         return
         [
-            DialogFooter.Chip(keymap, InputMode.Insert, ActionIds.FormNext, last ? HintLabels.Save : HintLabels.Next),
-            DialogFooter.Chip(keymap, InputMode.Insert, ActionIds.FormFieldNext, HintLabels.Field),
-            last ? null : DialogFooter.Chip(keymap, InputMode.Insert, ActionIds.FormSubmit, HintLabels.Save),
+            DialogFooter.Pair(
+                keymap,
+                InputMode.Insert,
+                ActionIds.FormFieldNext,
+                ActionIds.FormFieldPrevious,
+                HintLabels.Field),
+            form.Navigating ? DialogFooter.Chip(keymap, InputMode.Insert, ActionIds.FormNext, HintLabels.Edit) : null,
+            DialogFooter.Chip(keymap, InputMode.Insert, ActionIds.FormSubmit, HintLabels.Save),
             DialogFooter.Chip(keymap, InputMode.Insert, ActionIds.ProfileTest, HintLabels.Test),
-            DialogFooter.Chip(keymap, InputMode.Insert, ActionIds.Cancel, HintLabels.Cancel),
+            DialogFooter.Chip(
+                keymap,
+                InputMode.Insert,
+                ActionIds.Cancel,
+                form.Navigating ? HintLabels.Cancel : HintLabels.StopEditing),
         ];
     }
 
@@ -236,7 +246,7 @@ public static class SurfaceHints
             InputMode.Command => SurfaceChips.KeepLast(Palette(keymap)),
             InputMode.Help => SurfaceChips.KeepLast(Help(keymap, !state.MessagesOpen, state.HelpFiltering)),
             InputMode.Insert when state is { Form: { } profile }
-                => SurfaceChips.KeepLast(ProfileForm(keymap, profile.Field)),
+                => SurfaceChips.KeepLast(ProfileForm(keymap, profile)),
             InputMode.Insert when state.ProfileList is not null => SurfaceChips.KeepLast(ProfileList(
                 keymap,
                 state.Profiles.Profiles.Count > 0)),

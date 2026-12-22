@@ -222,13 +222,13 @@ public class StatusBarTests
         var form = ProfileForm.Start with { Field = ProfileFormField.Token, Token = new SecretText("abc") };
         var state = AppState.Initial with { Mode = InputMode.Insert, Form = form };
 
-        var line = StatusBar.Render(state, 80, _keymap);
+        var line = StatusBar.Render(state, 120, _keymap);
 
         Assert.Contains("INSERT  [4/4] API token (hidden): ***_", line);
         Assert.DoesNotContain("abc", line);
-        Assert.Contains("Enter save", line);
+        Assert.Contains("Ctrl-s save", line);
         Assert.DoesNotContain("Enter next", line);
-        Assert.Contains("Esc cancel", line);
+        Assert.Contains("Esc stop editing", line);
     }
 
     [Fact]

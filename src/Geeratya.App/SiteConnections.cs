@@ -18,10 +18,10 @@ namespace Geeratya.App;
 public sealed class SiteConnections : IDisposable
 {
     private const string NoTokenMessage =
-        "No API token stored for this profile: remove and add it again to store one.";
+        "No API token stored for this profile: :profile edit, paste one and save.";
 
     private const string NoTokenSingleProfileMessage =
-        $"No API token for this profile: add it again or set {TokenProvider.EnvironmentVariable}.";
+        $"No API token for this profile: :profile edit and paste one, or set {TokenProvider.EnvironmentVariable}.";
 
     private const string BadSiteMessage = "The profile's site URL cannot be used: it must be https.";
 
@@ -246,7 +246,7 @@ public sealed class SiteConnections : IDisposable
         {
             ForgetFailed(profile, profileCount);
 
-            return new ConnectionFailed(profile, allowEnvironment ? NoTokenSingleProfileMessage : NoTokenMessage);
+            return new ConnectionFailed(profile, NoTokenText(allowEnvironment));
         }
 
         JiraTransport transport;
@@ -284,6 +284,19 @@ public sealed class SiteConnections : IDisposable
         transport.Dispose();
 
         return null;
+    }
+
+    // Why there is no token: a system that cannot store one says that, not "paste one".
+    private string NoTokenText(bool allowEnvironment)
+    {
+        if (!_tokens.Store.IsAvailable)
+        {
+            var variable = allowEnvironment ? $" Or set {TokenProvider.EnvironmentVariable}." : string.Empty;
+
+            return $"No API token: it cannot be stored, {_tokens.Store.UnavailableReason}.{variable}";
+        }
+
+        return allowEnvironment ? NoTokenSingleProfileMessage : NoTokenMessage;
     }
 
     private BoardKindResolver CreateResolver(Profile profile, JiraTransport transport)

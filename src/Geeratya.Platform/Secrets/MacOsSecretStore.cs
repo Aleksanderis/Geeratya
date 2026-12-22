@@ -24,6 +24,8 @@ public sealed class MacOsSecretStore : ISecretStore
 
     public bool IsAvailable { get; private set; } = true;
 
+    public string UnavailableReason => "the security program of macOS was not found";
+
     public async Task<string?> GetAsync(string key, CancellationToken cancellationToken)
     {
         string[] arguments = ["find-generic-password", "-s", ServiceName, "-a", key, "-w"];

@@ -55,6 +55,8 @@ public static class HintLabels
     public const string Add = "add";
 
     /// <summary>Removes the highlighted profile.</summary>
+    public const string PasteToken = "paste token";
+
     public const string Remove = "remove";
 
     /// <summary>Enter jumps to the nearest flash target.</summary>

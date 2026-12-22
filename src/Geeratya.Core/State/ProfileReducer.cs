@@ -26,6 +26,11 @@ public static partial class ProfileReducer
     private const string BusyMessage = "Still saving the previous profile change; try again in a moment.";
     private const string Usage = "Usage: profile [list] | add | edit [name] | switch <name> | remove <name> | check";
 
+    private const string TokenCannotBeStored = "This computer cannot store the token.";
+
+    private const string TokenLeaveEmpty =
+        "Empty the Token field to save without it and use GEERATYA_TOKEN (one profile only).";
+
     private const string TokenMissing = "The API token cannot be empty.";
 
     private const string TokenForChangedSite =
@@ -71,13 +76,15 @@ public static partial class ProfileReducer
             return Plain(Say(state, BusyMessage));
         }
 
-        return Plain(state with
+        var opened = state with
         {
             Mode = InputMode.Insert,
             PendingKeys = string.Empty,
             Form = ProfileForm.Start,
             Message = null,
-        });
+        };
+
+        return new ReduceResult(opened, [new CheckSecretStoreEffect()]);
     }
 
     /// <summary>Ctrl-e in the profile list: edits the highlighted profile.</summary>
@@ -105,8 +112,10 @@ public static partial class ProfileReducer
         }
 
         var form = ProfileForm.For(profile);
+        var opened = state with { Mode = InputMode.Insert, PendingKeys = string.Empty, Form = form, Message = null };
 
-        return Plain(state with { Mode = InputMode.Insert, PendingKeys = string.Empty, Form = form, Message = null });
+        // The form says whether a token is stored and whether one can be.
+        return new ReduceResult(opened, [.. TokenSourceEffects(opened), new CheckSecretStoreEffect()]);
     }
 
     /// <summary>Tab and Shift-Tab: moves the focus one field, wrapping around.</summary>
@@ -131,7 +140,9 @@ public static partial class ProfileReducer
             return state;
         }
 
-        return state with { Form = Normalize(form) with { Field = (ProfileFormField)index, Back = 0 } };
+        var focused = Normalize(form) with { Field = (ProfileFormField)index, Back = 0, Navigating = false };
+
+        return state with { Form = focused };
     }
 
     /// <summary>
@@ -157,7 +168,7 @@ public static partial class ProfileReducer
 
         var profile = new Profile(form.Name.Trim(), TryNormalizeSite(form.SiteUrl) ?? form.SiteUrl, form.Email.Trim());
         var original = form.EditingName is null ? null : state.Profiles.Find(form.EditingName);
-        var typed = form.Token.IsEmpty ? null : form.Token;
+        var typed = form.Token.IsEmpty ? null : form.Token.Trimmed();
         var allowEnvironment = state.Profiles.Profiles.Count == 1;
 
         if (typed is null && original is null)
@@ -263,10 +274,20 @@ public static partial class ProfileReducer
         return state with { Mode = InputMode.Normal, ProfileList = null, PendingKeys = string.Empty };
     }
 
-    /// <summary>Typed or pasted text goes in at the caret of the focused field.</summary>
+    /// <summary>
+    /// Typed or pasted text goes in at the caret of the focused field. In the navigate state only a paste gets here
+    /// (typed keys are motions), and it starts editing that field: a pasted token is never dropped silently.
+    /// </summary>
     public static AppState Type(AppState state, string text)
     {
-        return text.Length == 0 ? state : Edit(state, prompt => prompt.Insert(text));
+        if (text.Length == 0)
+        {
+            return state;
+        }
+
+        var editing = state.Form is { Navigating: true } ? StartEditing(state) : state;
+
+        return Edit(editing, prompt => prompt.Insert(text));
     }
 
     public static AppState Backspace(AppState state)

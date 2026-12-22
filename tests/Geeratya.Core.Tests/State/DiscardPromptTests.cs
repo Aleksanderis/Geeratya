@@ -116,7 +116,8 @@ public sealed class DiscardPromptTests
         var opened = _reducer.Reduce(palette, new KeyPressed("Enter", _at)).State;
         var typed = Press(opened, "w", "o", "r").State;
 
-        return Press(typed, "Esc").State;
+        // The first Esc leaves the field, the second closes.
+        return Press(typed, "Esc", "Esc").State;
     }
 
     private ReduceResult Press(AppState state, params string[] keys)

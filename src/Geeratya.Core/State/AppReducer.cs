@@ -53,8 +53,9 @@ public sealed partial class AppReducer
         _keymap = keymap;
     }
 
-    public ReduceResult Reduce(AppState state, Command command)
+    public ReduceResult Reduce(AppState given, Command command)
     {
+        var state = DropsPaste(command) && given.PasteTicket is not null ? given with { PasteTicket = null } : given;
         var reduced = SettingsScreenReducer.RestorePreview(state, ReduceCommand(state, command));
         var result = StartupReducer.Persisted(
             state,
@@ -64,6 +65,13 @@ public sealed partial class AppReducer
         var followed = QueryLaneReducer.Follow(result with { State = settled });
 
         return followed with { Effects = WithCutoff(followed.Effects, followed.State) };
+    }
+
+    // What the user does (a key, a click, a terminal paste) moves on: a clipboard reply still on its way is stale.
+    private static bool DropsPaste(Command command)
+    {
+        return command is KeyPressed or ActionRequested or OverlayRowClicked or TextPointed or TextDragged
+            or PointerPlaced or TabActivated or TextPasted;
     }
 
     /// <summary>
@@ -183,6 +191,7 @@ public sealed partial class AppReducer
                 PendingKeys = string.Empty,
             }),
             TextPasted pasted => Pasted(state, pasted.Text),
+            ClipboardPasted read => ClipboardText(state, read),
             ViewLoadFailed failed => StartupReducer.AfterLoadFailed(state, failed, ViewReducer.Reduce(state, failed)),
             ViewCommand view => ViewReducer.Reduce(state, view),
             FormCommand form => EditorSuggestions.Reply(state, form) ?? FormReducer.Reduce(state, form),
@@ -196,6 +205,8 @@ public sealed partial class AppReducer
             ProfilesChanged changed => ProfileReducer.Changed(state, changed),
             ProfileOperationFailed failed => ProfileReducer.Failed(state, failed),
             ProfileTested tested => ProfileReducer.Tested(state, tested),
+            ProfileVerified verified => ProfileReducer.Verified(state, verified),
+            SecretStoreChecked store => Result(state with { SecretStoreProblem = store.Problem }),
             TokenSourcesLoaded sources => Result(state with { TokenSources = sources.Sources }),
             CacheProblem failed => Result(StatusMessages.AddCacheProblem(state, failed.Message)),
             ConnectionFailed failed => ProfileReducer.ConnectionFailed(state, failed),
@@ -223,6 +234,28 @@ public sealed partial class AppReducer
         }
 
         return Followed(state, Result(Paste(state, pasted)));
+    }
+
+    // The answer of Ctrl-v goes where a terminal paste goes, when its request still stands.
+    private static ReduceResult ClipboardText(AppState state, ClipboardPasted read)
+    {
+        if (read.Ticket != state.PasteTicket)
+        {
+            return Result(state);
+        }
+
+        var done = state with { PasteTicket = null };
+
+        if (read.Problem is not { } problem)
+        {
+            return Pasted(done, read.Text.Reveal());
+        }
+
+        var message = $"Paste failed: {problem}. The terminal's paste (Ctrl-Shift-v) works too.";
+
+        return Result(done.Form is { } form
+            ? done with { Form = form with { Error = message } }
+            : StatusMessages.Warn(done, message));
     }
 
     // The editor's suggestion popup follows every key and paste (it opens, narrows or closes with the typing).

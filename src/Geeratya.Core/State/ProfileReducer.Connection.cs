@@ -6,7 +6,10 @@ namespace Geeratya.Core.State;
 
 public static partial class ProfileReducer
 {
-    /// <summary>Enter: validates the current field and moves on; on the last one the profile is saved.</summary>
+    /// <summary>
+    /// Enter while a field is edited: validates it and goes back to the navigate state, as every form of several
+    /// fields does. <c>Ctrl-s</c> saves.
+    /// </summary>
     public static ReduceResult Submit(AppState state)
     {
         var form = state.Form;
@@ -16,19 +19,14 @@ public static partial class ProfileReducer
             return Plain(state);
         }
 
-        var error = Validate(form, state.Profiles);
+        var error = Validate(form, state);
 
         if (error is not null)
         {
             return Plain(state with { Form = form with { Error = error } });
         }
 
-        if (form.Field != ProfileFormField.Token)
-        {
-            return Plain(state with { Form = Normalize(form) with { Field = form.Field + 1, Back = 0, Error = null } });
-        }
-
-        return Save(state);
+        return Plain(state with { Form = Normalize(form) with { Navigating = true, Back = 0, Error = null } });
     }
 
     /// <summary>Ctrl-s: validates every field (focusing the first problem), then saves the profile by an effect.</summary>
@@ -44,13 +42,17 @@ public static partial class ProfileReducer
             return Plain(Say(state, BusyMessage));
         }
 
-        if (FirstProblem(form, state.Profiles) is { } problem)
+        if (FirstProblem(form, state) is { } problem)
         {
-            return Plain(state with { Form = form with { Field = problem.Field, Back = 0, Error = problem.Text } });
+            var at = form with { Field = problem.Field, Back = 0, Error = problem.Text, Navigating = false };
+
+            return Plain(state with { Form = at });
         }
 
         var profile = new Profile(form.Name.Trim(), TryNormalizeSite(form.SiteUrl) ?? form.SiteUrl, form.Email.Trim());
         var original = form.EditingName is null ? null : state.Profiles.Find(form.EditingName);
+        var token = form.Token.IsEmpty ? null : form.Token.Trimmed();
+        var kept = form with { Error = null, Testing = false, TestResult = null, TestFailed = false };
         var busy = state with
         {
             Mode = state.ProfileList is null ? InputMode.Normal : InputMode.Insert,
@@ -61,14 +63,19 @@ public static partial class ProfileReducer
 
         if (original is null)
         {
-            return new ReduceResult(busy, [new AddProfileEffect(profile, form.Token, state.Profiles.With(profile))]);
+            var add = new AddProfileEffect(profile, token ?? SecretText.Empty, state.Profiles.With(profile))
+            {
+                Form = kept,
+            };
+
+            return new ReduceResult(busy, [add]);
         }
 
         var catalog = state.Profiles.Replace(original.Name, profile);
         var shared = catalog.Profiles.Any(other => other.CredentialKey == original.CredentialKey);
-        var token = form.Token.IsEmpty ? null : form.Token;
+        var update = new UpdateProfileEffect(original, profile, token, catalog, shared) { Form = kept };
 
-        return new ReduceResult(busy, [new UpdateProfileEffect(original, profile, token, catalog, shared)]);
+        return new ReduceResult(busy, [update]);
     }
 
     public static ReduceResult Changed(AppState state, ProfilesChanged changed)
@@ -79,9 +86,26 @@ public static partial class ProfileReducer
         var current = changed.Catalog.Active;
         var effects = new List<Effect>();
 
-        if (next.ProfileList is not null)
+        if (changed.Warning)
+        {
+            next = StatusMessages.Warn(next, changed.Message);
+        }
+
+        if (changed.Reopen is { } form)
+        {
+            next = Reopened(next, form);
+        }
+
+        if (next.ProfileList is not null || changed.Reopen is not null)
         {
             effects.AddRange(TokenSourceEffects(next));
+        }
+
+        if (changed.Verify is { } saved)
+        {
+            var allowEnvironment = changed.Catalog.Profiles.Count == 1;
+
+            effects.Add(new VerifyProfileEffect(saved, allowEnvironment, changed.Stored));
         }
 
         if (previous == current && !changed.Reconnect)
@@ -170,7 +194,50 @@ public static partial class ProfileReducer
 
     public static ReduceResult Failed(AppState state, ProfileOperationFailed failed)
     {
-        return Plain(StatusMessages.Fail(state, failed.Message) with { ProfileBusy = false });
+        var next = StatusMessages.Fail(state, failed.Message) with { ProfileBusy = false };
+
+        if (failed.Reopen is not { } form)
+        {
+            return Plain(next);
+        }
+
+        var reopened = Reopened(next, form);
+
+        return new ReduceResult(reopened, reopened.Form is null ? [] : TokenSourceEffects(reopened));
+    }
+
+    /// <summary>Says what Jira made of the saved token; dropped when that profile has changed since.</summary>
+    public static ReduceResult Verified(AppState state, ProfileVerified verified)
+    {
+        var profile = verified.Profile;
+
+        if (state.Profiles.Find(profile.Name) != profile)
+        {
+            return Plain(state);
+        }
+
+        var source = verified.Stored ? "token stored" : "token from GEERATYA_TOKEN";
+        var prefix = $"Profile {profile.Name}: {source}";
+
+        if (verified.Succeeded)
+        {
+            var quiet = StatusMessages.Dismiss(state);
+
+            return Plain(quiet with { Message = $"{prefix}. {verified.Message}", MessageSeverity = StatusSeverity.Info });
+        }
+
+        var outcome = verified.Refused ? "Jira refused it" : "Jira could not check it";
+
+        return Plain(StatusMessages.Fail(state, $"{prefix}, but {outcome}: {verified.Message}"));
+    }
+
+    // A form that did not work out comes back, unless something else was opened meanwhile.
+    private static AppState Reopened(AppState state, ProfileForm form)
+    {
+        var free = state is { Form: null, Confirm: null, Picker: null, Jump: null, Editor: null }
+            && (state.Mode == InputMode.Normal || (state.Mode == InputMode.Insert && state.ProfileList is not null));
+
+        return free ? state with { Mode = InputMode.Insert, Form = form, PendingKeys = string.Empty } : state;
     }
 
     /// <summary>Runs the confirmed removal of the profile named in <paramref name="target"/>.</summary>

@@ -84,7 +84,7 @@ public static partial class StatusBar
         var menu = state is { ContextMenu: not null, Picker: null, Jump: null };
         var list = state is { ProfileList: not null, Form: null, Picker: null, Jump: null };
         var navigating = state is { Editor: null, Jump: null, FlashJump: null }
-            && FormReducer.OpenForm(state) is { Navigating: true };
+            && (FormReducer.OpenForm(state) is { Navigating: true } || state.Form is { Navigating: true });
 
         return menu || list || navigating ? InputMode.Normal : InputMode.Insert;
     }

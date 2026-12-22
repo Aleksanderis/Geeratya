@@ -116,6 +116,7 @@ public sealed partial class AppReducer
             ActionIds.ConfirmYes => Confirmed(state, at),
             ActionIds.FormNext => Accept(state, at),
             ActionIds.FormBackspace => Result(Erase(state)),
+            ActionIds.EditorPaste => PasteRequests.Start(state),
             ActionIds.ProfileRemove => ProfileReducer.RemoveHighlighted(state),
             ActionIds.ProfileAdd => InProfileList(state, ProfileReducer.Add),
             ActionIds.ProfileEdit => InProfileList(state, current => ProfileReducer.EditHighlighted(current)),

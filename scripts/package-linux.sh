@@ -40,6 +40,7 @@ cat > "$work/deb-ctl/control" <<CTL
 Package: geeratya
 Version: $pkgver
 Depends: libc6, libssl3 | libssl3t64, zlib1g
+Recommends: libsecret-tools
 Section: utils
 Priority: optional
 Architecture: $deb_arch
@@ -70,6 +71,7 @@ URL: $url
 BuildArch: $rpm_arch
 AutoReqProv: no
 Requires: openssl-libs, zlib
+Recommends: libsecret
 
 %description
 Kanban board, backlog, issues and JQL in the terminal, with vim-style keys.
@@ -106,6 +108,7 @@ arch = $arch_arch
 license = MIT
 depend = openssl
 depend = zlib
+optdepend = libsecret: keep the API token in the secret store (secret-tool)
 INFO
 pkg="$out/geeratya-${version//-/_}-1-$arch_arch.pkg.tar.zst"
 rm -f "$pkg"

@@ -86,6 +86,12 @@ public static class HelpReducer
         return KeyNotation.ToText(key) is { } text ? Edited(state, Prompt(state).Insert(text)) : state;
     }
 
+    /// <summary>Pasted text goes into the filter line at the caret.</summary>
+    public static AppState Paste(AppState state, string text)
+    {
+        return Edited(state, Prompt(state).Insert(text));
+    }
+
     private static bool IsPages(AppState state)
     {
         return state is { Mode: InputMode.Help, MessagesOpen: false };

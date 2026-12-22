@@ -50,6 +50,11 @@ public sealed partial class AppReducer
 
     private ReduceResult ReduceKey(AppState state, string key, DateTimeOffset at)
     {
+        if (PasteRequests.IsAsked(state, key, _keymap))
+        {
+            return PasteRequests.Start(state);
+        }
+
         var route = InputRouting.Route(state, key, _keymap);
 
         switch (route.Kind)
@@ -58,6 +63,8 @@ public sealed partial class AppReducer
                 return route.Popup!;
             case KeyRouteKind.Form:
                 return FormReducer.Key(state, key, at, _keymap);
+            case KeyRouteKind.ProfileNavigation:
+                return NavigateProfile(state, key, at);
             case KeyRouteKind.HelpFilter:
                 return Result(HelpReducer.Key(state, key, _keymap));
             case KeyRouteKind.Count:
@@ -112,6 +119,35 @@ public sealed partial class AppReducer
         }
 
         return Apply(cleared with { Message = null }, resolution.Action!, at);
+    }
+
+    // The navigate state of the profile form, keys as in the create form's (docs/internal/ux.md): nothing is typed.
+    private ReduceResult NavigateProfile(AppState state, string key, DateTimeOffset at)
+    {
+        if (key == NavigationLevels.CloseKey)
+        {
+            return ReduceKey(state, EscapeKey, at);
+        }
+
+        var cleared = state with { PendingKeys = string.Empty, Count = 0, Message = null };
+        var action = _keymap.Resolve(InputMode.Insert, string.Empty, key).Action;
+        var motion = _keymap.Resolve(InputMode.Normal, string.Empty, key).Action;
+
+        if (ProfileReducer.Stepped(cleared, action, motion) is { } stepped)
+        {
+            return Result(stepped);
+        }
+
+        if (action == ActionIds.FormNext || key == "i")
+        {
+            return Result(ProfileReducer.StartEditing(cleared));
+        }
+
+        return action switch
+        {
+            ActionIds.Cancel or ActionIds.FormSubmit or ActionIds.ProfileTest => Apply(cleared, action, at),
+            _ => Result(state),
+        };
     }
 
     /// <summary>
@@ -192,6 +228,11 @@ public sealed partial class AppReducer
         if (text.Length == 0)
         {
             return state;
+        }
+
+        if (state is { Mode: InputMode.Help, HelpFiltering: true })
+        {
+            return HelpReducer.Paste(state, text);
         }
 
         if (state.Mode == InputMode.Insert)

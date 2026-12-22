@@ -43,6 +43,12 @@ public sealed record AppState(
     int ViewportRows,
     SourcePickerState? Picker = null)
 {
+    /// <summary>Why the secret store cannot keep a token (the profile form says it), or null.</summary>
+    public string? SecretStoreProblem { get; init; }
+
+    /// <summary>The paste that waits for the clipboard; any key or click drops it (<see cref="PasteRequests"/>).</summary>
+    public long? PasteTicket { get; init; }
+
     /// <summary>The tab the command line asked for, opened once the start is over; null when none or done.</summary>
     public StartTarget? PendingStart { get; init; }
 

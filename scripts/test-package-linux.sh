@@ -25,6 +25,7 @@ check() { # <rid> <arch> <version> <pkgver>
   grep -qx "pkgver = $4-1" <<<"$info" || fail "pkgver: $info"
   grep -qx "arch = $2" <<<"$info" || fail "arch: $info"
   grep -qx 'depend = openssl' <<<"$info" || fail "depends"
+  grep -q '^optdepend = libsecret:' <<<"$info" || fail "optdepends"
   [ "$(zstd -dc "$pkg" | tar -xOf - usr/bin/geeratya)" = "$(cat "$d/geeratya")" ] || fail "binary differs"
 }
 check linux-x64 x86_64 1.2.3 1.2.3

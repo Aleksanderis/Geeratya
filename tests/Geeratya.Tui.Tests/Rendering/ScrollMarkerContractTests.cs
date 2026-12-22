@@ -38,10 +38,10 @@ public class ScrollMarkerContractTests
     private readonly FieldChoiceContractTests _opener = new();
 
     /// <summary>The places that cut a list.</summary>
-    public static TheoryData<string> Places { get; } = ["list", "actions-menu", "tab-list", "palette", "popup", "create-popup", "dropdown-popup"];
+    public static TheoryData<string> Places { get; } = ["list", "actions-menu", "tab-list", "palette", "popup", "create-popup", "dropdown-popup", "profile"];
 
     /// <summary>The places whose list fits in a tall frame (the others are capped in height or in rows).</summary>
-    public static TheoryData<string> Fitting { get; } = ["list", "actions-menu"];
+    public static TheoryData<string> Fitting { get; } = ["list", "actions-menu", "profile"];
 
     [Theory]
     [MemberData(nameof(Places))]
@@ -164,6 +164,7 @@ public class ScrollMarkerContractTests
             "palette" => Palette(end),
             "create-popup" => Popup(end, "create"),
             "dropdown-popup" => Popup(end, "dropdown"),
+            "profile" => ProfileAdd(end),
             _ => Popup(end, "box"),
         };
     }
@@ -188,6 +189,13 @@ public class ScrollMarkerContractTests
         var loaded = new ViewPageLoaded(tab.Id, tab.RequestId, new IssuePage(rows, null, null), _now);
 
         return _reducer.Reduce(opened.State, loaded).State;
+    }
+
+    private static AppState ProfileAdd(bool end)
+    {
+        var form = ProfileForm.Start with { Field = end ? ProfileFormField.Token : ProfileFormField.Name };
+
+        return AppState.Initial with { Mode = InputMode.Insert, Form = form };
     }
 
     private AppState List(bool end)

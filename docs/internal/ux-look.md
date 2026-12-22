@@ -319,7 +319,7 @@ The add and edit form is one overlay with labelled fields (a form box as above, 
         │ Site URL      https://home.atlassian.net_                │
         │ Account       me@home.net                                │
         │ Token source  ( ) OS secret store   (●) Env var  GERA... │
-        │ Token         ●●●●●●●●  kept (type to replace)           │
+        │ Token         ●●●●●●●●  kept (type or paste to replace)  │
         │                                                          │
         │  Test connection    Save    Cancel                       │
         │ Connected as Me. Save to keep it.                        │

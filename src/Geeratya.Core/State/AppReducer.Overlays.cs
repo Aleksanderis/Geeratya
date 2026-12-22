@@ -27,6 +27,7 @@ public sealed partial class AppReducer
     private static AppState Closed(AppState state)
     {
         var handled = NavigationLevels.ClearTyped(state)
+            ?? ProfileReducer.StopEditing(state)
             ?? NavigationLevels.AskDiscardProfile(state)
             ?? NavigationLevels.LeaveManager(state);
 
