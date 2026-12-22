@@ -184,7 +184,7 @@ public static partial class StatusBar
     {
         var used = HintBar.Width(hints.Global);
 
-        if (used == 0 || used + HintGap.Length > room)
+        if (used > 0 && used + HintGap.Length > room)
         {
             return [];
         }
@@ -193,7 +193,7 @@ public static partial class StatusBar
 
         foreach (var chip in hints.Screen)
         {
-            var next = used + chip.Width + HintGap.Length;
+            var next = used + chip.Width + (used > 0 ? HintGap.Length : 0);
 
             if (next + HintGap.Length > room)
             {
@@ -222,13 +222,26 @@ public static partial class StatusBar
 
         if (keysInBox is { Count: > 0 })
         {
-            var rest = hints.Screen.Concat(hints.Global).Where(chip => !keysInBox.Contains(chip.Key)).ToList();
-
-            hints = new HintList([.. rest.SkipLast(1)], [.. rest.TakeLast(1)]);
+            hints = Without(hints, keysInBox);
         }
 
         // Minimal thins the hints of a screen; an overlay keeps its keys.
         return Fit(SurfaceHints.Of(state, keymap) is null ? Leveled(hints, state) : hints, room);
+    }
+
+    // The hints the box does not draw. When it draws the way out, the write is the one a narrow line keeps.
+    private static HintList Without(HintList hints, IReadOnlySet<string> keysInBox)
+    {
+        var screen = hints.Screen.Where(chip => !keysInBox.Contains(chip.Key)).ToList();
+        var global = hints.Global.Where(chip => !keysInBox.Contains(chip.Key)).ToList();
+
+        if (global.Count == 0)
+        {
+            global = [.. screen.Where(static chip => chip.Label is HintLabels.Save or HintLabels.Create)];
+            screen = [.. screen.Except(global)];
+        }
+
+        return new HintList(screen, global);
     }
 
     /// <summary>Minimal keeps only the three global hints of Normal mode (<c>? help  : commands  q back</c>).</summary>
