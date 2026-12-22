@@ -38,6 +38,29 @@ public class StatusBarTests
         Assert.Contains("3 selected", StatusBar.Render(marked, 80, _keymap));
     }
 
+    [Theory]
+    [InlineData("jump")]
+    [InlineData("search")]
+    [InlineData("help filter")]
+    public void GivenAFailedPasteOnAnOverlay_WhenRenderingAt80Columns_ThenTheReasonIsNotCutForTheHints(string surface)
+    {
+        var reducer = new AppReducer(_keymap);
+        var state = surface switch
+        {
+            "jump" => reducer.Reduce(ActiveOf(ListTab()), new ActionRequested(ActionIds.IssueJump)).State,
+            "search" => reducer.Reduce(ActiveOf(ListTab()), new KeyPressed("/", _now)).State,
+            _ => AppState.Initial with { Mode = InputMode.Help, HelpFiltering = true },
+        };
+        var failed = state with
+        {
+            PasteProblem = "Paste failed: no clipboard tool found (install wl-clipboard, xclip or xsel).",
+        };
+
+        var line = StatusBar.Render(failed, 80, _keymap);
+
+        Assert.Contains("no clipboard tool found (install wl-clipboard", line, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void GivenEveryHint_WhenCheckingTheDefaultKeymap_ThenItBindsTheNamedActionInTheHintMode()
     {
@@ -530,6 +553,16 @@ public class StatusBarTests
             Session = session,
             Message = message,
         };
+    }
+
+    private static TabState ListTab()
+    {
+        return TabState.Opened(
+            new TabId(1),
+            new ViewDefinition(ViewSourceKind.Jql, "project = A", ViewLayout.List, "A"),
+            1,
+            1,
+            10);
     }
 
     private static AppState SprintStateOf(string? goal, int rowCount)
