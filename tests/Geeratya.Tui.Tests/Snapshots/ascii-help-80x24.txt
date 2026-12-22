@@ -7,7 +7,7 @@
 | |   All actions |   h/l/</>         Left and right                         | |
 | |   Commands    |   gg/G            Go to the top, bottom                  | |
 | |               |   Enter           Open                                   | |
-| |               |   Esc/q           Back, close; q quits at the top        | |
+| |               |   Esc/q           Back, close; quit at the top           | |
 | |               |   Ctrl-hjkl/<v^>  Switch pane                            | |
 | |               |   Tab/Shift-Tab   Next, previous tab                     | |
 | |               |                                                          | |

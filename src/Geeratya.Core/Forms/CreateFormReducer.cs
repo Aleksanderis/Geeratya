@@ -45,6 +45,14 @@ public static class CreateFormReducer
             return FormReducer.Say(state, SubtaskOfSubtaskText);
         }
 
+        // A sub-task of the child under the cursor, not of the issue that lists it: that child opens first.
+        return subtask ? IssueTargets.OnIssueRow(state, opened => OpenFor(opened, true)) : OpenFor(state, false);
+    }
+
+    private static ReduceResult OpenFor(AppState state, bool subtask)
+    {
+        var tab = FormReducer.ActiveTab(state)!;
+
         if (ContextOf(tab) is not { } context)
         {
             return FormReducer.Say(state, NoIssueText);

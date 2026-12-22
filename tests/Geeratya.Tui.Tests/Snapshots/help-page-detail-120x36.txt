@@ -2,33 +2,33 @@
                                                                                                                         
 ╭─ Sample ─────────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
 │  Key T Sum╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮nee        │
-│  A-1 T Sum│   Basics       │ Move and switch                                                             │igned      │
-│           │   Issue detail │   j/k/↓/↑         Move                                                      │           │
-│ ╭─────────│   Global       │   h/l/←/→         Left and right                                            │─────────╮ │
-│ │ ╭─ A-1 ·│   All actions  │   gg/G            Go to the top, bottom                                     │───────╮ │ │
-│ │ │ Summar│   Commands     │   Enter           Open                                                      │ition  │ │ │
-│ │ ╰───────│                │   Esc/q           Back, close; q quits at the top                           │       │ │ │
-│ │ ╭─ Descr│                │   Ctrl-hjkl/←↓↑→  Switch pane                                               │       │ │ │
-│ │ │ Loadin│                │   Tab/Shift-Tab   Next, previous tab                                        │       │ │ │
+│  A-1 T Sum│   Basics       │ Issue                                                                       │igned      │
+│           │   Issue detail │   <space>o   Open in browser                                                │           │
+│ ╭─────────│   Global       │   <space>p   Open parent                                                    │─────────╮ │
+│ │ ╭─ A-1 ·│   All actions  │   <space>yy  Copy key                                                       │───────╮ │ │
+│ │ │ Summar│   Commands     │   <space>yu  Copy link                                                      │ition  │ │ │
+│ │ ╰───────│                │   <space>ys  Copy key and summary                                           │       │ │ │
+│ │ ╭─ Descr│                │   <space>ie  Edit title                                                     │       │ │ │
+│ │ │ Loadin│                │   <space>w   Assign  (<space>ia)                                            │       │ │ │
+│ │ │       │                │   <space>W   Assign to me  (<space>im)                                      │       │ │ │
+│ │ │       │                │   <space>ip  Change parent                                                  │       │ │ │
+│ │ │       │                │   <space>it  Change type                                                    │       │ │ │
+│ │ │       │                │   <space>c   Change status  (<space>is)                                     │       │ │ │
+│ │ │       │                │   <space>u   Create sub-task  (<space>iC)                                   │       │ │ │
 │ │ │       │                │                                                                             │       │ │ │
-│ │ │       │                │ Commands and help                                                           │       │ │ │
-│ │ │       │                │   :               Command palette                                           │       │ │ │
-│ │ │       │                │   <space>         Key menu                                                  │       │ │ │
-│ │ │       │                │   /               Search                                                    │       │ │ │
-│ │ │       │                │   ?               Toggle this help                                          │       │ │ │
-│ │ │       │                │                                                                             │       │ │ │
-│ │ ╰───────│                │                                                                             │       │ │ │
-│ │ ╭─ Remot│                │                                                                             │       │ │ │
-│ │ │ Loadin│                │                                                                             │       │ │ │
-│ │ ╰───────│                │                                                                             │       │ │ │
+│ │ │       │                │ Comment                                                                     │       │ │ │
+│ │ ╰───────│                │   <space>ma  Add comment                                                    │       │ │ │
+│ │ ╭─ Remot│                │   <space>me  Edit comment                                                   │       │ │ │
+│ │ │ Loadin│                │   <space>mr  Reply                                                          │       │ │ │
+│ │ ╰───────│                │   <space>mo  Reverse comment order                                          │       │ │ │
 │ │ ╭─ Comme│                │                                                                             │       │ │ │
-│ │ │ Loadin│                │                                                                             │       │ │ │
+│ │ │ Loadin│                │ Selection                                                                   │       │ │ │
+│ │ │       │                │   v          Visual mode                                                    │       │ │ │
 │ │ │       │                │                                                                             │       │ │ │
-│ │ │       │                │                                                                             │       │ │ │
-│ │ │       │                │                                                                             │       │ │ │
-│ │ ╰───────│                │                                                                             │       │ │ │
-│ │         │                │                                                                             │       │ │ │
-│ │         │                │                                                                             │       │ │ │
+│ │ │       │                │ Navigate                                                                    │       │ │ │
+│ │ ╰───────│                │   j/↓        Move down                                                      │       │ │ │
+│ │         │                │   k/↑        Move up                                                        │       │ │ │
+│ │         │                │   gg         Go to the top  (Home)                                         ▼│       │ │ │
 │ │         ├──────────────────────────────────────────────────────────────────────────────────────────────┤       │ │ │
 │ │         │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │───────╯ │ │
 │ ╰─────────╰──────────────────────────────────────────────────────────────────────────────────────────────╯─────────╯ │

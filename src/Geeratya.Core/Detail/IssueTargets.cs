@@ -7,8 +7,8 @@ using Geeratya.Jira.Search.Models;
 namespace Geeratya.Core.Detail;
 
 /// <summary>
-/// Which issue the issue keys and commands act on: the sub-task under the cursor (a row of the opened issue, or one
-/// listed under a board card), else the shown or selected issue (#1102). Pure.
+/// Which issue the issue keys and commands act on: the sub-task or child issue under the cursor (a row of the opened
+/// issue, or a sub-task listed under a board card), else the shown or selected issue (#1102). Pure.
 /// </summary>
 public static class IssueTargets
 {
@@ -39,20 +39,41 @@ public static class IssueTargets
     }
 
     /// <summary>
-    /// With the cursor on a sub-task row of the opened issue, that sub-task is opened first, so an action that edits
-    /// in the issue view acts on it; on any other line the state is returned as it is.
+    /// The sub-task or child issue of the row under the cursor, null on any other line (a linked issue row is not
+    /// one: its keys act on the shown issue and its link). A sub-task is marked as listed, its stub carries no
+    /// labels; a child is the row its search returned.
     /// </summary>
-    internal static ReduceResult OnSubtask(AppState state, Func<AppState, ReduceResult> action)
+    internal static IssueSummary? RowUnderCursor(DetailState shown)
+    {
+        if (shown.Issue is not { } issue || DetailReducer.IssueRowUnderCursor(shown) is not { } key)
+        {
+            return null;
+        }
+
+        var child = shown.Children?.FirstOrDefault(row => Same(row.Key, key));
+
+        if (issue.Subtasks.FirstOrDefault(stub => Same(stub.Key, key)) is { } subtask)
+        {
+            return Row(issue, subtask) with { Assignee = child?.Assignee };
+        }
+
+        return child;
+    }
+
+    /// <summary>
+    /// With the cursor on a sub-task or child issue row of the opened issue, that issue is opened first, so an action
+    /// that edits in the issue view acts on it; on any other line the state is returned as it is.
+    /// </summary>
+    internal static ReduceResult OnIssueRow(AppState state, Func<AppState, ReduceResult> action)
     {
         if (ActiveTab(state) is not { Detail: [.., var shown] } tab
-            || DetailReducer.SubtaskUnderCursor(shown) is not { } subtask
-            || shown.Issue is not { } parent)
+            || RowUnderCursor(shown) is not { } row)
         {
             return action(state);
         }
 
         var effects = new List<Effect>();
-        var opened = DetailReducer.Open(state, tab.Id, subtask.Key, Row(parent, subtask), effects);
+        var opened = DetailReducer.Open(state, tab.Id, row.Key, row, effects);
 
         if (opened == state)
         {
@@ -66,9 +87,9 @@ public static class IssueTargets
 
     private static IssueTarget OfDetail(DetailState shown)
     {
-        if (DetailReducer.SubtaskUnderCursor(shown) is { } subtask)
+        if (RowUnderCursor(shown) is { } row)
         {
-            return new IssueTarget(subtask.Key, true);
+            return new IssueTarget(row.Key, row.IssueType.IsSubtask);
         }
 
         var type = shown.Issue?.IssueType ?? shown.Row?.IssueType;
@@ -97,6 +118,11 @@ public static class IssueTargets
         {
             IsListed = true,
         };
+    }
+
+    private static bool Same(string left, string right)
+    {
+        return string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
     }
 
     private static IssueSummary? SelectedRow(TabState tab)

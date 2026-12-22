@@ -4,7 +4,7 @@
 | +- Help -------------------------------------------------------------------+ |
 | |   Basics      |   gg/G            Go to the top, bottom                 ^| |
 | |   Global      |   Enter           Open                                   | |
-| |   All actions |   Esc/q           Back, close; q quits at the top        | |
+| |   All actions |   Esc/q           Back, close; quit at the top           | |
 | |   Commands    |   Ctrl-hjkl/<v^>  Switch pane                            | |
 | |               |   Tab/Shift-Tab   Next, previous tab                     | |
 | |               |                                                          | |

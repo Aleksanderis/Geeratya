@@ -2,9 +2,9 @@
                                         
 ╭─ A-1 · Task ─────────────────────────╮
 │ ╭─ Help ───────────────────────────╮ │
-╰─│   Basics       │ Move and switch │─╯
-╭─│   Issue detail │   j/k/↓/↑       │─╮
-│ │   Global       │        Move    ▼│ │
+╰─│   Basics       │ Issue           │─╯
+╭─│   Issue detail │   <space>o      │─╮
+│ │   Global       │        Open in ▼│ │
 ╰─╰──────────────────────────────────╯─╯
 ╭─ Remote links ───────────────────────╮
  HELP            j/k/↓/↑ move  Esc close

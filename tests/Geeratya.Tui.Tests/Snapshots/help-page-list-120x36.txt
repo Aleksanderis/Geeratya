@@ -2,33 +2,33 @@
                                                                                                                         
 ╭─ Sample ─────────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
 │  Key T Sum╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮nee        │
-│  A-1 T Sum│   Basics      │ Move and switch                                                              │igned      │
-│           │   List        │   j/k/↓/↑         Move                                                       │           │
-│           │   Global      │   h/l/←/→         Left and right                                             │           │
-│           │   All actions │   gg/G            Go to the top, bottom                                      │           │
-│           │   Commands    │   Enter           Open                                                       │           │
-│           │               │   Esc/q           Back, close; q quits at the top                            │           │
-│           │               │   Ctrl-hjkl/←↓↑→  Switch pane                                                │           │
-│           │               │   Tab/Shift-Tab   Next, previous tab                                         │           │
+│  A-1 T Sum│   Basics      │ Issue                                                                        │igned      │
+│           │   List        │   <space>o   Open in browser                                                 │           │
+│           │   Global      │   <space>yy  Copy key                                                        │           │
+│           │   All actions │   <space>yu  Copy link                                                       │           │
+│           │   Commands    │   <space>ys  Copy key and summary                                            │           │
+│           │               │   <space>ie  Edit title                                                      │           │
+│           │               │   <space>w   Assign  (<space>ia)                                             │           │
+│           │               │   <space>W   Assign to me  (<space>im)                                       │           │
+│           │               │   <space>ip  Change parent                                                   │           │
+│           │               │   <space>it  Change type                                                     │           │
+│           │               │   <space>c   Change status  (<space>is)                                      │           │
+│           │               │   <space>u   Create sub-task  (<space>iC)                                    │           │
 │           │               │                                                                              │           │
-│           │               │ Commands and help                                                            │           │
-│           │               │   :               Command palette                                            │           │
-│           │               │   <space>         Key menu                                                   │           │
-│           │               │   /               Search                                                     │           │
-│           │               │   ?               Toggle this help                                           │           │
+│           │               │ Rank                                                                         │           │
+│           │               │   Alt-k      Rank up                                                         │           │
+│           │               │   Alt-j      Rank down                                                       │           │
 │           │               │                                                                              │           │
+│           │               │ Selection                                                                    │           │
+│           │               │   v          Visual mode                                                     │           │
+│           │               │   Alt-m      Mark row                                                        │           │
 │           │               │                                                                              │           │
+│           │               │ View                                                                         │           │
+│           │               │   <space>l   Toggle list or columns                                          │           │
 │           │               │                                                                              │           │
-│           │               │                                                                              │           │
-│           │               │                                                                              │           │
-│           │               │                                                                              │           │
-│           │               │                                                                              │           │
-│           │               │                                                                              │           │
-│           │               │                                                                              │           │
-│           │               │                                                                              │           │
-│           │               │                                                                              │           │
-│           │               │                                                                              │           │
-│           │               │                                                                              │           │
+│           │               │ Navigate                                                                     │           │
+│           │               │   j/↓        Move down                                                       │           │
+│           │               │   k/↑        Move up                                                        ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

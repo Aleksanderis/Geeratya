@@ -1,7 +1,6 @@
 using Geeratya.Core.Lists;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
-using Geeratya.Jira.Issues.Models;
 
 namespace Geeratya.Core.Detail;
 
@@ -255,18 +254,13 @@ internal static partial class DetailReducer
     }
 
     /// <summary>
-    /// The sub-task the cursor rests on in the main column of <paramref name="detail"/> (the issue keys
-    /// act on it, #1102), null on any other line.
+    /// The key of the issue row under the cursor of the main column, null on any other line and on a linked issue row.
     /// </summary>
-    public static IssueStub? SubtaskUnderCursor(DetailState detail)
+    public static string? IssueRowUnderCursor(DetailState detail)
     {
-        if (detail.SideCursor is not null || detail.Issue is not { } issue || TargetOf(detail) is not
-            { Kind: DetailTargetKind.Issue } target)
-        {
-            return null;
-        }
-
-        return issue.Subtasks.FirstOrDefault(stub => string.Equals(stub.Key, target.Value, StringComparison.OrdinalIgnoreCase));
+        return detail.SideCursor is null && TargetOf(detail) is { Kind: DetailTargetKind.Issue, LinkId: null } target
+            ? target.Value
+            : null;
     }
 
     /// <summary>What Enter opens on the cursor line of <paramref name="detail"/>, null on a plain line.</summary>

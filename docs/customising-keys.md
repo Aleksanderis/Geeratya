@@ -67,7 +67,7 @@ A row with no `mode` (or no `keys` or `action`) is reported and skipped; it neve
 
 ## Keys that changed
 
-- `<space>t` no longer opens the new-tab source picker; `Ctrl-t` does (since #994). The sub-task keys that used it (`<space>ts`, `<space>ta`, `<space>tm`, actions `issue.subtask-*`) are gone: `<space>is`, `<space>ia` and `<space>im` act on the sub-task under the cursor (#1102). A `keymap.json` row that names one of the removed actions is skipped with a message; delete it.
+- `<space>t` no longer opens the new-tab source picker; `Ctrl-t` does (since #994). The sub-task keys that used it (`<space>ts`, `<space>ta`, `<space>tm`, actions `issue.subtask-*`) are gone: `<space>is`, `<space>ia` and `<space>im` act on the sub-task or child issue under the cursor (#1102, #1148). A `keymap.json` row that names one of the removed actions is skipped with a message; delete it.
 
 ## Applying changes
 

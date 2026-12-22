@@ -2,9 +2,9 @@
                                         
 ╭─ Issues 1 ───────────────────────────╮
 │ ╭─ Help ───────────────────────────╮ │
-│ │   Basics      │ Move and switch  │ │
-│ │   Columns     │   j/k/↓/↑        │ │
-│ │   Global      │         Move    ▼│ │
+│ │   Basics      │ Issue            │ │
+│ │   Columns     │   <space>o       │ │
+│ │   Global      │         Open in ▼│ │
 │ ╰──────────────────────────────────╯ │
 ╰──────────────────────────────────────╯
  HELP            j/k/↓/↑ move  Esc close

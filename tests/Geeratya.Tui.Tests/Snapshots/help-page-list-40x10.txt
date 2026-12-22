@@ -2,9 +2,9 @@
                                         
 ╭─ Sample ─────────────────── 1 issue ─╮
 │ ╭─ Help ───────────────────────────╮S│
-│ │   Basics      │ Move and switch  │○│
-│ │   List        │   j/k/↓/↑        │ │
-│ │   Global      │         Move    ▼│ │
+│ │   Basics      │ Issue            │○│
+│ │   List        │   <space>o       │ │
+│ │   Global      │         Open in ▼│ │
 │ ╰──────────────────────────────────╯ │
 ╰──────────────────────────────────────╯
  HELP            j/k/↓/↑ move  Esc close

@@ -240,6 +240,15 @@ public static partial class WriteReducer
                     }
                 }
             }
+
+            // A child of an open epic may be shown nowhere else (#1148).
+            foreach (var child in tab.Detail.SelectMany(detail => detail.Children ?? []))
+            {
+                if (wanted.Contains(child.Key))
+                {
+                    found.TryAdd(child.Key, child);
+                }
+            }
         }
 
         return found;
