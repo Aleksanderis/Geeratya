@@ -32,7 +32,7 @@ public class ProfileReducerTests
         state = Fill(state, "work").State;
         state = Fill(state, "work.atlassian.net/").State;
         state = Fill(state, "me@work.test").State;
-        var result = Fill(state, "s3cret:Token q");
+        var result = Press(Type(state, "s3cret:Token q").State, "Ctrl-s");
 
         var effect = Assert.IsType<AddProfileEffect>(Assert.Single(result.Effects));
 
@@ -48,7 +48,7 @@ public class ProfileReducerTests
     {
         var state = Type(FillToToken(), "topsecret").State;
 
-        var result = Press(state, "Enter");
+        var result = Press(state, "Ctrl-s");
 
         Assert.DoesNotContain("topsecret", state.ToString());
         Assert.DoesNotContain("topsecret", result.Effects[0].ToString());
@@ -128,7 +128,7 @@ public class ProfileReducerTests
 
         Assert.Equal("a", state.Form!.Name);
 
-        var asked = Press(state, "Esc");
+        var asked = Press(Press(state, "Esc").State, "Esc");
         var cancelled = Press(asked.State, "y");
 
         Assert.Equal(InputMode.Confirm, asked.State.Mode);
@@ -140,7 +140,8 @@ public class ProfileReducerTests
     [Fact]
     public void GivenInsertMode_WhenPressingCtrlC_ThenFormCancelsAndAppKeepsRunning()
     {
-        var result = Press(Palette(AppState.Initial, "profile add").State, "Ctrl-c");
+        var navigating = Press(Palette(AppState.Initial, "profile add").State, "Ctrl-c");
+        var result = Press(navigating.State, "Ctrl-c");
 
         Assert.Equal(InputMode.Normal, result.State.Mode);
         Assert.Empty(result.Effects);
@@ -276,7 +277,7 @@ public class ProfileReducerTests
 
         var form = Press(opened, "Ctrl-a").State;
         var up = Press(form, "Up").State;
-        var back = Press(form, "Esc").State;
+        var back = Press(Press(form, "Esc").State, "Esc").State;
 
         Assert.NotNull(form.Form);
         Assert.NotNull(form.ProfileList);
@@ -639,15 +640,15 @@ public class ProfileReducerTests
 
         state = Paste(state, "work");
         Assert.Equal("work", state.Form!.Name);
-        state = Press(state, "Enter").State;
+        state = Press(state, "Tab").State;
 
         state = Paste(state, "work.atlassian.net");
         Assert.Equal("work.atlassian.net", state.Form!.SiteUrl);
-        state = Press(state, "Enter").State;
+        state = Press(state, "Tab").State;
 
         state = Paste(state, "me@work.test");
         Assert.Equal("me@work.test", state.Form!.Email);
-        state = Press(state, "Enter").State;
+        state = Press(state, "Tab").State;
 
         state = Paste(state, "tok:en q");
         Assert.Equal("tok:en q", state.Form!.Token.Reveal());
@@ -771,11 +772,17 @@ public class ProfileReducerTests
         return Press(typed.State, "Enter");
     }
 
+    // Types a field and accepts it with Enter; an accepted one is left for the next, which starts editing.
     private ReduceResult Fill(AppState state, string text)
     {
-        var typed = Type(state, text);
+        var entered = Press(Type(state, text).State, "Enter");
 
-        return Press(typed.State, "Enter");
+        if (entered.State.Form is not { Navigating: true, Field: not ProfileFormField.Token })
+        {
+            return entered;
+        }
+
+        return Press(Press(entered.State, "j").State, "Enter");
     }
 
     private AppState FillToToken()

@@ -54,6 +54,8 @@ public static class HintLabels
     /// <summary>Starts a new profile.</summary>
     public const string Add = "add";
 
+    public const string PasteToken = "paste token";
+
     /// <summary>Removes the highlighted profile.</summary>
     public const string Remove = "remove";
 

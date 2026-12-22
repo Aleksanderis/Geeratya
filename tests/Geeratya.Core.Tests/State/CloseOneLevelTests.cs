@@ -141,9 +141,12 @@ public sealed class CloseOneLevelTests
     {
         var form = Build("profile-form");
 
-        var asked = Press(form, "Esc");
+        var navigating = Press(form, "Esc");
+        var asked = Press(navigating.State, "Esc");
         var kept = Press(asked.State, "n");
-        var discarded = Press(Press(kept.State, "Esc").State, "y");
+        var discarded = Press(Press(kept.State, "q").State, "y");
+
+        Assert.True(navigating.State.Form!.Navigating);
 
         Assert.Equal(InputMode.Confirm, asked.State.Mode);
         Assert.Equal(ProfileReducer.DiscardAction, asked.State.Confirm!.ActionOnConfirm);
@@ -159,7 +162,7 @@ public sealed class CloseOneLevelTests
     {
         var opened = Palette(Tabbed(), "profile add");
 
-        var result = Press(opened, "Esc");
+        var result = Press(opened, "Esc Esc");
 
         Assert.Null(result.State.Form);
         Assert.Equal(InputMode.Normal, result.State.Mode);
@@ -210,7 +213,7 @@ public sealed class CloseOneLevelTests
         var manager = Build("manager-from-settings");
         var form = Press(manager, "Ctrl-a", "w", "o").State;
 
-        var asked = Press(form, "Esc");
+        var asked = Press(form, "Esc Esc");
         var discarded = Press(asked.State, "y");
         var closedManager = Press(discarded.State, "Esc");
 

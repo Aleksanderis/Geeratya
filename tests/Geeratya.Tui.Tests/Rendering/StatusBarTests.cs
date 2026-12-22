@@ -38,6 +38,29 @@ public class StatusBarTests
         Assert.Contains("3 selected", StatusBar.Render(marked, 80, _keymap));
     }
 
+    [Theory]
+    [InlineData("jump")]
+    [InlineData("search")]
+    [InlineData("help filter")]
+    public void GivenAFailedPasteOnAnOverlay_WhenRenderingAt80Columns_ThenTheReasonIsNotCutForTheHints(string surface)
+    {
+        var reducer = new AppReducer(_keymap);
+        var state = surface switch
+        {
+            "jump" => reducer.Reduce(ActiveOf(ListTab()), new ActionRequested(ActionIds.IssueJump)).State,
+            "search" => reducer.Reduce(ActiveOf(ListTab()), new KeyPressed("/", _now)).State,
+            _ => AppState.Initial with { Mode = InputMode.Help, HelpFiltering = true },
+        };
+        var failed = state with
+        {
+            PasteProblem = "Paste failed: no clipboard tool found (install wl-clipboard, xclip or xsel).",
+        };
+
+        var line = StatusBar.Render(failed, 80, _keymap);
+
+        Assert.Contains("no clipboard tool found (install wl-clipboard", line, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void GivenEveryHint_WhenCheckingTheDefaultKeymap_ThenItBindsTheNamedActionInTheHintMode()
     {
@@ -222,13 +245,13 @@ public class StatusBarTests
         var form = ProfileForm.Start with { Field = ProfileFormField.Token, Token = new SecretText("abc") };
         var state = AppState.Initial with { Mode = InputMode.Insert, Form = form };
 
-        var line = StatusBar.Render(state, 80, _keymap);
+        var line = StatusBar.Render(state, 120, _keymap);
 
         Assert.Contains("INSERT  [4/4] API token (hidden): ***_", line);
         Assert.DoesNotContain("abc", line);
-        Assert.Contains("Enter save", line);
+        Assert.Contains("Ctrl-s save", line);
         Assert.DoesNotContain("Enter next", line);
-        Assert.Contains("Esc cancel", line);
+        Assert.Contains("Esc stop editing", line);
     }
 
     [Fact]
@@ -530,6 +553,16 @@ public class StatusBarTests
             Session = session,
             Message = message,
         };
+    }
+
+    private static TabState ListTab()
+    {
+        return TabState.Opened(
+            new TabId(1),
+            new ViewDefinition(ViewSourceKind.Jql, "project = A", ViewLayout.List, "A"),
+            1,
+            1,
+            10);
     }
 
     private static AppState SprintStateOf(string? goal, int rowCount)

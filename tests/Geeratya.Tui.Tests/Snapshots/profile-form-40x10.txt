@@ -1,10 +1,10 @@
                                         
                                         
-╭─ Geeratya ───────────────────────────╮
-│                                      │
-│     No profile yet: :profile add     │
-│     ? help   : commands   q back     │
-│                                      │
-│                                      │
-╰──────────────────────────────────────╯
- INSERT  [4/4] API token (hidden): …***_
+╭─╭─ Add profile ────────────────────╮─╮
+│ │ ╭─ API token (hidden) * ─ no… ─╮▲│ │
+│ │ │ ******************           │ │ │
+│ │ ╰──────────────────────────────╯ │ │
+│ │ Test connection   Save   Cancel  │ │
+│ │ Esc stop editing                 │ │
+╰─╰──────────────────────────────────╯─╯
+ INSERT  API token (hidden)             

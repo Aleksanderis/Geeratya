@@ -29,6 +29,15 @@ public static class Clipboards
         return new ChainedClipboard(chain);
     }
 
+    /// <summary>The reader of the process's own system clipboard, for a paste.</summary>
+    public static IClipboardReader ReaderForProcess()
+    {
+        return new ProcessClipboardReader(
+            ApplicationDirectories.DetectOperatingSystem(),
+            EnvironmentReader.ForProcess(),
+            new ProcessRunner());
+    }
+
     /// <summary>
     /// The clipboard of the running system, without the OSC 52 fallback: only the Tui may write to the terminal, so
     /// it builds its own chain with a terminal writer (<see cref="Create"/>).

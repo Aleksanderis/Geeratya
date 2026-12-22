@@ -23,6 +23,9 @@ public sealed class LinuxSecretStore : ISecretStore
 
     public bool IsAvailable { get; private set; } = true;
 
+    public string UnavailableReason =>
+        "secret-tool is not installed (sudo apt install libsecret-tools; Fedora and Arch: libsecret)";
+
     public async Task<string?> GetAsync(string key, CancellationToken cancellationToken)
     {
         string[] arguments = ["lookup", ServiceAttribute, ServiceName, AccountAttribute, key];
@@ -68,7 +71,12 @@ public sealed class LinuxSecretStore : ISecretStore
     {
         try
         {
-            return await _runner.RunAsync(Program, arguments, standardInput, cancellationToken);
+            var result = await _runner.RunAsync(Program, arguments, standardInput, cancellationToken);
+
+            // Installed since the last try (the user followed the hint).
+            IsAvailable = true;
+
+            return result;
         }
         catch (ProgramNotFoundException)
         {

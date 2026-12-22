@@ -47,7 +47,7 @@ public sealed class ProfileEffectHandlerTests : IDisposable
     }
 
     [Fact]
-    public async Task GivenNoStore_WhenAdding_ThenProfileIsSavedAndMessageSaysToUseTheVariable()
+    public async Task GivenNoStore_WhenAddingWithATypedToken_ThenNothingIsSavedAndTheReasonSaysWhatToDo()
     {
         var fixture = Create(new FakeSecretStore(isAvailable: false));
         var handler = fixture.Handler;
@@ -57,10 +57,12 @@ public sealed class ProfileEffectHandlerTests : IDisposable
             new AddProfileEffect(_work, new SecretText("hunter2-secret"), ProfileCatalog.Empty.With(_work)),
             CancellationToken.None);
 
-        var changed = Assert.IsType<ProfilesChanged>(outcome);
+        var failed = Assert.IsType<ProfileOperationFailed>(outcome);
 
-        Assert.Contains("GEERATYA_TOKEN", changed.Message);
-        Assert.Single(profiles.Store.Load().Catalog.Profiles);
+        Assert.Contains("this system has no secret store", failed.Message);
+        Assert.Contains("GEERATYA_TOKEN", failed.Message);
+        Assert.DoesNotContain("hunter2", failed.Message);
+        Assert.Empty(profiles.Store.Load().Catalog.Profiles);
     }
 
     [Fact]

@@ -59,6 +59,8 @@ public class LinuxSecretStoreTests
         Assert.False(saved);
         Assert.Null(found);
         Assert.False(store.IsAvailable);
+        Assert.Contains("secret-tool is not installed", store.UnavailableReason, StringComparison.Ordinal);
+        Assert.Contains("libsecret-tools", store.UnavailableReason, StringComparison.Ordinal);
     }
 
     [Fact]

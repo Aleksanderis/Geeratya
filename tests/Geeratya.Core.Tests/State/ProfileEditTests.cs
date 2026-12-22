@@ -73,7 +73,7 @@ public class ProfileEditTests
         var focused = opened with { Form = opened.Form! with { Field = ProfileFormField.Token } };
         var typed = Type(focused, Secret).State;
 
-        var result = Press(typed, "Enter");
+        var result = Press(typed, "Ctrl-s");
 
         var effect = Assert.IsType<UpdateProfileEffect>(Assert.Single(result.Effects));
 

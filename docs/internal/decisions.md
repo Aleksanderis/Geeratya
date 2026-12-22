@@ -449,3 +449,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 ## 2026-12-22 (issue keys on child issue rows, #1148)
 
 **UI:** A child issue row of an epic is a target of the `<space>i` keys like a sub-task row (extends the 2026-12-11 entry). A linked issue row stays not one: its keys act on the shown issue and the link (remove link). Why: owner: changing status or assignee on an epic's child did nothing or edited the epic.
+
+## 2026-12-22 (profile form and the token, #1150)
+
+**UI:** The profile form takes the navigate state of the other field forms, and a typed token is never accepted and dropped: without a secret store saving it is refused and only an empty Token field saves (#1150). Why: the owner saved a token that was thrown away with a fading notice.

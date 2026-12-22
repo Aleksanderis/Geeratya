@@ -18,6 +18,9 @@ public enum KeyRouteKind
     /// <summary>An open field form (create, edit, link, profile) takes every key.</summary>
     Form,
 
+    /// <summary>The profile form in its navigate state: keys move between its fields.</summary>
+    ProfileNavigation,
+
     /// <summary>A digit that starts or extends a count in Normal mode.</summary>
     Count,
 
@@ -71,6 +74,11 @@ public static class InputRouting
         if (ReservedKeys.IsReserved(state.Mode, key))
         {
             return new KeyRoute(KeyRouteKind.Action, new KeyResolution(KeyResolutionKind.Action, ActionIds.Quit));
+        }
+
+        if (state is { Mode: InputMode.Insert, Form.Navigating: true })
+        {
+            return new KeyRoute(KeyRouteKind.ProfileNavigation);
         }
 
         if (HelpReducer.TakesKeys(state) && keymap.Resolve(state.Mode, string.Empty, key).Action != ActionIds.Quit)
