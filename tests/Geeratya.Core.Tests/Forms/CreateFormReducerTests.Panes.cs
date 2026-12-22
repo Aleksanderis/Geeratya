@@ -17,7 +17,7 @@ public partial class CreateFormReducerTests
     private const int BodyRows = 30;
 
     // Gives the Details sidebar 15 rows: five fields and the fold row fit, seven fields do not.
-    private const int ShortBodyRows = 24;
+    private const int ShortBodyRows = 21;
 
     [Fact]
     public void GivenCreateMetadata_WhenMapped_ThenSummaryAndDescriptionLeadAndParentIsFirstOfTheRest()

@@ -1,13 +1,13 @@
  1 JQL My open issues x   +                                                                  : commands   <space>g jump 
                                                                                                                         
 ╭─ My open issues ─────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
-│  Key    T Summary                                                                     Status         Assignee        │
-│  GCM-12 T Row summary                                                                 In Progress    Unassigned      │
-│                                                                                                                      │
 │ ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │
 │ │  Description   Comments 3   Details                                                                              │ │
-│ │ ╭─ Description · zoomed ───────────────────────────────────────────────────────────────────────── 39-60 of 60 ─╮ │ │
-│ │ │ Line 39 of the description                                                                                  ▲│ │ │
+│ │ ╭─ Description · zoomed ───────────────────────────────────────────────────────────────────────── 36-60 of 60 ─╮ │ │
+│ │ │ Line 36 of the description                                                                                  ▲│ │ │
+│ │ │ Line 37 of the description                                                                                  ░│ │ │
+│ │ │ Line 38 of the description                                                                                  ░│ │ │
+│ │ │ Line 39 of the description                                                                                  ░│ │ │
 │ │ │ Line 40 of the description                                                                                  ░│ │ │
 │ │ │ Line 41 of the description                                                                                  ░│ │ │
 │ │ │ Line 42 of the description                                                                                  ░│ │ │
@@ -19,9 +19,9 @@
 │ │ │ Line 48 of the description                                                                                  ░│ │ │
 │ │ │ Line 49 of the description                                                                                  ░│ │ │
 │ │ │ Line 50 of the description                                                                                  ░│ │ │
-│ │ │ Line 51 of the description                                                                                  ░│ │ │
-│ │ │ Line 52 of the description                                                                                  ░│ │ │
-│ │ │ Line 53 of the description                                                                                  ░│ │ │
+│ │ │ Line 51 of the description                                                                                  █│ │ │
+│ │ │ Line 52 of the description                                                                                  █│ │ │
+│ │ │ Line 53 of the description                                                                                  █│ │ │
 │ │ │ Line 54 of the description                                                                                  █│ │ │
 │ │ │ Line 55 of the description                                                                                  █│ │ │
 │ │ │ Line 56 of the description                                                                                  █│ │ │

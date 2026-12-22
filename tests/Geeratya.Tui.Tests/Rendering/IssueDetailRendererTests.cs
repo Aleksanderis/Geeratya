@@ -426,7 +426,7 @@ public class IssueDetailRendererTests
 
         Assert.Contains("My open issues", frame.Body[0].PlainText);
         Assert.All(frame.Body[0].Spans, span => Assert.True(span.Ground.HasFlag(SpanGround.Dim)));
-        Assert.StartsWith("╭─ GCM-12", frame.Body[5].PlainText[4..]);
+        Assert.StartsWith("╭─ GCM-12", frame.Body[2].PlainText[4..]);
         Assert.All(frame.Body[^1].Spans, span => Assert.True(span.Ground.HasFlag(SpanGround.Dim)));
     }
 
@@ -817,6 +817,115 @@ public class IssueDetailRendererTests
         Assert.True(marker.Left + marker.Width < box.Left + box.Width);
         Assert.Equal(RowMenuMarker.Text, line.Substring(marker.Left, marker.Width));
         Assert.Contains("moves via transition", line, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(80, 24, false)]
+    [InlineData(120, 36, false)]
+    [InlineData(120, 14, false)]
+    [InlineData(200, 50, false)]
+    [InlineData(120, 36, true)]
+    [InlineData(200, 50, true)]
+    public void GivenTheCursorOnEveryRow_WhenBuilding_ThenTheMarkerIsOnThatRowInsideItsOwnPane(
+        int width,
+        int height,
+        bool zoomed)
+    {
+        var onSubtask = 0;
+
+        foreach (var start in new[] { Loaded(width, height), LoadedEpic(width, height) })
+        {
+            var state = start;
+
+            for (var step = 0; step < 80; step++)
+            {
+                var shown = zoomed ? Keys(state, "Space", "z") : state;
+
+                onSubtask += AssertMarkerBesideTheCursor(shown, width, height);
+                state = _reducer.Reduce(state, new KeyPressed("j")).State;
+            }
+
+            state = Keys(start, "Ctrl-l");
+
+            for (var step = 0; step < 20; step++)
+            {
+                AssertMarkerBesideTheCursor(state, width, height);
+                state = _reducer.Reduce(state, new KeyPressed("j")).State;
+            }
+        }
+
+        Assert.True(onSubtask > 0);
+    }
+
+    // The marker, when drawn, is on a line with selected cells, with no pane wall between them and itself. Returns 1
+    // when the line is a sub-task or child row.
+    private static int AssertMarkerBesideTheCursor(AppState state, int width, int height)
+    {
+        var frame = FrameBuilder.BuildStyled(state, width, height, _keymap)!;
+
+        if (frame.RowMenuMarker is not { } marker)
+        {
+            return 0;
+        }
+
+        var line = frame.Body[marker.Top - FrameBuilder.HeaderRows];
+        var cells = Cells(line.PlainText);
+        var column = 0;
+        var selected = -1;
+
+        foreach (var span in line.Spans)
+        {
+            if (selected < 0 && (span.Role == TextRole.Selected || (span.Ground & (SpanGround.Selection | SpanGround.Cursor)) != 0))
+            {
+                selected = column;
+            }
+
+            column += TextWidth.Of(span.Text);
+        }
+
+        Assert.InRange(selected, 0, marker.Left);
+        Assert.DoesNotContain('│', cells[selected..(marker.Left + marker.Width)]);
+        Assert.Equal(RowMenuMarker.Text, cells.Substring(marker.Left, marker.Width));
+
+        return cells[selected..marker.Left].Contains("GCM-", StringComparison.Ordinal) ? 1 : 0;
+    }
+
+    // One char per terminal cell, so cell columns index into it.
+    private static string Cells(string text)
+    {
+        var cells = new StringBuilder();
+
+        foreach (var rune in text.EnumerateRunes())
+        {
+            var width = TextWidth.Of(rune);
+
+            cells.Append(rune.IsBmp ? (char)rune.Value : '?');
+            cells.Append('~', Math.Max(0, width - 1));
+        }
+
+        return cells.ToString();
+    }
+
+    [Fact]
+    public void GivenTheCursorOnASubtaskRow_WhenClickingItsMarker_ThenTheMenuOpensForThatSubtask()
+    {
+        var state = LoadedEpic(120, 36);
+
+        for (var step = 0; step < 80 && IssueTargets.Of(state)!.Key == "GCM-12"; step++)
+        {
+            state = _reducer.Reduce(state, new KeyPressed("j")).State;
+        }
+
+        var row = IssueTargets.Of(state)!.Key;
+        var marker = FrameBuilder.BuildStyled(state, 120, 36, _keymap)!.RowMenuMarker!;
+        var context = MouseContext.From(state, 120, 36, FrameBuilder.HeaderRows, default) with { RowMenuMarker = marker };
+
+        var command = Assert.Single(MouseResolver.Resolve(context, marker.Left, marker.Top, MouseGesture.Click, default));
+        var menu = _reducer.Reduce(state, command).State;
+
+        Assert.NotEqual("GCM-12", row);
+        Assert.NotNull(menu.ContextMenu);
+        Assert.Equal(row, IssueTargets.Of(menu)!.Key);
     }
 
     [Fact]

@@ -447,3 +447,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 ## 2026-12-22 (issue keys on child issue rows, #1148)
 
 **UI:** A child issue row of an epic is a target of the `<space>i` keys like a sub-task row (extends the 2026-12-11 entry). A linked issue row stays not one: its keys act on the shown issue and the link (remove link). Why: owner: changing status or assignee on an epic's child did nothing or edited the epic.
+
+## 2026-12-22 (the issue popup takes the screen, #1151)
+
+**UI:** The detail and create overlay is the terminal minus 2 columns at each side and 1 row above and below, with no width cap (supersedes the 160-column cap and the 4-row top margin that kept column titles and first cards visible). Why: owner: the popup could be bigger.

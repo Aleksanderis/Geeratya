@@ -1,32 +1,32 @@
  1 JQL Sample x   +                                                                          : commands   <space>g jump 
                                                                                                                         
 ╭─ Sample ─────────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
-│  Key T Sum╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮nee        │
-│  A-1 T Sum│   Issue detail │ Issue                                                                       │igned      │
-│           │   Global       │   <space>o   Open in browser                                                │           │
-│ ╭─────────│   All actions  │   <space>p   Open parent                                                    │─────────╮ │
-│ │ ╭─ A-1 ·│   Commands     │   <space>yy  Copy key                                                       │───────╮ │ │
-│ │ │ Summar│                │   <space>yu  Copy link                                                      │ition  │ │ │
-│ │ ╰───────│                │   <space>ys  Copy key and summary                                           │       │ │ │
-│ │ ╭─ Descr│                │   <space>ie  Edit title                                                     │       │ │ │
-│ │ │ Loadin│                │   <space>w   Assign  (<space>ia)                                            │       │ │ │
+│ ╭─────────╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮─────────╮ │
+│ │ ╭─ A-1 ·│   Issue detail │ Issue                                                                       │───────╮ │ │
+│ │ │ Summar│   Global       │   <space>o   Open in browser                                                │ition  │ │ │
+│ │ ╰───────│   All actions  │   <space>p   Open parent                                                    │       │ │ │
+│ │ ╭─ Descr│   Commands     │   <space>yy  Copy key                                                       │       │ │ │
+│ │ │ Loadin│                │   <space>yu  Copy link                                                      │       │ │ │
+│ │ │       │                │   <space>ys  Copy key and summary                                           │       │ │ │
+│ │ │       │                │   <space>ie  Edit title                                                     │       │ │ │
+│ │ │       │                │   <space>w   Assign  (<space>ia)                                            │       │ │ │
 │ │ │       │                │   <space>W   Assign to me  (<space>im)                                      │       │ │ │
 │ │ │       │                │   <space>ip  Change parent                                                  │       │ │ │
 │ │ │       │                │   <space>it  Change type                                                    │       │ │ │
 │ │ │       │                │   <space>c   Change status  (<space>is)                                     │       │ │ │
 │ │ │       │                │   <space>u   Create sub-task  (<space>iC)                                   │       │ │ │
+│ │ ╰───────│                │                                                                             │       │ │ │
+│ │ ╭─ Remot│                │ Comment                                                                     │       │ │ │
+│ │ │ Loadin│                │   <space>ma  Add comment                                                    │       │ │ │
+│ │ ╰───────│                │   <space>me  Edit comment                                                   │       │ │ │
+│ │ ╭─ Comme│                │   <space>mr  Reply                                                          │       │ │ │
+│ │ │ Loadin│                │   <space>mo  Reverse comment order                                          │       │ │ │
 │ │ │       │                │                                                                             │       │ │ │
-│ │ │       │                │ Comment                                                                     │       │ │ │
-│ │ ╰───────│                │   <space>ma  Add comment                                                    │       │ │ │
-│ │ ╭─ Remot│                │   <space>me  Edit comment                                                   │       │ │ │
-│ │ │ Loadin│                │   <space>mr  Reply                                                          │       │ │ │
-│ │ ╰───────│                │   <space>mo  Reverse comment order                                          │       │ │ │
-│ │ ╭─ Comme│                │                                                                             │       │ │ │
-│ │ │ Loadin│                │ Selection                                                                   │       │ │ │
+│ │ │       │                │ Selection                                                                   │       │ │ │
 │ │ │       │                │   v          Visual mode                                                    │       │ │ │
-│ │ │       │                │                                                                             │       │ │ │
-│ │ │       │                │ Navigate                                                                    │       │ │ │
-│ │ ╰───────│                │   j          Move down  (Down)                                              │       │ │ │
+│ │ ╰───────│                │                                                                             │       │ │ │
+│ │         │                │ Navigate                                                                    │       │ │ │
+│ │         │                │   j          Move down  (Down)                                              │       │ │ │
 │ │         │                │   k          Move up  (Up)                                                  │       │ │ │
 │ │         │                │   gg         Go to the top  (Home)                                         ▼│       │ │ │
 │ │         ├──────────────────────────────────────────────────────────────────────────────────────────────┤       │ │ │
