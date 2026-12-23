@@ -8,31 +8,23 @@ using Geeratya.Core.Text;
 namespace Geeratya.Tui.Rendering;
 
 /// <summary>
-/// The <c>...</c> marker in the last cells of the selected list row, backlog row, board card (its first text line,
-/// the summary) and the cursor line of an opened issue (<c>docs/internal/ux-mouse.md</c>, <c>RowMenuButton</c>). It is text, so
-/// it shows in every colour tier and in ASCII. A click on it opens the actions menu without moving the cursor, a second mouse path to
-/// <c>&lt;space&gt;a</c> for terminals whose multiplexer swallows the right-click. The cells it covers are reported
-/// back so the hit test uses what was drawn. It is drawn only over blank cells (padding), never over a value: the
-/// last run of blank cells of the selected part of the row takes it (flush to the end of the row, else one cell before
-/// the content that follows it); a card whose first rows have no such room takes it on the next selected row that has
-/// (#1032), and a row with none shows no marker (right-click and <c>&lt;space&gt;a</c> still open the menu).
+/// The <c>...</c> marker at the right end of the focused row: the selected list row and backlog row, the first summary
+/// row of the selected board card and the cursor line of an opened issue (<c>docs/internal/ux-mouse.md</c>,
+/// <c>RowMenuButton</c>). It is text, so it shows in every colour tier and in ASCII. A click on it opens the actions
+/// menu without moving the cursor, a second mouse path to <c>&lt;space&gt;a</c> for terminals whose multiplexer
+/// swallows the right-click. The cells it covers are reported back so the hit test uses what was drawn. Every layout
+/// keeps those cells blank on every row (<see cref="RowMenuRoom"/>), so it is always the last thing on the row and
+/// never covers text; a row or card too narrow to keep them shows none (right-click and <c>&lt;space&gt;a</c> still
+/// open the menu).
 /// </summary>
 public static class RowMenuMarker
 {
-    /// <summary>The marker text; three plain cells.</summary>
-    public const string Text = "...";
-
-    /// <summary>The selected part of the row must be at least this wide, else the row is too narrow and shows none.</summary>
-    public const int MinRowWidth = 24;
-
-    private const int KeyLookahead = 2;
-
     /// <summary>
-    /// Replaces the last cells of the selected line of <paramref name="body"/> with the marker and returns its cells
+    /// Replaces the last cells of the focused row of <paramref name="body"/> with the marker and returns its cells
     /// (body rows), or null when no marker is drawn: not in Normal mode, an overlay or special screen covers the body,
-    /// the cursor is not on an issue (a sprint header), or the row is narrower than <see cref="MinRowWidth"/>. <paramref name="limit"/> is the first column the marker
-    /// may not cover (the right wall of the cursor's pane in an opened issue), so it never lands in another pane
-    /// of the same line or in the view around the box.
+    /// the cursor is not on an issue (a sprint header), or the row is too narrow. <paramref name="limit"/> is where
+    /// the content of the cursor's pane of an opened issue ends (null in a view, whose selected cells say it), so the
+    /// marker never lands in another pane of the same line or in the view around the popup.
     /// </summary>
     public static OverlayRegion? Stamp(List<StyledLine> body, AppState state, int? limit = null)
     {
@@ -41,31 +33,25 @@ public static class RowMenuMarker
             return null;
         }
 
-        for (var row = 0; row < body.Count; row++)
+        var row = FocusedRow(body, key);
+
+        if (row < 0 || Selected(body[row]) is not { } run)
         {
-            if (Run(body[row], NearKey(body, row, key), key is null) is not { } run)
-            {
-                continue;
-            }
-
-            var end = Math.Min(run.End, limit ?? run.End);
-
-            if (end - run.Start < MinRowWidth)
-            {
-                return null;
-            }
-
-            if (BlankRoom(body[row], run.Start, end) is not { } start)
-            {
-                continue;
-            }
-
-            body[row] = Replace(body[row], start, start + Text.Length);
-
-            return new OverlayRegion(MouseTarget.RowMenuButton, row, start, Text.Length, 1, 0);
+            return null;
         }
 
-        return null;
+        var end = limit ?? run.End;
+        var start = end - RowMenuRoom.Marker.Length;
+        var minimum = key is not null && IsColumns(state) ? RowMenuRoom.MinCardWidth : RowMenuRoom.MinRowWidth;
+
+        if (end - run.Start < minimum || !IsBlank(body[row], start, end))
+        {
+            return null;
+        }
+
+        body[row] = Replace(body[row], start, end);
+
+        return new OverlayRegion(MouseTarget.RowMenuButton, row, start, RowMenuRoom.Marker.Length, 1, 0);
     }
 
     // key stays null for an opened issue (the cursor line has no key to look for).
@@ -96,35 +82,42 @@ public static class RowMenuMarker
             return false;
         }
 
-        // The columns layout keeps its cursor card in SelectedKey; the list index does not follow it there.
-        var columns = tab.Definition.Layout == ViewLayout.Columns;
-
-        key = columns && tab.SelectedKey is { } card ? card : tab.Rows[tab.Selected].Key;
+        // A board draws the card of its column cursor, which the list index and SelectedKey do not have to name (a
+        // board just opened).
+        key = tab.Definition.Layout == ViewLayout.Columns
+            ? ColumnsNavigation.SelectedIssue(tab)?.Key
+            : tab.Rows[tab.Selected].Key;
 
         return true;
     }
 
-    // The key is on the row, or on one of the two rows under it that also hold selected cells: a board card shows its
-    // key on the last of its three text rows and the marker sits on the first, so it does not cover the priority
-    // glyph and the assignee chip. The key matches as a whole word, so A-1 is not found in A-10.
-    private static bool NearKey(List<StyledLine> body, int row, string? key)
+    private static bool IsColumns(AppState state)
     {
-        if (key is null || HasKey(body[row], key))
-        {
-            return true;
-        }
+        var tab = state.Session.Tabs.First(candidate => candidate.Id == state.Session.Active);
 
-        var last = Math.Min(body.Count - 1, row + KeyLookahead);
+        return tab.Definition.Layout == ViewLayout.Columns;
+    }
 
-        for (var index = row + 1; index <= last; index++)
+    // The first row of the selected cells that show the key (an opened issue: the first selected row). A board card
+    // shows its key on its last text row, so the search then walks up to the first row of the card.
+    private static int FocusedRow(List<StyledLine> body, string? key)
+    {
+        for (var row = 0; row < body.Count; row++)
         {
-            if (HasKey(body[index], key))
+            if (Selected(body[row]) is not { } run || (key is not null && !HasKey(body[row], key)))
             {
-                return true;
+                continue;
             }
+
+            while (key is not null && row > 0 && Selected(body[row - 1]) is { } above && above.Start == run.Start)
+            {
+                row--;
+            }
+
+            return row;
         }
 
-        return false;
+        return -1;
     }
 
     private static bool HasKey(StyledLine line, string key)
@@ -147,15 +140,12 @@ public static class RowMenuMarker
         return false;
     }
 
-    // The cells of the selected-styled spans of a line, null when it has none or (outside the detail) it does not show
-    // the key of the selected issue, which keeps section headers and column titles from taking the marker.
-    private static Cells? Run(StyledLine line, bool keyNear, bool noKey)
+    // The cells from the first to the last selected-styled span of a line, null when it has none.
+    private static Cells? Selected(StyledLine line)
     {
         var column = 0;
         int? start = null;
         var end = 0;
-        var inner = 0;
-        var tail = -1;
 
         foreach (var span in line.Spans)
         {
@@ -167,37 +157,14 @@ public static class RowMenuMarker
                 end = column + width;
             }
 
-            if (tail < 0 && span.Ground.HasFlag(SpanGround.Tail))
-            {
-                tail = column;
-            }
-
             column += width;
-
-            // Where the content ends: before the closing border of a framed pane.
-            inner = span.Role is TextRole.Border or TextRole.FrameFocus ? inner : column;
         }
 
-        // The cursor line of an opened issue marks only its first cell; the row runs on to the border.
-        end = noKey && start is not null ? Math.Max(end, inner) : end;
-
-        // The right-aligned text of a bar (the time of a comment) stays visible: the marker ends one cell before it.
-        end = tail > 0 ? Math.Min(end, tail - 1) : end;
-
-        if (start is null || !keyNear)
-        {
-            return null;
-        }
-
-        return new Cells(start.Value, end);
+        return start is { } from ? new Cells(from, end) : null;
     }
 
-    // The first column of the marker: in the last run of blank cells inside [from, to) that holds it, or null when no
-    // run does. A run that ends at `to` takes the marker flush to the end; a run followed by content leaves one blank
-    // cell between the marker and that content.
-    private static int? BlankRoom(StyledLine line, int from, int to)
+    private static bool IsBlank(StyledLine line, int from, int to)
     {
-        var blank = new bool[Math.Max(0, to)];
         var column = 0;
 
         foreach (var span in line.Spans)
@@ -206,47 +173,26 @@ public static class RowMenuMarker
             {
                 var width = TextWidth.Of(rune);
 
-                for (var cell = column; cell < column + width && cell < blank.Length; cell++)
+                if (column + width > from && column < to && rune.Value != ' ')
                 {
-                    blank[cell] = rune.Value == ' ';
+                    return false;
                 }
 
                 column += width;
             }
         }
 
-        var end = to;
-
-        while (end > from)
-        {
-            if (!blank[end - 1])
-            {
-                end--;
-                continue;
-            }
-
-            var begin = end;
-
-            while (begin > from && blank[begin - 1])
-            {
-                begin--;
-            }
-
-            var gap = end < to ? 1 : 0;
-
-            if (end - begin - gap >= Text.Length)
-            {
-                return end - gap - Text.Length;
-            }
-
-            end = begin;
-        }
-
-        return null;
+        return column >= to;
     }
 
     private static bool IsSelected(StyledSpan span)
     {
+        // The view behind the popup keeps its selected row, dimmed: it is not the cursor.
+        if (span.Ground.HasFlag(SpanGround.Dim))
+        {
+            return false;
+        }
+
         // A focused field block of the Details pane: its bar and the chips on its focused fill are selected too.
         return span.Role is TextRole.Selected or TextRole.SelectionBar
             || (span.Ground & (SpanGround.Selection | SpanGround.Cursor | SpanGround.ValueFocus)) != 0;
@@ -284,7 +230,7 @@ public static class RowMenuMarker
 
                 if (!placed)
                 {
-                    text.Append(Text);
+                    text.Append(RowMenuRoom.Marker);
                     placed = true;
                 }
 

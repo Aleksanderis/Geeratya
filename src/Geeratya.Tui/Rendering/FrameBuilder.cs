@@ -280,8 +280,8 @@ public static class FrameBuilder
         return FormOverlay.Compose(body, form, context.Keymap, width, height, regions);
     }
 
-    // The marker stays inside the pane of the cursor: with the Details sidebar the main column ends before it (a line
-    // holds both panes), and the wide overlay keeps its right frame cell, so it never reaches the view around the box.
+    // Where the content of the cursor's pane ends, so the marker stays inside it: with the Details sidebar a line
+    // holds two panes, and the popup has the view around it.
     private static int? MarkerLimit(AppState state, bool detailShown, int width, int bodyHeight)
     {
         if (!detailShown)
@@ -291,13 +291,11 @@ public static class FrameBuilder
 
         var box = DetailOverlayGeometry.Place(width, bodyHeight, state.PopupFullScreen);
         var tab = state.Session.Tabs.First(candidate => candidate.Id == state.Session.Active);
+        var main = tab.Detail[^1] is { Zoomed: null, SideCursor: null } && DetailLayout.HasSidebar(box.Width);
+        var pane = main ? DetailLayout.MainWidth(box.Width) : box.Width;
 
-        if (tab.Detail[^1] is { Zoomed: null, SideCursor: null } && DetailLayout.HasSidebar(box.Width))
-        {
-            return box.Left + DetailLayout.MainWidth(box.Width) - 1;
-        }
-
-        return box.Fills ? null : box.Left + box.Width - 1;
+        // The wall of the pane and its padding cell come after the content.
+        return box.Left + pane - 2;
     }
 
     private static List<StyledLine> BodyOf(

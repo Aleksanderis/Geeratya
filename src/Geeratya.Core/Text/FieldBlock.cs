@@ -48,14 +48,15 @@ public static class FieldBlock
 
     /// <summary>
     /// The rows of the block: the label row (label and note, cut to <paramref name="width"/>) and one or more value
-    /// rows. Value rows are padded with the tint to exactly <paramref name="width"/> cells.
+    /// rows. Value rows are padded with the tint to exactly <paramref name="width"/> cells; their value wraps
+    /// <paramref name="reserve"/> cells earlier, which stay free at the right end for the row menu marker.
     /// </summary>
-    public static IReadOnlyList<StyledLine> Rows(FieldBlockSpec spec, int width)
+    public static IReadOnlyList<StyledLine> Rows(FieldBlockSpec spec, int width, int reserve = 0)
     {
         var columns = Math.Max(1, width);
         var rows = new List<StyledLine> { LabelRow(spec, columns) };
         var dropdown = spec.Editable && columns >= MinDropdownWidth;
-        var room = columns - Lead.Length - (dropdown ? DropdownCells : 0);
+        var room = columns - reserve - Lead.Length - (dropdown ? DropdownCells : 0);
         var current = new List<StyledSpan>();
         var used = 0;
 

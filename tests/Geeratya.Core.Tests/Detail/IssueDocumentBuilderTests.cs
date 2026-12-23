@@ -58,7 +58,8 @@ public class IssueDocumentBuilderTests
     public void GivenRichDescription_WhenBuilding_ThenItIsRenderedAsFormattedTextUnderTheHeading()
     {
         var description = AdfTestSupport.FixtureDescription(AdfTestSupport.RichDescription);
-        var expected = AdfRenderer.Render(description, 76).Lines.Select(line => line.PlainText).Take(12).ToList();
+        var rendered = AdfRenderer.Render(description, DetailLayout.ContentWidth(80));
+        var expected = rendered.Lines.Select(line => line.PlainText).Take(12).ToList();
 
         var lines = Texts(IssueDocumentBuilder.Build(Loaded(description, []) with { Expanded = [DetailFieldIds.Description] }, 80));
 

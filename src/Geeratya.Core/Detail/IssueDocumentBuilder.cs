@@ -63,7 +63,7 @@ public static class IssueDocumentBuilder
         var zoomed = detail.Zoomed is not null;
         var sidebar = DetailLayout.HasSidebar(total) && !zoomed;
         var columns = sidebar ? DetailLayout.MainWidth(total) : total;
-        var inner = Panel.InnerWidth(columns);
+        var inner = DetailLayout.ContentWidth(columns);
         var sink = new DocumentSink { Only = detail.Zoomed };
 
         // An editor in a zoomed pane sizes itself to the pane; the scroll window of #740 is for read-only text.
@@ -93,7 +93,7 @@ public static class IssueDocumentBuilder
 
         if (!sidebar)
         {
-            DetailsPane.Add(sink, detail, columns, inner);
+            DetailsPane.Add(sink, detail, columns);
 
             // A zoomed pane that is gone (its data went away) shows the normal layout again.
             if (zoomed && sink.Lines.Count == 0)
@@ -120,7 +120,7 @@ public static class IssueDocumentBuilder
         var side = new DocumentSink();
         var sidebarWidth = DetailLayout.SidebarWidthFor(total);
 
-        DetailsPane.Add(side, detail, sidebarWidth, Panel.InnerWidth(sidebarWidth));
+        DetailsPane.Add(side, detail, sidebarWidth);
 
         return side.ToDocument(sidebarWidth);
     }
@@ -396,7 +396,7 @@ public static class IssueDocumentBuilder
 
         if (rows.Count <= height)
         {
-            AddRows(content, rows, 0, rows.Count);
+            AddRows(content, rows, 0, rows.Count, Panel.InnerWidth(width) - inner);
 
             if (detail.Zoomed is null && CanPad(viewport))
             {
@@ -411,13 +411,18 @@ public static class IssueDocumentBuilder
         var scroll = new PaneScroll(detail.CommentsOffset, rows.Count, height);
         var first = scroll.ClampedOffset;
 
-        AddRows(content, rows, first, height);
+        AddRows(content, rows, first, height, Panel.InnerWidth(width) - inner);
         sink.AddPanel(PaneIds.Comments, [heading], content, width, [order], scroll);
 
         return ids;
     }
 
-    private static void AddRows(PanelContent content, IReadOnlyList<CommentRow> rows, int first, int count)
+    private static void AddRows(
+        PanelContent content,
+        IReadOnlyList<CommentRow> rows,
+        int first,
+        int count,
+        int room)
     {
         for (var index = first; index < first + count && index < rows.Count; index++)
         {
@@ -428,8 +433,16 @@ public static class IssueDocumentBuilder
                 content.Skipped.Add(content.Lines.Count);
             }
 
-            content.Add(row.Line, row.Target);
+            content.Add(Tinted(row.Line, room), row.Target);
         }
+    }
+
+    // The tint of a comment's header bar runs on over the room of the row menu marker.
+    private static StyledLine Tinted(StyledLine bar, int room)
+    {
+        return room > 0 && bar.Spans is [.., { Role: TextRole.ValueBlock }]
+            ? new StyledLine([.. bar.Spans, new StyledSpan(new string(' ', room), TextRole.ValueBlock)])
+            : bar;
     }
 
     private static string CommentsHeading(DetailState detail)

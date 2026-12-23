@@ -1,10 +1,10 @@
 [1 JQL My open issues !] [+]            
  ERROR  Token rejected. See :profile    
 +- My open issues ---------- 3 issues -+
-|  Key    T Summary                   S|
-|  GCM-12 T Fix login redirect after. ~|
-|  GCM-14 T Crash when the board has. .|
-|  GCM-15 T As a user I can filter b. x|
+|  Key    T Summary               S    |
+|  GCM-12 T Fix login redirect a. ~ ...|
+|  GCM-14 T Crash when the board. .    |
+|  GCM-15 T As a user I can filt. x    |
 |                                      |
 +--------------------------------------+
 [NORMAL] error - GCM-12 In Progress     

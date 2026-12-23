@@ -21,7 +21,7 @@ public static class DetailZoom
     /// <summary>The rows of the Comments pane for a document <paramref name="width"/> columns wide.</summary>
     public static IReadOnlyList<CommentRow> CommentRowsOf(DetailState detail, int width)
     {
-        var inner = Panel.InnerWidth(DetailLayout.PaneWidth(detail, width));
+        var inner = DetailLayout.ContentWidth(DetailLayout.PaneWidth(detail, width));
 
         return detail.Render.Rows(detail, inner, BodyLines(detail));
     }

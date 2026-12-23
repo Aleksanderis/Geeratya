@@ -94,7 +94,7 @@ public class ColumnsLayoutKeysTests
     }
 
     [Theory]
-    [InlineData(21, 80, 2)]
+    [InlineData(21, 80, 1)]
     [InlineData(29, 120, 3)]
     public void GivenShortCards_WhenPagingDownAtTheReportedSize_ThenTheHalfPageCountsTheRealCardHeights(
         int rows,

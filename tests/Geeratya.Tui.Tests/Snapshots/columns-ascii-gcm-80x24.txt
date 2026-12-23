@@ -2,7 +2,7 @@
                                                                                 
 +- To Do 5 ----------------+- In Progress 4 ----------+- Done (14d) 3 ---------+
 | +----------------------+ | +----------------------+ | +- ^ GCM-10 Sign u. -+ |
-| | Seed: Onboarding     | | | Seed: Reporting      | | | Build the form     | |
+| | Seed: Onboarding  ...| | | Seed: Reporting      | | | Build the form     | |
 | | flow                 | | |                      | | |                    | |
 | |                      | | |  geeratya-seed       | | |  geeratya-seed     | |
 | |  geeratya-seed       | | |  geeratya-seed-GCM.  | | |  geeratya-seed-G.  | |
@@ -10,8 +10,8 @@
 | |                      | | | GCM-9  Epic   = [--] | | | GCM-18  Sub-. [--] | |
 | | GCM-8  Epic   = [--] | | +----------------------+ | +--------------------+ |
 | +----------------------+ | |   Pick a chart       | | +- ^ GCM-9 Seed: R. -+ |
-| |   Welcome screen     | | |   library            | | | Export report as   | |
-| |                      | | |                      | | | CSV                | |
+| |   Welcome screen     | | |   library            | | | Export report      | |
+| |                      | | |                      | | | as CSV             | |
 | |    geeratya-seed     | | |    geeratya-seed     | | |                    | |
 | |    geeratya-seed-G.  | | |    geeratya-seed-G.  | | |  geeratya-seed     | |
 | |                      | | |                      | | |  geeratya-seed-G.  | |

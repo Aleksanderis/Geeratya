@@ -241,6 +241,38 @@ public class ValueDisplayContractTests
     }
 
     [Theory]
+    [InlineData("list")]
+    [InlineData("backlog")]
+    [InlineData("board")]
+    [InlineData("board-long")]
+    public async Task GivenEveryRowOfAView_WhenTheCursorWalksThem_ThenTheMarkerIsTheLastThingOfTheRow(string place)
+    {
+        var start = await StateAsync(place);
+        int[] widths = [200, 160, 120, 100, 80, 60, 40];
+
+        foreach (var width in widths)
+        {
+            var state = start;
+
+            for (var step = 0; step < 4; step++)
+            {
+                var frame = FrameBuilder.BuildStyled(state, width, 36, _keymap)!;
+                var onHeader = state.Session.Tabs[0].FocusedSprintId is not null;
+
+                // A board narrower than its cards' room shows none (right-click and <space>a still open the menu).
+                var narrowBoard = width < 80 && place.StartsWith("board", StringComparison.Ordinal);
+
+                if (!onHeader && (!narrowBoard || frame.RowMenuMarker is not null))
+                {
+                    RowMenuPosition.AssertRightmost(frame);
+                }
+
+                state = Keys(state, "j");
+            }
+        }
+    }
+
+    [Theory]
     [InlineData("backlog")]
     [InlineData("details")]
     public async Task GivenTheSelectedRow_WhenTheMarkerIsDrawn_ThenItsValuesAreStillOnTheRow(string place)

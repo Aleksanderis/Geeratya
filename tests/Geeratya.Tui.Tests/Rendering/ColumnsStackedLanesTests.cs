@@ -296,7 +296,7 @@ public class ColumnsStackedLanesTests
     public void GivenARunningWriteOnACardWhoseSummaryFillsItsRow_WhenRendering_ThenTheRowEndsInAnEllipsis()
     {
         // The summary fits the one row the card was measured with, but not behind the mark of the running write.
-        var summary = $"{new string('a', 37)} tail";
+        var summary = $"{new string('a', 34)} tail";
         var rows = Rows().Select(row => row.Key == "A-1" ? row with { Summary = summary } : row).ToList();
         var tab = ColumnsNavigation.Resync(Stacked() with { Rows = rows });
         var operation = new Operation(

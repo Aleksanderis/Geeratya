@@ -1,3 +1,4 @@
+using Geeratya.Core.Text;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.Mouse;
 using Geeratya.Core.Profiles;
@@ -23,26 +24,15 @@ public class RowMenuMarkerTests
         GlyphSet glyphs)
     {
         var frame = FrameBuilder.BuildStyled(Sample(), width, height, _keymap, null, null, glyphs)!;
-        var marked = frame.Body.Where(line => line.PlainText.Contains(RowMenuMarker.Text)).ToList();
+        var marked = frame.Body.Where(line => line.PlainText.Contains(RowMenuRoom.Marker)).ToList();
         var line = Assert.Single(marked);
         var marker = Assert.IsType<OverlayRegion>(frame.RowMenuMarker);
 
         Assert.Contains("GCM-14", line.PlainText);
         Assert.Equal(MouseTarget.RowMenuButton, marker.Target);
-        Assert.Equal(RowMenuMarker.Text.Length, marker.Width);
+        Assert.Equal(RowMenuRoom.Marker.Length, marker.Width);
         Assert.Equal(FrameBuilder.HeaderRows + frame.Body.ToList().IndexOf(line), marker.Top);
-        Assert.Equal(RowMenuMarker.Text, line.PlainText.Substring(marker.Left, marker.Width));
-    }
-
-    [Theory]
-    [InlineData(GlyphSet.Unicode)]
-    [InlineData(GlyphSet.Ascii)]
-    public void GivenARowWithNoBlankCellsLeft_WhenBuildingTheFrame_ThenNoMarkerIsDrawnOverItsContent(GlyphSet glyphs)
-    {
-        var frame = FrameBuilder.BuildStyled(Sample(), 40, 10, _keymap, null, null, glyphs)!;
-
-        Assert.Null(frame.RowMenuMarker);
-        Assert.DoesNotContain(frame.Body, line => line.PlainText.Contains(RowMenuMarker.Text));
+        Assert.Equal(RowMenuRoom.Marker, line.PlainText.Substring(marker.Left, marker.Width));
     }
 
     [Fact]
@@ -51,7 +41,7 @@ public class RowMenuMarkerTests
         var frame = FrameBuilder.BuildStyled(Sample(), 24, 10, _keymap)!;
 
         Assert.Null(frame.RowMenuMarker);
-        Assert.DoesNotContain(frame.Body, line => line.PlainText.Contains(RowMenuMarker.Text));
+        Assert.DoesNotContain(frame.Body, line => line.PlainText.Contains(RowMenuRoom.Marker));
     }
 
     [Fact]
