@@ -55,7 +55,7 @@ public class FooterContractTests
         new("profile list", "NORMAL", "Active: work",
             ["Up/Down|move", "Enter|switch", "Ctrl-a|add", "Ctrl-e|edit", "Ctrl-x|remove", "Esc|close"], false),
         new("settings", "NORMAL", "Settings: a change applies at once and is saved",
-            ["j/k/↓/↑|move", "Ctrl-j/k/↓/↑|section", "Enter|change", "Alt-r|reset", "Esc|close"]),
+            ["j/k/↓/↑|move", "Enter|change", "Ctrl-j/k/↓/↑|section", "Alt-r|reset", "Esc|close"]),
         new("which-key", "NORMAL", "<space>i", ["Esc|cancel"]),
         new("type chooser", "INSERT", "Choose the issue type", ["Up/Down|move", "Enter|choose", "Esc|close"]),
         new("status picker", "INSERT", "Change status of A-1 · Move to", ["Up/Down|move", "Enter|choose", "Esc|close"]),

@@ -190,12 +190,12 @@ public static class SurfaceHints
         return
         [
             DialogFooter.Pair(keymap, InputMode.Normal, ActionIds.NavigateDown, ActionIds.NavigateUp, HintLabels.Move),
-            Section(keymap),
             DialogFooter.Chip(
                 keymap,
                 InputMode.Normal,
                 ActionIds.ItemOpen,
                 listOpen ? HintLabels.Keep : HintLabels.Change),
+            listOpen ? null : Section(keymap),
             listOpen ? null : DialogFooter.Chip(keymap, InputMode.Normal, ActionIds.SettingsReset, HintLabels.Reset),
             DialogFooter.Chip(keymap, InputMode.Normal, ActionIds.Cancel, HintLabels.Close),
         ];

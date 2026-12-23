@@ -15,7 +15,7 @@
 │ │ Default: auto. The colour theme: a built-in one or a file in the themes  │ │
 │ │ folder. Values: auto, dark, light, nord.                                 │ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
-│ │ j/k/↓/↑ move   Ctrl-j/k/↓/↑ section   Enter change   Esc close           │ │
+│ │ j/k/↓/↑ move   Enter change   Ctrl-j/k/↓/↑ section   Esc close           │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │
 │                                                                              │
 │                                                                              │
