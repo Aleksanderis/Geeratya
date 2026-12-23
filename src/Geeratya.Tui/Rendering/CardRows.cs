@@ -57,12 +57,13 @@ public static class CardRows
 
     /// <summary>
     /// The bottom row: the key, two spaces, the issue type as a word in its type colour and the sub-task counter when
-    /// there is room; at the right the priority glyph and the assignee chip (<c> GR </c> filled per
+    /// there is room (the fold mark only when <paramref name="open"/> is not null); at the right the priority glyph
+    /// and the assignee chip (<c> GR </c> filled per
     /// person, <c>[--]</c> unassigned, the same width). A listed sub-task shows its status chip there instead. The type word wins over the right side,
     /// which gives way piece by piece (the priority glyph first, so the counter keeps its place), then the word shrinks
     /// to the one-cell marker.
     /// </summary>
-    public static List<StyledSpan> Bottom(IssueSummary issue, bool open, int width, TextRole text)
+    public static List<StyledSpan> Bottom(IssueSummary issue, bool? open, int width, TextRole text)
     {
         var counter = Counter(issue, open);
         var counterCells = counter.Length == 0 ? 0 : 1 + TextWidth.Of(counter);
@@ -110,7 +111,7 @@ public static class CardRows
         return CardText.Shorten(issue.IssueType.Name, room);
     }
 
-    private static string Counter(IssueSummary issue, bool open)
+    private static string Counter(IssueSummary issue, bool? open)
     {
         if (issue.IsListed || issue.Subtasks.Count == 0)
         {
@@ -118,7 +119,12 @@ public static class CardRows
         }
 
         var done = issue.Subtasks.Count(static subtask => subtask.IsDone);
-        var mark = open ? "▾" : "▸";
+        var mark = open switch
+        {
+            true => "▾",
+            false => "▸",
+            null => string.Empty,
+        };
 
         return $"{mark}{done}/{issue.Subtasks.Count}";
     }

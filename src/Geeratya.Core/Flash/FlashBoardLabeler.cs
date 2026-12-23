@@ -99,10 +99,39 @@ public static class FlashBoardLabeler
                 {
                     found.Add(LabelOf(group, column, card, compact) with { Lane = region.Key });
                 }
+                else if (FoldedMatch(group, card, text, blocked) is { } hidden)
+                {
+                    found.Add(LabelOf(group, column, card, compact) with { Lane = region.Key, Reveal = hidden });
+                }
             }
         }
 
         found.Sort((left, right) => Compare(left, right, cursor));
+
+        return found;
+    }
+
+    // The key of the first folded sub-task of the card whose key or summary holds the text.
+    private static string? FoldedMatch(BoardColumnGroup group, int card, string text, HashSet<char> blocked)
+    {
+        if (!group.Folds.TryGetValue(group.Rows[card].Key, out var fold) || fold.Open)
+        {
+            return null;
+        }
+
+        string? found = null;
+
+        foreach (var subtask in fold.Subtasks)
+        {
+            FlashLabeler.BlockContinuations(subtask.Key, text, blocked);
+            FlashLabeler.BlockContinuations(subtask.Summary, text, blocked);
+
+            if (subtask.Key.Contains(text, StringComparison.OrdinalIgnoreCase)
+                || subtask.Summary.Contains(text, StringComparison.OrdinalIgnoreCase))
+            {
+                found ??= subtask.Key;
+            }
+        }
 
         return found;
     }
@@ -158,7 +187,8 @@ public static class FlashBoardLabeler
         if (compact)
         {
             var width = cell - RowMenuRoom.InCard(cell);
-            var line = CardText.Compact(issue, false, nested, group.IsNested(card + 1), width);
+            var fold = group.Folds.GetValueOrDefault(issue.Key);
+            var line = CardText.Compact(issue, false, nested, group.IsNested(card + 1), width, fold);
 
             return line.Length > 1 ? [line[1..]] : [];
         }

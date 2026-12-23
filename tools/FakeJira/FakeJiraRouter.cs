@@ -15,6 +15,7 @@ public sealed partial class FakeJiraRouter
     private const string SprintPrefix = "/rest/agile/1.0/sprint/";
     private const string BoardPrefix = "/rest/agile/1.0/board/";
     private const string BoardIssuesPath = "/rest/agile/1.0/board/4/issue";
+    private const string TeamBoardIssuesPath = "/rest/agile/1.0/board/3/issue";
     private const string StartAtName = "startAt";
     private const string OrderByName = "orderBy";
     private const string NewestFirstOrder = "-created";
@@ -208,7 +209,7 @@ public sealed partial class FakeJiraRouter
 
         if (method == Get && path == BoardIssuesPath)
         {
-            return _writes.Ranked(BoardIssues(query));
+            return _writes.Ranked(WithSubtasks(BoardIssues(query)));
         }
 
         if (method == Get && _options.GeneratedIssues > 0 && TryGeneratedIssue(path, query) is { } generated)
@@ -224,6 +225,11 @@ public sealed partial class FakeJiraRouter
         if (method == Get && _routes.TryGetValue(path, out var fixture))
         {
             var reply = new FakeReply(200, ReadFixture(fixture));
+
+            if (path == TeamBoardIssuesPath)
+            {
+                return _writes.Ranked(FakeSubtaskStubs.AddTo(reply, [reply.Body]));
+            }
 
             if (path.EndsWith($"/{CommentPart}", StringComparison.Ordinal) && IsNewestFirst(query))
             {
@@ -244,6 +250,11 @@ public sealed partial class FakeJiraRouter
         }
 
         return new FakeReply(404, ReadFixture(NotFoundFixture));
+    }
+
+    private FakeReply WithSubtasks(FakeReply reply)
+    {
+        return FakeSubtaskStubs.AddTo(reply, _boardIssuePages.Select(ReadFixture));
     }
 
     /// <summary>

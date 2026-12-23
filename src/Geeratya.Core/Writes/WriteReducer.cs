@@ -236,7 +236,7 @@ public static partial class WriteReducer
                 {
                     if (wanted.Contains(stub.Key) && !found.ContainsKey(stub.Key))
                     {
-                        found[stub.Key] = BoardColumns.Listed(row, stub);
+                        found[stub.Key] = ColumnFolding.Listed(row, stub);
                     }
                 }
             }

@@ -56,6 +56,25 @@ public sealed class FakeJiraServerTests : IDisposable
         Assert.Contains(expected, body, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("/rest/agile/1.0/board/3/issue", "GTM-6", "GTM-8")]
+    [InlineData("/rest/agile/1.0/board/4/issue", "GCM-10", "GCM-19")]
+    public async Task GivenBoardIssues_WhenRequested_ThenParentsListTheirSubtasks(
+        string path,
+        string parent,
+        string subtask)
+    {
+        var baseUrl = StartServer(0, 0, 0);
+
+        using var reply = JsonDocument.Parse(await _client.GetStringAsync($"{baseUrl}{path}"));
+        var issue = reply.RootElement.GetProperty("issues").EnumerateArray()
+            .Single(each => each.GetProperty("key").GetString() == parent);
+        var keys = issue.GetProperty("fields").GetProperty("subtasks").EnumerateArray()
+            .Select(each => each.GetProperty("key").GetString());
+
+        Assert.Contains(subtask, keys);
+    }
+
     [Fact]
     public async Task GivenUnknownFilterId_WhenRequested_ThenRecordedNotAvailableReplyWith404()
     {

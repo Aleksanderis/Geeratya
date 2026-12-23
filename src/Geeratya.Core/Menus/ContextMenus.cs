@@ -112,7 +112,7 @@ public static class ContextMenus
     {
         return tab.Definition.Layout == ViewLayout.Columns
             && ColumnsNavigation.SelectedIssue(tab) is { } card
-            && (card.IsListed || card.Subtasks.Count > 0);
+            && (card.Subtasks.Count > 0 || SubtaskFolds.CardOf(tab, card) is not null);
     }
 
     private static void AddDetailActions(AppState state, TabState tab, List<string> actions)

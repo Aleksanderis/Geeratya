@@ -24,7 +24,7 @@ public class SubtaskAssigneeReducerTests
 
         var next = SubtaskAssigneeReducer.Loaded(state, loaded);
         var parent = next.Session.Tabs[0].Rows[0];
-        var listed = parent.Subtasks.Select(stub => BoardColumns.Listed(parent, stub)).ToArray();
+        var listed = parent.Subtasks.Select(stub => ColumnFolding.Listed(parent, stub)).ToArray();
 
         Assert.Equal(jane, listed[0].Assignee);
         Assert.True(listed[0].AssigneeLoaded);
@@ -39,7 +39,7 @@ public class SubtaskAssigneeReducerTests
 
         var parent = SubtaskAssigneeReducer.Loaded(Start(), loaded).Session.Tabs[0].Rows[0];
 
-        Assert.False(BoardColumns.Listed(parent, parent.Subtasks[1]).AssigneeLoaded);
+        Assert.False(ColumnFolding.Listed(parent, parent.Subtasks[1]).AssigneeLoaded);
     }
 
     [Fact]

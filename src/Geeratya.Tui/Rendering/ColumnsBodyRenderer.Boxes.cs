@@ -177,10 +177,4 @@ public sealed partial class ColumnsBodyRenderer
         var text = CardText.Shorten($"{fill}{Blank}{ParentMark} {parent.Key}{summary}", room - 2);
 
         return $"{text}{Blank}";
-    }
-
-    private static string CompactLine(IssueSummary issue, bool marked, bool nested, bool more, int width)
-    {
-        return CardText.Compact(issue, marked, nested, more, width - RowMenuRoom.InCard(width));
-    }
-}
+    }}

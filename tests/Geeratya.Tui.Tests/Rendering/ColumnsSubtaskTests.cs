@@ -316,7 +316,7 @@ public class ColumnsSubtaskTests
         var lane = tab with { Swimlane = SwimlaneKind.Assignee, ExpandedSubtasks = ["GCM-10"] };
         var rows = tab.Rows.Where(row => row.Key != "GCM-18").Select(row => row).ToList();
 
-        var columns = BoardColumns.Visible(tab.Board, rows, lane.ExpandedSubtasks, tab.Rows);
+        var columns = BoardColumns.Visible(tab.Board, rows, lane.ExpandedSubtasks, new SourceKeys(tab.Rows));
 
         Assert.DoesNotContain(columns.SelectMany(column => column.Rows), row => row.IsListed && row.Key == "GCM-18");
     }

@@ -20,6 +20,7 @@ public sealed class ColumnsMemo
     private BacklogEntry? _backlog;
     private RowFlagsEntry? _flags;
     private KeyIndexEntry? _keyIndex;
+    private SourceKeys? _sourceKeys;
 
     /// <summary>The columns for these inputs, built by <paramref name="build"/> only when they differ from the last call.</summary>
     internal IReadOnlyList<BoardColumnGroup> Get(TabState tab, Func<TabState, IReadOnlyList<BoardColumnGroup>> build)
@@ -221,6 +222,17 @@ public sealed class ColumnsMemo
         }
 
         return last.Indexes.GetValueOrDefault(key, -1);
+    }
+
+    /// <summary>The keys of the tab's rows, one set per row list (#1172).</summary>
+    internal SourceKeys GetSourceKeys(TabState tab)
+    {
+        if (_sourceKeys is null || !ReferenceEquals(_sourceKeys.Rows, tab.Rows))
+        {
+            _sourceKeys = new SourceKeys(tab.Rows);
+        }
+
+        return _sourceKeys;
     }
 
     /// <summary>The memo is a cache, not state: two tabs that differ only in it are equal.</summary>

@@ -16,7 +16,6 @@ public sealed partial class ColumnsBodyRenderer
         int length,
         int row,
         HashSet<string> marks,
-        HashSet<string> expanded,
         FlashCards? flash)
     {
         var position = 0;
@@ -39,7 +38,6 @@ public sealed partial class ColumnsBodyRenderer
             drawing.Compact,
             length,
             marks,
-            expanded,
             flash);
 
         return spans;
@@ -55,7 +53,6 @@ public sealed partial class ColumnsBodyRenderer
         bool compact,
         int inner,
         HashSet<string> marks,
-        HashSet<string> expanded,
         FlashCards? flash)
     {
         if (group.Rows.Count == 0)
@@ -80,7 +77,7 @@ public sealed partial class ColumnsBodyRenderer
         var selected = column == cursor.Column && card == cursor.Cards[column];
         var issue = group.Rows[card];
         var marked = marks.Contains(issue.Key);
-        var open = issue.Subtasks.Count > 0 && expanded.Contains(issue.Key);
+        var fold = group.Folds.GetValueOrDefault(issue.Key);
 
         if (compact)
         {
@@ -97,7 +94,9 @@ public sealed partial class ColumnsBodyRenderer
         var nextSelected = column == cursor.Column && card + 1 == cursor.Cards[column] && group.IsNested(card + 1);
         var first = spans.Count;
 
-        AddBoxRow(spans, issue, line, part, new CardState(selected, nextSelected, marked, open, IsOneSummaryRow(found)), inner);
+        var state = new CardState(selected, nextSelected, marked, fold?.Open, IsOneSummaryRow(found));
+
+        AddBoxRow(spans, issue, line, part, state, inner);
 
         if (selected)
         {
@@ -167,7 +166,9 @@ public sealed partial class ColumnsBodyRenderer
     {
         var nested = group.IsNested(card);
         var more = group.IsNested(card + 1);
-        var line = TextWidth.Pad(CompactLine(issue, marked, nested, more, inner), inner);
+        var fold = group.Folds.GetValueOrDefault(issue.Key);
+        var width = inner - RowMenuRoom.InCard(inner);
+        var line = TextWidth.Pad(CardText.Compact(issue, marked, nested, more, width, fold), inner);
         var at = nested ? 2 : 1;
         var ground = selected ? SpanGround.Selection : SpanGround.Page;
 
