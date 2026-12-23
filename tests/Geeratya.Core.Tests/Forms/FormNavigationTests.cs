@@ -55,6 +55,48 @@ public class FormNavigationTests
         Assert.Equal(1, form.Focus);
     }
 
+    [Theory]
+    [InlineData("Ctrl-j")]
+    [InlineData("Ctrl-Down")]
+    [InlineData("Ctrl-k")]
+    [InlineData("Ctrl-Up")]
+    public void GivenEditing_WhenAFieldChordIsPressed_ThenTheOtherFieldIsEditedAndNothingIsTyped(string key)
+    {
+        var editing = Press(Loaded(), "Enter").State;
+
+        var form = Form(Press(editing, key).State);
+
+        Assert.Equal(1, form.Focus);
+        Assert.False(form.Navigating);
+        Assert.Equal(["Fix it", "Fix it"], form.Fields.Select(static field => field.Value.Text));
+    }
+
+    [Theory]
+    [InlineData("Ctrl-j")]
+    [InlineData("Ctrl-Up")]
+    public void GivenEditingAChoiceFieldWithItsList_WhenAFieldChordIsPressed_ThenTheListKeepsTheFocus(string key)
+    {
+        var editing = Press(Loaded(FormFieldKind.Select), "Enter").State;
+
+        var form = Form(Press(editing, key).State);
+
+        Assert.Equal(0, form.Focus);
+        Assert.NotNull(form.Suggest);
+    }
+
+    [Theory]
+    [InlineData("Ctrl-j", 1)]
+    [InlineData("Ctrl-Down", 1)]
+    [InlineData("Down", 0)]
+    public void GivenEditingAParagraph_WhenARowKeyIsPressed_ThenOnlyTheChordsLeaveTheField(string key, int focus)
+    {
+        var editing = Press(Loaded(FormFieldKind.Paragraph), "Enter").State;
+
+        var form = Form(Press(editing, key).State);
+
+        Assert.Equal(focus, form.Focus);
+    }
+
     [Fact]
     public void GivenNavigating_WhenAPrintableKeyIsPressed_ThenTheFieldIsNotChanged()
     {
@@ -183,9 +225,11 @@ public class FormNavigationTests
     {
         var opened = Palette(Tabbed(), "labels").State;
         var tab = opened.Session.Tabs[0];
-        var one = first == FormFieldKind.Select
-            ? FormField.Create("priority", "Priority", first, false, _options)
-            : FormField.Create("summary", "Summary", FormFieldKind.Text, false, []).WithInitial(FormValue.OfText("Fix it"));
+        var one = first switch
+        {
+            FormFieldKind.Select => FormField.Create("priority", "Priority", first, false, _options),
+            _ => FormField.Create("summary", "Summary", first, false, []).WithInitial(FormValue.OfText("Fix it")),
+        };
         var two = FormField.Create("labelsText", "Other", FormFieldKind.Text, false, []).WithInitial(FormValue.OfText("Fix it"));
 
         return NavigableFormState.Apply(

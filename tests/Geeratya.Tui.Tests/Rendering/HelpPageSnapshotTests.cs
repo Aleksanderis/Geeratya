@@ -82,7 +82,7 @@ public class HelpPageSnapshotTests
 
         var lines = FrameBuilder.Build(state, 80, 24, _keymap);
 
-        Assert.Contains(lines, line => line.Contains("╭─ Help  / mo_"));
+        Assert.Contains(lines, line => line.Contains("╭─ Help  / mo ─"));
     }
 
     [Fact]

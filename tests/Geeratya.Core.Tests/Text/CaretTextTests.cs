@@ -67,10 +67,10 @@ public sealed class CaretTextTests
     }
 
     [Fact]
-    public void GivenAPlainStringSurface_WhenMarkingTheCaret_ThenItIsAnUnderscoreAtTheEndAndABarInside()
+    public void GivenAPlainStringSurface_WhenCutting_ThenTheTextHasNoMarkAndTheCaretColumnIsGiven()
     {
-        Assert.Equal("abc_", CaretText.Marked(TextBuffer.Of("abc"), 20));
-        Assert.Equal("ab|c", CaretText.Marked(TextBuffer.FromBack("abc", 1), 20));
+        Assert.Equal(("abc", 3), CaretText.Plain(TextBuffer.Of("abc"), 20));
+        Assert.Equal(("abc", 2), CaretText.Plain(TextBuffer.FromBack("abc", 1), 20));
     }
 
     [Fact]
@@ -90,15 +90,17 @@ public sealed class CaretTextTests
     }
 
     [Fact]
-    public void GivenASelection_WhenBuildingSpans_ThenTheSelectedTextIsInTheSelectionRoleAndTheCaretCellKeepsItsOwn()
+    public void GivenASelection_WhenBuildingSpans_ThenTheSelectedTextIsInTheSelectionRoleWithTheCaretMarkedAfterIt()
     {
         var buffer = TextBuffer.Of("alpha beta").Apply(EditorOperation.SelectWordLeft);
 
         var spans = CaretText.Spans(buffer, 40);
 
         Assert.Equal("alpha beta", string.Concat(spans.Select(static span => span.Text)));
-        Assert.Equal("b", Assert.Single(spans, static span => span.Role == TextRole.EditCaret).Text);
-        Assert.Equal("eta", string.Concat(spans.Where(static span => span.Role == CaretText.SelectedRole).Select(static span => span.Text)));
+        var caret = Assert.Single(spans, static span => span.Caret);
+        Assert.Equal("b", caret.Text);
+        Assert.Equal(CaretText.SelectedRole, caret.Role);
+        Assert.Equal("beta", string.Concat(spans.Where(static span => span.Role == CaretText.SelectedRole).Select(static span => span.Text)));
     }
 
     [Fact]
@@ -134,15 +136,15 @@ public sealed class CaretTextTests
     }
 
     [Fact]
-    public void GivenCellsAndASelection_WhenOverCells_ThenSelectedCellsAreMarkedAndTheCaretCellIsNot()
+    public void GivenCellsAndASelection_WhenOverCells_ThenTheCaretOnASelectedCellKeepsTheSelectionLook()
     {
         var cells = EditorLayout.RowCells("abcd", new EditorRow(0, 4)).ToList();
 
         var spans = CaretText.OverCells(cells, 1, 1, 3);
 
         Assert.Equal("abcd", string.Concat(spans.Select(static span => span.Text)));
-        Assert.Equal("b", Assert.Single(spans, static span => span.Role == TextRole.EditCaret).Text);
-        Assert.Equal("c", SelectedOf(spans));
+        Assert.Equal("b", Assert.Single(spans, static span => span.Caret).Text);
+        Assert.Equal("bc", SelectedOf(spans));
     }
 
     [Fact]

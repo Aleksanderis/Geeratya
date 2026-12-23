@@ -86,7 +86,7 @@ public static class HelpOverlay
             .ToList();
         var page = wrapped.Take(rows).ToList();
         var total = state.HelpScroll + wrapped.Count;
-        var box = new List<StyledLine> { OverlayBox.Top(boxWidth, TitleText(state, boxWidth)) };
+        var box = new List<StyledLine> { TitleEdge(state, boxWidth) };
 
         for (var row = 0; row < rows; row++)
         {
@@ -137,6 +137,28 @@ public static class HelpOverlay
         return DialogFooter.Fitted(SurfaceHints.Help(keymap, withPages, filtering), width);
     }
 
+    // The top edge; while the filter is typed its caret is marked inside the title chip.
+    private static StyledLine TitleEdge(AppState state, int boxWidth)
+    {
+        var edge = OverlayBox.Top(boxWidth, TitleText(state, boxWidth));
+
+        if (!state.HelpFiltering)
+        {
+            return edge;
+        }
+
+        var filter = TextBuffer.FromBack(state.HelpFilter, state.HelpFilterBack);
+        // The corner, one rule and the space the chip starts with.
+        var column = 3 + TextWidth.Of($"{Title}  {FilterPrefix}") + CaretText.Plain(filter, FilterRoom(boxWidth)).Column;
+
+        return StyledLines.MarkCaret(edge, column);
+    }
+
+    private static int FilterRoom(int boxWidth)
+    {
+        return Math.Max(1, boxWidth - 8 - Title.Length - FilterPrefix.Length);
+    }
+
     private static string TitleText(AppState state, int boxWidth)
     {
         if (state.HelpFilter.Length == 0 && !state.HelpFiltering)
@@ -144,7 +166,7 @@ public static class HelpOverlay
             return Title;
         }
 
-        var room = Math.Max(1, boxWidth - 8 - Title.Length - FilterPrefix.Length);
+        var room = FilterRoom(boxWidth);
         var filter = TextBuffer.FromBack(state.HelpFilter, state.HelpFilterBack);
 
         if (!state.HelpFiltering)
@@ -154,7 +176,7 @@ public static class HelpOverlay
             return $"{Title}  {FilterPrefix}{window.Before}{window.After}";
         }
 
-        return $"{Title}  {FilterPrefix}{CaretText.Marked(filter, room)}";
+        return $"{Title}  {FilterPrefix}{CaretText.Plain(filter, room).Text}";
     }
 
     private static StyledLine MenuRow(IReadOnlyList<string> names, int index, int current, int cells)

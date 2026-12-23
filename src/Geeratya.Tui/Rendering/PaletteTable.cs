@@ -166,11 +166,6 @@ public static class PaletteTable
         [PaletteRole.UnassignedChip] = new(ThemeColor.Muted, ThemeColor.BaseBackground, RoleStyle.None),
         [PaletteRole.ValueBlock] = new(ThemeColor.BaseForeground, ThemeColor.Selection, RoleStyle.None),
         [PaletteRole.SelectionBar] = new(ThemeColor.Accent, ThemeColor.BaseBackground, RoleStyle.Bold),
-        [PaletteRole.EditCaret] = new(
-            ThemeColor.BaseBackground,
-            ThemeColor.BaseForeground,
-            RoleStyle.Bold | RoleStyle.Reverse,
-            RoleGround.Chip),
         [PaletteRole.Range] = new(
             ThemeColor.BaseForeground,
             ThemeColor.Selection,
@@ -261,7 +256,7 @@ public static class PaletteTable
         [TextRole.UnassignedChip] = PaletteRole.UnassignedChip,
         [TextRole.ValueBlock] = PaletteRole.ValueBlock,
         [TextRole.SelectionBar] = PaletteRole.SelectionBar,
-        [TextRole.EditCaret] = PaletteRole.EditCaret,
+        [TextRole.EditCaret] = PaletteRole.Body,
     };
 
     public static IReadOnlyList<PaletteRole> Roles { get; } = Enum.GetValues<PaletteRole>();
@@ -426,12 +421,6 @@ public static class PaletteTable
 
         if (spec.Ground == RoleGround.Chip)
         {
-            // The caret is a block in the text colour: white on a dark terminal, black on a light one.
-            if (spec.Background == ThemeColor.BaseForeground)
-            {
-                return variant == ThemeVariant.Light ? Ansi16Color.Black : Ansi16Color.White;
-            }
-
             return theme.Ansi.TryGetValue(spec.Background, out var fill)
                 ? fill
                 : variant == ThemeVariant.Light ? LightDefault(spec.Background) : DarkDefault(spec.Background);

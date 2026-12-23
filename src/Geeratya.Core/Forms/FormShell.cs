@@ -36,6 +36,15 @@ public static class FormShell
     }
 
     /// <summary>
+    /// Ctrl-j, Ctrl-k and their arrows: bound like the row keys of a list, they step the fields of a form when no list
+    /// is open, also in a paragraph, where the other row keys move between its lines.
+    /// </summary>
+    public static bool IsFieldChord(string key)
+    {
+        return key is "Ctrl-j" or "Ctrl-k" or "Ctrl-Down" or "Ctrl-Up";
+    }
+
+    /// <summary>
     /// The form has exactly one editable field: taking a row of a picked field with Enter saves it (a Details
     /// dropdown, the labels form, the assign form), while Tab only takes it.
     /// </summary>

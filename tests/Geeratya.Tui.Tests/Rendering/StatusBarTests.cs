@@ -247,7 +247,7 @@ public class StatusBarTests
 
         var line = StatusBar.Render(state, 120, _keymap);
 
-        Assert.Contains("INSERT  [4/4] API token (hidden): ***_", line);
+        Assert.Contains("INSERT  [4/4] API token (hidden): *** ", line);
         Assert.DoesNotContain("abc", line);
         Assert.Contains("Ctrl-s save", line);
         Assert.DoesNotContain("Enter next", line);
@@ -274,7 +274,7 @@ public class StatusBarTests
         var line = StatusBar.Render(state, width, _keymap);
 
         Assert.Equal(width, TextWidth.Of(line));
-        Assert.Contains("*_", line.TrimEnd());
+        Assert.Contains("***", line);
     }
 
     [Fact]
@@ -285,7 +285,7 @@ public class StatusBarTests
 
         var line = StatusBar.Render(state, 40, _keymap);
 
-        Assert.Contains("atlassian.net_", line);
+        Assert.Contains("atlassian.net", line);
         Assert.DoesNotContain("https://", line);
     }
 

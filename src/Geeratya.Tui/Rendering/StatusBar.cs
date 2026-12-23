@@ -145,15 +145,15 @@ public static partial class StatusBar
             spans.Add(new StyledSpan(shown.TrimEnd(), MessageRole(state, width, clock)));
         }
 
-        if (hints.Count == 0 || gap < HintGap.Length)
+        if (hints.Count > 0 && gap >= HintGap.Length)
         {
-            return StyledLines.Fit(new StyledLine(spans), width, TextRole.BarText);
+            spans.Add(new StyledSpan(new string(' ', gap), TextRole.BarText));
+            spans.AddRange(HintBar.Spans(hints));
         }
 
-        spans.Add(new StyledSpan(new string(' ', gap), TextRole.BarText));
-        spans.AddRange(HintBar.Spans(hints));
+        var line = StyledLines.Fit(new StyledLine(spans), width, TextRole.BarText);
 
-        return StyledLines.Fit(new StyledLine(spans), width, TextRole.BarText);
+        return CaretColumn(state, width, confirmDialogShown) is { } column ? StyledLines.MarkCaret(line, column) : line;
     }
 
     private static string Left(AppState state, string text)

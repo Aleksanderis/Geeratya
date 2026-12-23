@@ -169,7 +169,7 @@ public class TextSelectionContractTests
 
     [Theory]
     [MemberData(nameof(Surfaces))]
-    public void GivenASelection_WhenDrawn_ThenItIsInTheSelectionRoleAndTheCaretCellCoversItsMovingEnd(string surface)
+    public void GivenASelection_WhenDrawn_ThenItIsInTheSelectionRoleAndTheCaretMarksItsMovingEnd(string surface)
     {
         var state = Keys(Open(surface), [.. Type(Words), "Left", "Left", "Ctrl-Shift-Left"]);
 
@@ -177,8 +177,8 @@ public class TextSelectionContractTests
 
         var selected = spans.Where(static span => span.Role == CaretText.SelectedRole);
 
-        Assert.Equal("am", string.Concat(selected.Select(static span => span.Text)));
-        Assert.Equal("g", Assert.Single(spans, static span => span.Role == TextRole.EditCaret).Text);
+        Assert.Equal("gam", string.Concat(selected.Select(static span => span.Text)));
+        Assert.Equal("g", Assert.Single(spans, static span => span.Caret).Text);
     }
 
     [Theory]

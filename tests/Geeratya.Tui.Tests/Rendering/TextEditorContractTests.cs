@@ -37,7 +37,7 @@ public class TextEditorContractTests
 
     /// <summary>
     /// The surfaces that draw a caret cell; the Help filter and the row-jump prompt live in a title and the status
-    /// bar, which are one string each (<see cref="CaretText.Marked"/>).
+    /// bar, which are one string each (<see cref="CaretText.Plain"/>).
     /// </summary>
     public static TheoryData<string> DrawnSurfaces()
     {

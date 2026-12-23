@@ -559,6 +559,35 @@ public class ProfileEditTests
         Assert.Equal(0, state.Form!.Back);
     }
 
+    [Theory]
+    [InlineData("Ctrl-j", ProfileFormField.SiteUrl)]
+    [InlineData("Ctrl-Down", ProfileFormField.SiteUrl)]
+    [InlineData("Ctrl-k", ProfileFormField.Token)]
+    [InlineData("Ctrl-Up", ProfileFormField.Token)]
+    public void GivenTheProfileFormFromTheList_WhenAFieldChordIsPressedWhileEditing_ThenTheFocusSteps(
+        string key,
+        ProfileFormField expected)
+    {
+        var form = Press(Palette(WithProfiles(_work), "profile list").State, "Ctrl-a").State;
+
+        var moved = Press(form, key).State;
+
+        Assert.Equal(expected, moved.Form!.Field);
+        Assert.False(moved.Form.Navigating);
+        Assert.Equal(string.Empty, moved.Form.Name);
+    }
+
+    [Fact]
+    public void GivenTheProfileFormNavigating_WhenCtrlDownIsPressed_ThenTheNextFieldIsFocused()
+    {
+        var navigating = Press(Palette(WithProfiles(_work), "profile add").State, "Esc").State;
+
+        var moved = Press(navigating, "Ctrl-Down").State;
+
+        Assert.Equal(ProfileFormField.SiteUrl, moved.Form!.Field);
+        Assert.True(moved.Form.Navigating);
+    }
+
     private ReduceResult Press(AppState state, string key)
     {
         return _reducer.Reduce(state, new KeyPressed(key));

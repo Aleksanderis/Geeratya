@@ -117,6 +117,8 @@ public static partial class FormReducer
             ActionIds.FormNext => Enter(state, tab, form, at),
             ActionIds.FormBackspace => Edited(Edit(state, tab, form, FormEditor.Backspace), tab.Id),
             ActionIds.EditorCopy or ActionIds.EditorCut => CopySelection(state, tab, form, action == ActionIds.EditorCut),
+            ActionIds.PickerPrevious or ActionIds.PickerNext when FormShell.IsFieldChord(key)
+                => Result(Replace(state, tab, form with { Focus = Step(form, LinesOf(action, state)) })),
             ActionIds.PickerPrevious or ActionIds.PickerNext or ActionIds.EditorPageUp or ActionIds.EditorPageDown
                 when InParagraph(form)
                 => Result(Edit(state, tab, form, field => FormEditor.MoveLines(field, LinesOf(action, state)))),
@@ -126,7 +128,9 @@ public static partial class FormReducer
             _ => Result(state),
         };
 
-        return Choosing(LeavesField(action) ? Unsuggested(result, tab.Id) : result, tab.Id);
+        var left = LeavesField(action) || (FormShell.IsFieldChord(key) && !ReferenceEquals(result.State, state));
+
+        return Choosing(left ? Unsuggested(result, tab.Id) : result, tab.Id);
     }
 
     // A select key in a field that does not select (a typed entry, a picker, up and down in a single line) is the
@@ -207,8 +211,10 @@ public static partial class FormReducer
         }
 
         // Pane focus first (decision 2026-11-04, "pane keys in forms"): with panes on the tab, Ctrl-h/j/k/l move
-        // between panes; without them the keys keep their old meaning below (Ctrl-j/k step the field).
-        if (PaneActions.Apply(state, motion) is { } focused)
+        // between panes. In a form of several fields Ctrl-j/k step the field instead (#1168).
+        var stepsFields = action is ActionIds.PickerNext or ActionIds.PickerPrevious && !FormShell.HasOneField(form);
+
+        if (!stepsFields && PaneActions.Apply(state, motion) is { } focused)
         {
             return Result(focused);
         }

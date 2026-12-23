@@ -143,12 +143,14 @@ public class PaneKeyTests
     }
 
     [Fact]
-    public void GivenANavigatingFormWithPanes_WhenCtrlJIsPressed_ThenPaneFocusMovesInsteadOfTheField()
+    public void GivenANavigatingFormOfSeveralFieldsWithPanes_WhenCtrlJIsPressed_ThenTheFieldStepsNotThePane()
     {
-        var moved = Press(WithForm(WithPanes()), "Ctrl-j");
+        var before = WithForm(WithPanes());
 
-        Assert.Equal("description", Panes(moved).Focused);
-        Assert.Equal(0, moved.Session.Tabs[0].Form!.Focus);
+        var moved = Press(before, "Ctrl-j");
+
+        Assert.Equal(Panes(before).Focused, Panes(moved).Focused);
+        Assert.Equal(1, moved.Session.Tabs[0].Form!.Focus);
     }
 
     [Fact]

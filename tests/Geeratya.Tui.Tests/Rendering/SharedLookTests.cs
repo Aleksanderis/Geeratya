@@ -3,8 +3,6 @@ using Geeratya.Core.Keymap;
 using Geeratya.Core.State;
 using Geeratya.Core.Text;
 using Geeratya.Tui.Rendering;
-using Geeratya.Platform.Terminal;
-using Geeratya.Tui.Rendering.Themes;
 
 namespace Geeratya.Tui.Tests.Rendering;
 
@@ -68,18 +66,6 @@ public class SharedLookTests
         Assert.Single(body, static line => line.PlainText.Contains("╭─ Labels", StringComparison.Ordinal)
             && line.Spans.Any(static span => IsFocusCorner(span)));
         Assert.Single(body, static line => line.Spans.Any(static span => IsFocusedLabel(span)));
-    }
-
-    [Theory]
-    [InlineData("nord", Ansi16Color.White)]
-    [InlineData("catppuccin-latte", Ansi16Color.Black)]
-    public void GivenSixteenColours_WhenResolvingTheCaret_ThenItIsABlockInTheTextGround(string name, Ansi16Color fill)
-    {
-        var theme = BuiltInThemes.Find(name)!.Theme!;
-        var caret = Palette.Resolve(theme, ColorSupport.Basic16, PaletteRole.EditCaret);
-
-        Assert.Equal(fill, caret.Background16);
-        Assert.NotEqual(caret.Foreground16, caret.Background16);
     }
 
     private static bool IsFocusCorner(StyledSpan span)

@@ -155,6 +155,7 @@ public sealed partial class ShellHost : ICommandSink, IDisposable
             _tickTimer = TimeProvider.System.CreateTimer(PostTick, null, _tickInterval, _tickInterval);
 
             StartShutdownGuards();
+            ScheduleCaret();
             RunLoop(screen);
         }
         finally
@@ -166,6 +167,7 @@ public sealed partial class ShellHost : ICommandSink, IDisposable
             _ = _shutdown.CancelAsync();
             StopShutdownGuards();
             _uiThread.Detach();
+            HideCaret();
             _application?.Dispose();
         }
 
