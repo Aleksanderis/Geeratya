@@ -254,7 +254,7 @@ public class DetailSidebarTests
     public void GivenAClickOnASidebarField_WhenPlacingTheCursor_ThenTheSidebarTakesTheFocusOnThatField()
     {
         var state = Opened(120, bodyHeight: 28);
-        var box = DetailOverlayGeometry.Place(120, 28);
+        var box = DetailOverlayGeometry.Place(120, 28, false);
         var column = box.Left + DetailLayout.MainWidth(box.Width) + DetailLayout.SidebarGap + 3;
         var priorityRow = Top(state).Document!.Side!.Targets.ToList().FindIndex(
             target => target is { Kind: DetailTargetKind.Field, Value: DetailFieldIds.Priority });
@@ -269,7 +269,7 @@ public class DetailSidebarTests
     public void GivenAClickOnTheMainColumn_WhenTheSidebarHasTheFocus_ThenTheMainColumnTakesTheFocusBack()
     {
         var state = Press(Opened(120, bodyHeight: 28), "Ctrl-l").State;
-        var box = DetailOverlayGeometry.Place(120, 28);
+        var box = DetailOverlayGeometry.Place(120, 28, false);
 
         var placed = ViewReducer.PlaceCursor(state, new PointerPlaced(box.Left + 3, box.Top + 1, 120));
 

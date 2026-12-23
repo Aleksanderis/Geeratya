@@ -1,5 +1,6 @@
 using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
+using Geeratya.Core.Menus;
 using Geeratya.Core.Mouse;
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
@@ -26,10 +27,12 @@ public class DetailOverlayTests
     [InlineData(99, 24, 0, 0, 99, 24, true)]
     [InlineData(100, 24, 4, 2, 92, 20, false)]
     [InlineData(120, 34, 4, 2, 112, 30, false)]
-    [InlineData(200, 48, 4, 2, 192, 44, false)]
-    [InlineData(300, 90, 4, 2, 292, 86, false)]
+    [InlineData(180, 48, 4, 2, 172, 44, false)]
+    [InlineData(181, 48, 4, 2, 172, 44, false)]
+    [InlineData(200, 48, 14, 2, 172, 44, false)]
+    [InlineData(300, 90, 64, 2, 172, 86, false)]
     [InlineData(120, 9, 4, 2, 112, 5, false)]
-    public void GivenATerminal_WhenPlacing_ThenTheOverlayTakesTheSpaceWithASmallMarginAndFillsBelow100(
+    public void GivenATerminal_WhenPlacing_ThenTheOverlayIsCentredCappedAndFillsBelow100(
         int width,
         int bodyHeight,
         int left,
@@ -38,16 +41,85 @@ public class DetailOverlayTests
         int boxHeight,
         bool fills)
     {
-        var box = DetailOverlayGeometry.Place(width, bodyHeight);
+        var box = DetailOverlayGeometry.Place(width, bodyHeight, false);
 
         Assert.Equal(new DetailOverlayGeometry(left, top, boxWidth, boxHeight, fills), box);
-        Assert.Equal(width, box.Left + box.Width + (fills ? 0 : box.Left));
+        var rest = width - box.CardLeft - box.CardWidth;
+
+        Assert.InRange(rest - box.CardLeft, 0, 1);
+    }
+
+    [Theory]
+    [InlineData(99, 24, 0, 99, true)]
+    [InlineData(180, 48, 4, 172, false)]
+    [InlineData(200, 48, 4, 192, false)]
+    [InlineData(300, 90, 4, 292, false)]
+    public void GivenFullScreen_WhenPlacing_ThenTheOverlayTakesTheWidthLessTheMargin(
+        int width,
+        int bodyHeight,
+        int left,
+        int boxWidth,
+        bool fills)
+    {
+        var box = DetailOverlayGeometry.Place(width, bodyHeight, true);
+
+        Assert.Equal((left, boxWidth, fills), (box.Left, box.Width, box.Fills));
+        Assert.Equal(DetailOverlayGeometry.Place(width, bodyHeight, false).Height, box.Height);
+    }
+
+    [Fact]
+    public void GivenAnOpenIssueOnAWideTerminal_WhenSpaceShiftZIsPressed_ThenTheDocumentTakesTheWholeWidthAndBack()
+    {
+        var state = Open(_reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State);
+
+        var full = Press(state, "Space", "Z");
+        var back = Press(full, "Space", "Z");
+
+        Assert.False(state.PopupFullScreen);
+        Assert.Equal(172, Active(state).Detail[^1].Document!.Width);
+        Assert.True(full.PopupFullScreen);
+        Assert.Equal(192, Active(full).Detail[^1].Document!.Width);
+        Assert.False(back.PopupFullScreen);
+        Assert.Equal(172, Active(back).Detail[^1].Document!.Width);
+    }
+
+    [Fact]
+    public void GivenNoOpenIssue_WhenSpaceShiftZIsPressed_ThenNothingChanges()
+    {
+        var state = _reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State;
+
+        Assert.False(Press(state, "Space", "Z").PopupFullScreen);
+    }
+
+    [Fact]
+    public void GivenTheCappedPopup_WhenClickingBesideItAndAgainInFullScreen_ThenOnlyTheCappedOneCloses()
+    {
+        var capped = Open(_reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State);
+        var full = Press(capped, "Space", "Z");
+
+        var beside = MouseResolver.Resolve(
+            MouseContext.From(capped, 200, 36, Header, _now), 6, Header + 5, MouseGesture.Click, _now);
+        var within = MouseResolver.Resolve(
+            MouseContext.From(full, 200, 36, Header, _now), 6, Header + 5, MouseGesture.Click, _now);
+
+        Assert.IsType<IssueDetailCloseRequested>(Assert.Single(beside));
+        Assert.IsType<PointerPlaced>(Assert.Single(within));
+    }
+
+    [Fact]
+    public void GivenAnOpenIssue_WhenTheMenuIsBuilt_ThenItOffersFullScreen()
+    {
+        var state = Open(_reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State);
+
+        var menu = ContextMenus.For(state)!;
+
+        Assert.Contains(menu.Items, item => item.Action == ActionIds.DetailFullScreen);
     }
 
     [Fact]
     public void GivenAnOverlay_WhenAskingForACell_ThenOnlyTheBoxContainsIt()
     {
-        var box = DetailOverlayGeometry.Place(120, 30);
+        var box = DetailOverlayGeometry.Place(120, 30, false);
 
         Assert.True(box.Contains(2, 1));
         Assert.True(box.Contains(117, 28));
@@ -87,7 +159,7 @@ public class DetailOverlayTests
         var wide = _reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State;
         var opened = Open(wide);
 
-        Assert.Equal(192, Active(opened).Detail[^1].Document!.Width);
+        Assert.Equal(172, Active(opened).Detail[^1].Document!.Width);
     }
 
     [Fact]
@@ -142,7 +214,7 @@ public class DetailOverlayTests
     public void GivenAClickInTheOverlay_WhenPlacingTheCursor_ThenTheRowIsCountedFromTheOverlayTop()
     {
         var state = Open(_reducer.Reduce(Start(), new ViewportChanged(30, 120, 33)).State);
-        var top = DetailOverlayGeometry.Place(120, 33).Top;
+        var top = DetailOverlayGeometry.Place(120, 33, false).Top;
 
         var document = Active(state).Detail[^1].Document!;
         var onEdge = _reducer.Reduce(state, new PointerPlaced(60, top, 120));
@@ -228,6 +300,16 @@ public class DetailOverlayTests
         var loaded = _reducer.Reduce(opened.State, new ViewPageLoaded(tab.Id, tab.RequestId, page, _now));
 
         return _reducer.Reduce(loaded.State, new KeyPressed("Enter")).State;
+    }
+
+    private AppState Press(AppState state, params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            state = _reducer.Reduce(state, new KeyPressed(key)).State;
+        }
+
+        return state;
     }
 
     private static AppState Start()

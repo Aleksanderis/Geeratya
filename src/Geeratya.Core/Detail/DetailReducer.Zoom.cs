@@ -36,6 +36,28 @@ internal static partial class DetailReducer
         return Reshow(state, tab, pane, true);
     }
 
+    /// <summary>
+    /// <c>detail.full-screen</c>: switches the popup between the capped width and the width of the terminal, and lays
+    /// out the open issues of every tab again. Nothing without an open issue.
+    /// </summary>
+    public static AppState ToggleFullScreen(AppState state)
+    {
+        var active = state.Session.Tabs.FirstOrDefault(tab => tab.Id == state.Session.Active);
+
+        if (active is not { Detail.Count: > 0 })
+        {
+            return state;
+        }
+
+        var toggled = state with { PopupFullScreen = !state.PopupFullScreen };
+        var columns = DetailSize.Columns(toggled);
+        var tabs = toggled.Session.Tabs
+            .Select(tab => Resized(tab, columns, DetailSize.ListRows(toggled, tab)))
+            .ToArray();
+
+        return toggled with { Session = toggled.Session with { Tabs = tabs } };
+    }
+
     /// <summary>Zooms the pane <paramref name="pane"/> (the Attachments row of the Details pane does).</summary>
     public static AppState ZoomPane(AppState state, TabState tab, string pane)
     {

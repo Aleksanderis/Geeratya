@@ -253,7 +253,7 @@ public static class FrameBuilder
         {
             // The pane of the detail draws its own editor (its text rows take the mouse); a form still loading shows
             // nothing yet.
-            DetailEditorRegions.Add(state, DetailOverlayGeometry.Place(width, height), regions);
+            DetailEditorRegions.Add(state, DetailOverlayGeometry.Place(width, height, state.PopupFullScreen), regions);
 
             return body;
         }
@@ -267,7 +267,9 @@ public static class FrameBuilder
         {
             var ascii = context.Glyphs == GlyphSet.Ascii;
 
-            return CreatePaneOverlay.Compose(body, form, context.Keymap, ascii, width, height, regions);
+            var full = state.PopupFullScreen;
+
+            return CreatePaneOverlay.Compose(body, form, context.Keymap, ascii, width, height, full, regions);
         }
 
         return FormOverlay.Compose(body, form, context.Keymap, width, height, regions);
@@ -282,7 +284,7 @@ public static class FrameBuilder
             return null;
         }
 
-        var box = DetailOverlayGeometry.Place(width, bodyHeight);
+        var box = DetailOverlayGeometry.Place(width, bodyHeight, state.PopupFullScreen);
         var tab = state.Session.Tabs.First(candidate => candidate.Id == state.Session.Active);
 
         if (tab.Detail[^1] is { Zoomed: null, SideCursor: null } && DetailLayout.HasSidebar(box.Width))

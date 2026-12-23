@@ -102,6 +102,7 @@ public sealed partial class AppReducer
             ActionIds.SelectionVisual => InNormal(
                 state,
                 () => DetailYank.ToggleVisual(state) ?? SelectionActions.ToggleVisual(state)),
+            ActionIds.DetailFullScreen => InNormal(state, () => Result(DetailReducer.ToggleFullScreen(state))),
             ActionIds.DetailYank => InNormal(
                 state,
                 () => DetailYank.Yank(state) ?? IssueYank.Copy(state, IssueYankForm.Key)),

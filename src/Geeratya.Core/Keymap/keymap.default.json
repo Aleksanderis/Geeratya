@@ -48,6 +48,7 @@
     { "mode": "normal", "keys": "Ctrl-w l", "action": "pane.focus-right" },
     { "mode": "normal", "keys": "Ctrl-w Right", "action": "pane.focus-right" },
     { "mode": "normal", "keys": "Space z", "action": "pane.zoom" },
+    { "mode": "normal", "keys": "Space Z", "action": "detail.full-screen" },
     { "mode": "normal", "keys": "Tab", "action": "tab.next" },
     { "mode": "normal", "keys": "g t", "action": "tab.next" },
     { "mode": "normal", "keys": "Shift-Tab", "action": "tab.previous" },
