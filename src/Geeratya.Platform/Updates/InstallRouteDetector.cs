@@ -82,12 +82,14 @@ public static class InstallRouteDetector
     private static string PackageText(string? osRelease)
     {
         var families = OsReleaseFamilies(osRelease);
-        var download = $"download the new package from {ReleasesPage} and";
 
+        // On Arch the package is the community's `geeratya-bin` in the AUR; we publish none.
         if (families.Contains("arch"))
         {
-            return $"{download} run `sudo pacman -U <file>.pkg.tar.zst` (or update `geeratya-bin` with an AUR helper)";
+            return "update with your AUR helper, for example `yay -Syu`";
         }
+
+        var download = $"download the new package from {ReleasesPage} and";
 
         if (families.Contains("debian") || families.Contains("ubuntu"))
         {

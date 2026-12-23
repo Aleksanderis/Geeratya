@@ -63,7 +63,8 @@ public class InstallRouteDetectorTests
 
     [Theory]
     [InlineData(DebianRelease, "sudo apt install")]
-    [InlineData(ArchRelease, "sudo pacman -U")]
+    [InlineData(ArchRelease, "for example `yay -Syu`")]
+    [InlineData("ID=endeavouros\nID_LIKE=arch\n", "for example `yay -Syu`")]
     [InlineData(FedoraRelease, "sudo dnf install")]
     [InlineData("ID=nixos\n", "your package manager")]
     [InlineData(null, "your package manager")]
