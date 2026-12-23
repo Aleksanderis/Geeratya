@@ -88,7 +88,7 @@ public static partial class ViewReducer
 
         if (tab.Detail.Count > 0)
         {
-            var box = DetailOverlayGeometry.Place(state.ViewportColumns, state.ViewportBodyHeight);
+            var box = DetailOverlayGeometry.Place(state.ViewportColumns, state.ViewportBodyHeight, state.PopupFullScreen);
             var placedLine = DetailReducer.PlaceCursor(state, tab, placed.Row - box.Top, placed.Column - box.Left);
 
             return placedLine is null ? null : new ReduceResult(placedLine, _noEffects);

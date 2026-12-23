@@ -335,7 +335,7 @@ public class IssueDetailRendererTests
     public void GivenTallTerminalAndShortIssue_WhenBuilding_ThenTheLastPaneClosesDirectlyUnderItsLastLine(
         int width, int height)
     {
-        var box = DetailOverlayGeometry.Place(width, FrameBuilder.BodyHeight(height));
+        var box = DetailOverlayGeometry.Place(width, FrameBuilder.BodyHeight(height), false);
         var sidebar = DetailLayout.HasSidebar(box.Width);
         var mainWidth = sidebar ? DetailLayout.MainWidth(box.Width) : box.Width;
         var body = Overlay(FrameBuilder.Build(LoadedShort(width, height), width, height, _keymap), width, height)
@@ -661,7 +661,7 @@ public class IssueDetailRendererTests
     // The rows of the detail overlay with the margin and the backdrop around it cut away.
     private static List<string> Overlay(IReadOnlyList<string> frame, int width, int height)
     {
-        var box = DetailOverlayGeometry.Place(width, FrameBuilder.BodyHeight(height));
+        var box = DetailOverlayGeometry.Place(width, FrameBuilder.BodyHeight(height), false);
 
         return
         [
@@ -812,7 +812,7 @@ public class IssueDetailRendererTests
     {
         var frame = FrameBuilder.BuildStyled(Loaded(120, 36), 120, 36, _keymap)!;
         var marker = Assert.IsType<OverlayRegion>(frame.RowMenuMarker);
-        var box = DetailOverlayGeometry.Place(120, FrameBuilder.BodyHeight(36));
+        var box = DetailOverlayGeometry.Place(120, FrameBuilder.BodyHeight(36), false);
         var line = frame.Body[marker.Top - FrameBuilder.HeaderRows].PlainText;
 
         Assert.True(marker.Left + marker.Width < box.Left + box.Width);

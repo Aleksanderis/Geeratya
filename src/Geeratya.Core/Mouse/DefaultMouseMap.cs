@@ -147,6 +147,7 @@ public static class DefaultMouseMap
         ContextMenuRow(ActionIds.CommentReply),
         ContextMenuRow(ActionIds.CommentDelete),
         ContextMenuRow(ActionIds.CommentOrder),
+        ContextMenuRow(ActionIds.DetailFullScreen),
         ContextMenuRow(ActionIds.TabClose, 'V'),
         ContextMenuRow(ActionIds.TabRename, 'V'),
         ContextMenuRow(ActionIds.TabPrevious, 'V'),

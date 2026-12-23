@@ -162,6 +162,7 @@ A test parses this table and checks it against `DefaultMouseMap`; two more check
 | ContextMenu | Click | `comment.reply` | M | Item of the right-click menu on a comment: same as its key (#905) |
 | ContextMenu | Click | `comment.delete` | M | Item of the right-click menu on a list row, card or line of an opened issue: same as its key |
 | ContextMenu | Click | `comment.order` | M | Item of the right-click menu on a line of an opened issue: flips the comments between oldest first and newest first, same as `<space>mo` |
+| ContextMenu | Click | `detail.full-screen` | M | Item of the right-click menu on a line of an opened issue: switches the popup between the capped width and the full terminal, same as `<space>Z` |
 | ContextMenu | Click | `tab.close` | V | Item of the menu of the tab and the view (right-click on a tab or the status line, `<space>A`): same as its key |
 | ContextMenu | Click | `tab.rename` | V | Item of the same menu: opens the command line with `tab rename <current name>` typed, like `Ctrl-w r` |
 | ContextMenu | Click | `tab.previous` | V | Item of the menu of the tab and the view (right-click on a tab or the status line, `<space>A`): same as its key |

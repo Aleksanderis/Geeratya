@@ -17,6 +17,7 @@
 │           │               │   Ctrl-k/↑   Focus upper pane  (Ctrl-w k/↑)                                  │           │
 │           │               │   Ctrl-l/→   Focus right pane  (Ctrl-w l/→)                                  │           │
 │           │               │   <space>z   Zoom pane                                                       │           │
+│           │               │   <space>Z   Toggle full screen                                              │           │
 │           │               │   i          Edit in place                                                   │           │
 │           │               │   y          Copy selection                                                  │           │
 │           │               │   <space>j   Jump to row                                                     │           │

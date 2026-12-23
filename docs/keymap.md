@@ -54,6 +54,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Ctrl-w l` | Focus right pane | `pane.focus-right` | everyday |
 | `Ctrl-w <Right>` | Focus right pane | `pane.focus-right` | everyday |
 | `<space>z` | Zoom pane | `pane.zoom` | everyday |
+| `<space>Z` | Toggle full screen | `detail.full-screen` | everyday |
 | `Tab` | Next tab | `tab.next` | everyday |
 | `gt` | Next tab | `tab.next` | everyday |
 | `Shift-Tab` | Previous tab | `tab.previous` | everyday |

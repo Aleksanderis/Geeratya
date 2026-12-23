@@ -93,7 +93,7 @@ Lost? `?` shows the basic keys (the next section of the help lists the current s
 
 - A tab row on top (one tab per view of the active site), the view in the middle, a status bar with hints below.
 - A view is a source (board, backlog, JQL, saved filter) shown as columns or a list. `Enter` opens an issue; the detail shows description, comments, sub-tasks, links and attachments (attachments are listed with a link that opens in the browser, never drawn).
-- `Ctrl-w h/j/k/l` (or `Ctrl-h/j/k/l`) moves between panes, `<space>z` zooms one. `Tab` and `Shift-Tab` switch tabs.
+- `Ctrl-w h/j/k/l` (or `Ctrl-h/j/k/l`) moves between panes, `<space>z` zooms one. The open issue is at most 176 columns wide on a wide terminal; `<space>Z` switches it to the full width and back. `Tab` and `Shift-Tab` switch tabs.
 
 | Key | Does |
 |---|---|

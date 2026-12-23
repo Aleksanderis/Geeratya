@@ -122,6 +122,7 @@ public static class ContextMenus
             actions.Remove(ActionIds.IssueUnlink);
         }
 
+        actions.Add(ActionIds.DetailFullScreen);
         actions.Add(ActionIds.CommentOrder);
 
         if (CommentEditing.IsOnComment(state))

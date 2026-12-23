@@ -13,13 +13,13 @@ public static class DetailSize
     /// <summary>The layout width for the viewport of <paramref name="state"/>.</summary>
     public static int Columns(AppState state)
     {
-        return Columns(state.ViewportColumns, state.ViewportBodyHeight);
+        return Columns(state.ViewportColumns, state.ViewportBodyHeight, state.PopupFullScreen);
     }
 
     /// <summary>The layout width for <paramref name="columns"/> terminal columns and <paramref name="bodyHeight"/> body rows.</summary>
-    public static int Columns(int columns, int bodyHeight)
+    public static int Columns(int columns, int bodyHeight, bool fullScreen)
     {
-        return columns <= 0 || bodyHeight < 0 ? columns : DetailOverlayGeometry.Place(columns, bodyHeight).Width;
+        return columns <= 0 || bodyHeight < 0 ? columns : DetailOverlayGeometry.Place(columns, bodyHeight, fullScreen).Width;
     }
 
     /// <summary>The list rows (<see cref="TabState.VisibleRows"/> terms) that give the overlay its rows.</summary>
@@ -44,7 +44,8 @@ public static class DetailSize
             return fallback;
         }
 
-        var box = DetailOverlayGeometry.Place(columns, bodyHeight);
+        // The width of the card does not change its rows.
+        var box = DetailOverlayGeometry.Place(columns, bodyHeight, false);
         var documentRows = box.Height - DetailLayout.HeaderRows - DetailLayout.FooterRows;
 
         // DetailLayout.ViewportRows maps list rows to document rows; this is its inverse.

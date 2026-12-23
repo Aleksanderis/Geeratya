@@ -78,6 +78,12 @@ public sealed record AppState(
 
     public const int UnknownBodyHeight = -1;
 
+    /// <summary>
+    /// The issue popup and the create form take the width of the terminal instead of the capped default
+    /// (<c>detail.full-screen</c>); for the run of the program only.
+    /// </summary>
+    public bool PopupFullScreen { get; init; }
+
     /// <summary>A newer release found by the background check, null when none (or the check is off).</summary>
     public UpdateNotice? Update { get; init; }
 
