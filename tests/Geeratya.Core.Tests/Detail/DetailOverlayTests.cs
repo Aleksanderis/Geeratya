@@ -90,7 +90,7 @@ public class DetailOverlayTests
     {
         var state = Open(_reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State);
         var tab = Active(state);
-        var description = AdfMarkdownParser.Parse($"{Sentence(60)}\n\n{Sentence(60)}");
+        var description = AdfMarkdownParser.Parse($"{Sentence(16)}\n\n{Sentence(16)}");
         var loaded = new IssueDetailLoaded(tab.Id, tab.Detail[^1].IssueRequest, Issue(description), _now);
         state = _reducer.Reduce(state, loaded).State;
 
@@ -106,6 +106,32 @@ public class DetailOverlayTests
         Assert.True(OnDescription(state));
         Assert.True(OnDescription(full));
         Assert.True(OnDescription(back));
+    }
+
+    [Fact]
+    public void GivenTheCursorOnTheLastDescriptionLine_WhenTheTextRewrapsShorter_ThenItStaysOnTheDescription()
+    {
+        var state = Open(_reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State);
+        var tab = Active(state);
+        var description = AdfMarkdownParser.Parse(Sentence(60));
+        var loaded = new IssueDetailLoaded(tab.Id, tab.Detail[^1].IssueRequest, Issue(description), _now);
+        state = _reducer.Reduce(state, loaded).State;
+
+        for (var step = 0; step < 20 && !OnDescription(state); step++)
+        {
+            state = Press(state, "j");
+        }
+
+        for (var step = 0; step < 20 && OnDescription(Press(state, "j")) && Press(state, "j") != state; step++)
+        {
+            state = Press(state, "j");
+        }
+
+        var full = Press(state, "Space", "Z");
+
+        Assert.True(OnDescription(state));
+        Assert.True(DescriptionLines(full) < DescriptionLines(state));
+        Assert.True(OnDescription(full));
     }
 
     [Fact]
@@ -357,6 +383,12 @@ public class DetailOverlayTests
         }
 
         return state;
+    }
+
+    private static int DescriptionLines(AppState state)
+    {
+        return Active(state).Detail[^1].Document!.Targets
+            .Count(target => target?.Value == DetailFieldIds.Description);
     }
 
     private static bool OnDescription(AppState state)
