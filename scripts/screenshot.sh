@@ -302,12 +302,25 @@ capture_scenario() {
   done
   wait_for_text "$socket" "$waitfor"
   settled_capture "$socket" > "$work/$name.ansi"
+  local cursor
+  cursor=$(tmux -L "$socket" display-message -p -t s '#{cursor_flag} #{cursor_x} #{cursor_y} #{cursor_shape}')
   tmux -L "$socket" kill-server 2> /dev/null || true
   rm -f "$out/$name.png"
   dotnet "$ansitosvg/ansitosvg.dll" --cols "$columns" --rows "$rows" --theme "$theme" \
     < "$work/$name.ansi" > "$work/$name.svg"
+  draw_bar_cursor "$work/$name.svg" "$cursor" "$theme"
   rsvg-convert "$work/$name.svg" -o "$out/$name.png"
   echo "wrote $out/$name.png"
+}
+
+# A capture holds no cursor, so the bar cursor of a typed field (tmux's cursor flag, place and shape) is drawn onto
+# the image. The cell size is the one of tools/AnsiToSvg.
+draw_bar_cursor() {
+  local svg=$1 theme=$3 flag x y shape fill="#d0d0d0"
+  read -r flag x y shape <<< "$2"
+  [ "$flag" = 1 ] && [ "$shape" = bar ] || return 0
+  if [ "$theme" = light ]; then fill="#303030"; fi
+  sed -i "s|</svg>|<rect x=\"$((x * 10))\" y=\"$((y * 20))\" width=\"2\" height=\"20\" fill=\"$fill\"/></svg>|" "$svg"
 }
 
 render() {

@@ -588,6 +588,21 @@ public class ProfileEditTests
         Assert.True(moved.Form.Navigating);
     }
 
+    [Theory]
+    [InlineData("Ctrl-x")]
+    [InlineData("Ctrl-a")]
+    [InlineData("Ctrl-e")]
+    public void GivenAProfileFormOverTheList_WhenAListChordIsPressed_ThenTheFormStaysAsItIs(string key)
+    {
+        var list = Palette(WithProfiles(_work), "profile list").State;
+        var typed = Type(Press(list, "Ctrl-a").State, "abc").State;
+
+        var after = Press(typed, key).State;
+
+        Assert.Equal(InputMode.Insert, after.Mode);
+        Assert.Equal("abc", after.Form!.Name);
+    }
+
     private ReduceResult Press(AppState state, string key)
     {
         return _reducer.Reduce(state, new KeyPressed(key));
