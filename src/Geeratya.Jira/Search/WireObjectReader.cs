@@ -191,6 +191,7 @@ internal static class WireObjectReader
         }
 
         string? key = null;
+        var simplified = false;
 
         while (NextProperty(ref reader))
         {
@@ -199,13 +200,19 @@ internal static class WireObjectReader
                 reader.Read();
                 key = ReadText(ref reader);
             }
+            else if (reader.ValueTextEquals(WireNames.Simplified))
+            {
+                reader.Read();
+                simplified = reader.TokenType == JsonTokenType.True;
+                SkipScalarMismatch(ref reader);
+            }
             else
             {
                 SkipValue(ref reader);
             }
         }
 
-        return new SearchWire.Project(key);
+        return new SearchWire.Project(key, simplified);
     }
 
     public static SearchWire.Parent? ReadParent(ref Utf8JsonReader reader)
