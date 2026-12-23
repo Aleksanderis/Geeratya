@@ -52,11 +52,11 @@ public static class RowSelection
             return [];
         }
 
-        // A sub-task listed under an expanded card is not a row of the tab: the cursor card is the target.
-        if (tab.Definition.Layout == ViewLayout.Columns
-            && ColumnsNavigation.SelectedIssue(tab) is { IsListed: true } listed)
+        // In columns the highlighted card is the target: it may be a listed sub-task (no row of the tab), and an
+        // emptied column highlights none.
+        if (tab.Definition.Layout == ViewLayout.Columns)
         {
-            return [listed.Key];
+            return ColumnsNavigation.SelectedIssue(tab) is { } card ? [card.Key] : [];
         }
 
         if (VisualRange(tab) is { } range)

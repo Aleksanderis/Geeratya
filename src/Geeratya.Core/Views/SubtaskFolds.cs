@@ -107,19 +107,13 @@ public static class SubtaskFolds
     }
 
     /// <summary>
-    /// After the rows were replaced: a selected sub-task that is not on screen (folded), or a listed one the cursor is
-    /// no longer on, hands the selection to the card under the cursor. A write must act on the highlighted issue.
+    /// After the rows were replaced: when the cursor is no longer on the selected issue (it moved to another column or
+    /// lane, or is a folded sub-task), the selection goes to the card under the cursor. A write must act on the
+    /// highlighted issue. In an emptied column the selection stays, unless it is a sub-task that left the screen.
     /// </summary>
     public static TabState Settle(TabState tab)
     {
         if (tab.Definition.Layout != ViewLayout.Columns || tab.SelectedKey is not { } selected)
-        {
-            return tab;
-        }
-
-        var listed = tab.Columns.IndexOfKey(tab, selected) < 0 && IsListed(tab, selected);
-
-        if (!listed && ReferenceEquals(Reveal(tab, selected), tab))
         {
             return tab;
         }
@@ -134,6 +128,13 @@ public static class SubtaskFolds
             var index = tab.Columns.IndexOfKey(tab, card.Key);
 
             return tab with { SelectedKey = card.Key, Selected = index < 0 ? tab.Selected : index };
+        }
+
+        var listed = tab.Columns.IndexOfKey(tab, selected) < 0 && IsListed(tab, selected);
+
+        if (!listed && ReferenceEquals(Reveal(tab, selected), tab))
+        {
+            return tab;
         }
 
         // The cursor's column is empty: the first card on the board.
