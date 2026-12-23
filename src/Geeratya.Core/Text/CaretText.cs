@@ -4,10 +4,11 @@ using Geeratya.Core.Editing;
 namespace Geeratya.Core.Text;
 
 /// <summary>
-/// The one caret renderer of every text surface: the text with its caret drawn as a styled cell over the character it
-/// sits on (a space after the last one), so moving it never shifts the text. Used for the one row of a single-line
+/// The one caret renderer of every text surface: the text with the cell at its caret marked
+/// (<see cref="StyledSpan.Caret"/>; a space after the last character), so moving it never shifts the text. The mark is
+/// painted as typed text: the shell puts the terminal's bar cursor on it. Used for the one row of a single-line
 /// field or prompt, the rows of a paragraph and the wrapped rows of the comment editor: the palette, pickers, jump
-/// prompt, form fields, the profile form and the comment editor all draw their caret here, in
+/// prompt, form fields, the profile form and the comment editor all mark their caret here, in
 /// <see cref="TextRole.EditCaret"/>, and the typed text itself is always in <see cref="TypedRole"/>: no surface picks
 /// a role of its own, so the same text and caret draw the same cells in every colour tier. Selected text (a buffer
 /// with an <see cref="TextBuffer.Anchor"/>) is drawn in <see cref="SelectedRole"/>, the one selection look of every
@@ -21,11 +22,11 @@ public static class CaretText
     /// </summary>
     public const TextRole TypedRole = TextRole.Body;
 
-    /// <summary>The role of selected text on every surface that selects (the caret cell keeps its own role).</summary>
+    /// <summary>The role of selected text on every surface that selects (the caret cell in a selection too).</summary>
     public const TextRole SelectedRole = TextRole.Range;
 
     /// <summary>
-    /// The one row of a single-line input: the typed text, the caret as a block, the rest of the
+    /// The one row of a single-line input: the typed text with its caret marked, the rest of the
     /// <paramref name="width"/> filled with blanks, so the row is as wide as its field.
     /// </summary>
     public static StyledLine Field(TextBuffer prompt, int width)
@@ -34,7 +35,7 @@ public static class CaretText
     }
 
     /// <summary>
-    /// One row of a paragraph input (see <see cref="Field"/>); the row with the caret gets the caret block, the other
+    /// One row of a paragraph input (see <see cref="Field"/>); the row with the caret gets the caret mark, the other
     /// rows are cut to the width.
     /// </summary>
     public static StyledLine FieldRow(TextBuffer prompt, string row, int index, int width)
@@ -131,6 +132,14 @@ public static class CaretText
                 role = SelectedRole;
             }
 
+            // A caret on a selected cell keeps the selection look: the bar cursor does not cover it.
+            if (role == TextRole.EditCaret && cell.Start >= selectionStart && cell.Start < selectionEnd)
+            {
+                spans.Add(new StyledSpan(cell.Display, SelectedRole) { Caret = true });
+
+                continue;
+            }
+
             Append(spans, cell.Display, role);
         }
 
@@ -143,14 +152,14 @@ public static class CaretText
     }
 
     /// <summary>
-    /// The text with a mark in place of the cell (<c>_</c> after the last character, <c>|</c> between two), cut to
-    /// <paramref name="width"/>: only for a surface that is one plain string, where no cell can be styled.
+    /// The text cut around its caret to fit <paramref name="width"/> and the column of the caret in it, for a surface
+    /// that is one plain string: the caller marks that cell (<see cref="StyledSpan.Caret"/>).
     /// </summary>
-    public static string Marked(TextBuffer prompt, int width)
+    public static (string Text, int Column) Marked(TextBuffer prompt, int width)
     {
         var window = PromptWindow.Of(prompt, width);
 
-        return $"{window.Before}{window.Caret}{window.After}";
+        return ($"{window.Before}{window.After}", DisplayWidth.Of(window.Before));
     }
 
     // A row without the caret cut to the width: its end stays, behind an ellipsis.
@@ -203,7 +212,7 @@ public static class CaretText
             return;
         }
 
-        if (spans.Count > 0 && spans[^1].Role == role)
+        if (spans.Count > 0 && spans[^1].Role == role && !spans[^1].Caret)
         {
             spans[^1] = spans[^1] with { Text = $"{spans[^1].Text}{text}" };
 
@@ -252,7 +261,11 @@ public static class CaretText
 
             if (Cell is not null)
             {
-                spans.Add(new StyledSpan(Cell, TextRole.EditCaret));
+                var selected = Mark is not null && Mark.Caret >= Mark.Start && Mark.Caret < Mark.End;
+
+                spans.Add(selected
+                    ? new StyledSpan(Cell, SelectedRole) { Caret = true }
+                    : new StyledSpan(Cell, TextRole.EditCaret));
             }
 
             AddAfter(spans);

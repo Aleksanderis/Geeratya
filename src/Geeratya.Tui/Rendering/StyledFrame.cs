@@ -15,6 +15,12 @@ public sealed record StyledFrame(
     /// <summary>The clickable rectangles of the open overlay in screen cells (header rows included), later on top.</summary>
     public IReadOnlyList<OverlayRegion> Regions { get; init; } = [];
 
+    /// <summary>
+    /// Where the terminal's bar cursor goes, in screen cells: the caret of the text being typed. Null outside editing,
+    /// when no cursor is shown.
+    /// </summary>
+    public CaretCell? Caret { get; init; }
+
     /// <summary>The cells of the <c>...</c> row menu marker in screen cells (header rows included), null when none is drawn.</summary>
     public OverlayRegion? RowMenuMarker { get; init; }
 

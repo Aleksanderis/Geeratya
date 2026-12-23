@@ -118,6 +118,13 @@ public sealed partial class AppReducer
             return Result(TypeText(cleared, key));
         }
 
+        if (state is { Mode: InputMode.Insert, Form: not null, Picker: null }
+            && FormShell.IsFieldChord(key)
+            && ProfileReducer.Stepped(cleared with { Message = null }, resolution.Action, null) is { } stepped)
+        {
+            return Result(stepped);
+        }
+
         if (state.Count > 0)
         {
             return ApplyCounted(cleared with { Message = null }, resolution.Action!, state.Count, at);

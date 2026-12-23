@@ -15,7 +15,8 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// frame (glyph, text role) and resolved by <see cref="Palette"/> in each colour tier (24-bit, 16-colour, no colour),
 /// then compared cell for cell with the first surface: the same glyphs, the same role and the same resolved look on
 /// the plain page, whatever the position. The ground of a place (an overlay's surface) is the place's own. The
-/// <see cref="CaretText.Marked"/> surfaces (Help title, status bar) are one plain string and outside the matrix. Earlier contracts compared reducer states and role lists, so the same text drew
+/// <see cref="CaretText.Marked"/> surfaces (Help title, status bar) are one plain string and outside the matrix
+/// (<c>CaretFrameTests</c> covers them). Earlier contracts compared reducer states and role lists, so the same text drew
 /// on the selection fill in one place and underlined in another. A new text surface is added to
 /// <see cref="Surfaces"/>.
 /// </summary>
@@ -102,18 +103,21 @@ public class TypedTextLookContractTests
     }
 
     [Theory]
-    [MemberData(nameof(TierCases))]
-    public void GivenTypedText_WhenDrawnInATier_ThenTheTextIsPlainAndTheCaretIsToldApartWithoutRelyingOnColour(
-        string surface,
-        ColorSupport tier)
+    [MemberData(nameof(SurfaceCases))]
+    public void GivenTypedText_WhenDrawn_ThenTheTerminalCursorIsOnTheCellUnderTheCaretAndNoCellIsPainted(string surface)
     {
-        var cells = Cells(surface);
-        var text = Resolve(cells[0], tier);
-        var caret = Resolve(cells[CaretIndex], tier);
+        var frame = FrameBuilder.BuildStyled(Open(surface), Width, Height, _keymap)!;
 
-        Assert.Equal(RoleStyle.None, text.Style);
-        Assert.True(caret.Style.HasFlag(RoleStyle.Reverse) || tier != ColorSupport.None, "caret needs a mark");
-        Assert.NotEqual(text, caret);
+        var caret = Assert.NotNull(frame.Caret);
+        var row = RowCells(frame.Body[caret.Row - frame.Header.Count]);
+        var start = caret.Column - CaretIndex;
+        Assert.Equal(Typed, Glyphs(row.GetRange(start, Typed.Length)));
+
+        foreach (var tier in new[] { ColorSupport.TrueColor, ColorSupport.Basic16, ColorSupport.None })
+        {
+            Assert.Equal(Resolve(row[start], tier), Resolve(row[caret.Column], tier));
+            Assert.Equal(RoleStyle.None, Resolve(row[caret.Column], tier).Style);
+        }
     }
 
     [Theory]

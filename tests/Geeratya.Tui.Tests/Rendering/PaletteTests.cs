@@ -201,26 +201,10 @@ public class PaletteTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(ThemeNames))]
-    public void GivenAnyTheme_WhenResolvingTheCaret_ThenEveryTierSetsItApartFromTheTypedText(string name)
+    [Fact]
+    public void GivenTheCaretRole_WhenMappingIt_ThenItIsPaintedAsBodyTextAndTheTerminalCursorShowsIt()
     {
-        var theme = BuiltInThemes.Find(name)!.Theme!;
-        var page = Palette.Resolve(theme, ColorSupport.TrueColor, PaletteRole.Body);
-        var caret = Palette.Resolve(theme, ColorSupport.TrueColor, PaletteRole.EditCaret);
-
-        Assert.NotEqual(page.Background, caret.Background);
-        Assert.NotEqual(
-            Palette.Resolve(theme, ColorSupport.Basic16, PaletteRole.Body).Background16,
-            Palette.Resolve(theme, ColorSupport.Basic16, PaletteRole.EditCaret).Background16);
-
-        foreach (var tier in new[] { ColorSupport.TrueColor, ColorSupport.Basic16 })
-        {
-            Assert.False(Palette.Resolve(theme, tier, PaletteRole.EditCaret).Style.HasFlag(RoleStyle.Reverse));
-        }
-
-        Assert.True(Palette.Resolve(theme, ColorSupport.None, PaletteRole.EditCaret).Style.HasFlag(RoleStyle.Reverse));
-        Assert.Equal(RoleStyle.None, Palette.Resolve(theme, ColorSupport.None, PaletteRole.Body).Style);
+        Assert.Equal(PaletteRole.Body, PaletteTable.For(TextRole.EditCaret));
     }
 
     [Fact]
@@ -400,33 +384,28 @@ public class PaletteTests
 
     [Theory]
     [MemberData(nameof(ThemeNames))]
-    public void GivenAnyTheme_WhenResolvingTypedTextAndCaret_ThenTypedTextIsBodyAndTheCaretIsNotWarn(string name)
+    public void GivenAnyTheme_WhenResolvingTypedText_ThenItIsBodyNotWarn(string name)
     {
         var theme = BuiltInThemes.Find(name)!.Theme!;
         var body = Palette.Resolve(theme, ColorSupport.TrueColor, PaletteRole.Body);
         var typed = Palette.Resolve(theme, ColorSupport.TrueColor, PaletteRole.Editable);
-        var caret = Palette.Resolve(theme, ColorSupport.TrueColor, PaletteRole.EditCaret);
         var warn = Palette.Resolve(theme, ColorSupport.TrueColor, PaletteRole.PriorityMedium);
 
         Assert.Equal(body.Foreground, typed.Foreground);
         Assert.NotEqual(warn.Foreground, typed.Foreground);
-        Assert.NotEqual(warn.Background, caret.Background);
-        Assert.NotEqual(typed.Foreground, caret.Foreground);
     }
 
     [Fact]
-    public void GivenNoColour_WhenResolvingAnEditableValue_ThenItIsUnderlinedAndTheCaretIsReversedNotUnderlined()
+    public void GivenNoColour_WhenResolvingAnEditableValue_ThenOnlyItIsUnderlined()
     {
         var theme = BuiltInThemes.Default;
 
         Assert.True(Palette.Resolve(theme, ColorSupport.None, PaletteRole.Editable).Style.HasFlag(RoleStyle.Underline));
-        Assert.False(Palette.Resolve(theme, ColorSupport.None, PaletteRole.EditCaret).Style.HasFlag(RoleStyle.Underline));
         Assert.False(Palette.Resolve(theme, ColorSupport.None, PaletteRole.FieldLabel).Style.HasFlag(RoleStyle.Underline));
 
         foreach (var tier in new[] { ColorSupport.TrueColor, ColorSupport.Basic16 })
         {
             Assert.False(Palette.Resolve(theme, tier, PaletteRole.Editable).Style.HasFlag(RoleStyle.Underline));
-            Assert.False(Palette.Resolve(theme, tier, PaletteRole.EditCaret).Style.HasFlag(RoleStyle.Underline));
         }
     }
 }
