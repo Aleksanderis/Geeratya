@@ -15,8 +15,8 @@
 │ │               │   <space>c   Change status  (<space>is)                  │ │
 │ │               │   Alt-l      Move to next column                         │ │
 │ │               │   Alt-h      Move to previous column                     │ │
-│ │               │   <space>u   Create sub-task  (<space>iC)                │ │
-│ │               │   <space>sm  Move to sprint                             ▼│ │
+│ │               │   <space>in  Create child issue                          │ │
+│ │               │   <space>u   Create sub-task  (<space>iC)               ▼│ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
 │ │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close  │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │

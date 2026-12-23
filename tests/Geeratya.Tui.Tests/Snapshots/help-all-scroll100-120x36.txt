@@ -2,10 +2,11 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Basics      │   ?          Toggle help                                                    ▲│           │
-│           │   Global      │   Ctrl-c     Quit                                                            │           │
-│           │   All actions │   Esc        Cancel or close                                                 │           │
-│           │   Commands    │   :          Command palette  (Ctrl-p)                                       │           │
+│           │   Basics      │ General                                                                     ▲│           │
+│           │   Global      │   ?          Toggle help                                                     │           │
+│           │   All actions │   Ctrl-c     Quit                                                            │           │
+│           │   Commands    │   Esc        Cancel or close                                                 │           │
+│           │               │   :          Command palette  (Ctrl-p)                                       │           │
 │           │               │   <space>a   Issue actions menu                                              │           │
 │           │               │   <space>n   Message history                                                 │           │
 │           │               │   <space>x   Dismiss message                                                 │           │
@@ -27,8 +28,7 @@
 │           │               │   G          Scroll to the bottom                                            │           │
 │           │               │   Enter      Run the command  (Ctrl-l)                                       │           │
 │           │               │   Backspace  Delete backwards                                                │           │
-│           │               │   y          Confirm                                                         │           │
-│           │               │   n          Decline  (Esc, q)                                              ▼│           │
+│           │               │   y          Confirm                                                        ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

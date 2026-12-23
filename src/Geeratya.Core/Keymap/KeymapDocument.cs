@@ -39,7 +39,11 @@ public static class KeymapDocument
 
         foreach (var command in PaletteCommands.All)
         {
-            builder.Append($"| `:{command.Usage}` | {command.Description} |\n");
+            // A bare pipe would end the table cell.
+            var usage = command.Usage.Replace("|", "\\|");
+            var description = command.Description.Replace("|", "\\|");
+
+            builder.Append($"| `:{usage}` | {description} |\n");
         }
 
         return builder.ToString();

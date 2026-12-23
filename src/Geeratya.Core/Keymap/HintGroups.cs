@@ -11,6 +11,7 @@ public static class HintGroups
     {
         [ActionIds.IssueCreate] = "Create",
         [ActionIds.IssueCreateSubtask] = "Create",
+        [ActionIds.IssueCreateChild] = "Create",
         [ActionIds.IssueTransition] = "Workflow",
         [ActionIds.IssueAssign] = "People",
         [ActionIds.IssueAssignMe] = "People",

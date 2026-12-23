@@ -47,7 +47,7 @@ internal static class SearchWire
         string? Summary,
         IssueType? IssueType);
 
-    internal sealed record Project(string? Key);
+    internal sealed record Project(string? Key, bool Simplified = false);
 
     internal sealed record Body(string Jql, int MaxResults, [property: JsonPropertyName(IssueFields.FieldsProperty)] IReadOnlyList<string> FieldList, string? NextPageToken);
 

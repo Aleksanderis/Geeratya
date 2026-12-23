@@ -97,7 +97,9 @@ internal static class IssueRelationsBuilder
         var heading = new StyledSpan(ChildrenTitle, TextRole.Heading);
 
         // Rows already listed are drawn while they load again, and stay when that fails.
-        var listed = detail.Children is { Count: > 0 };
+        // Sub-tasks of an epic have their own pane: the two are never listed together.
+        var children = detail.Children?.Where(static child => !child.IssueType.IsSubtask).ToList();
+        var listed = children is { Count: > 0 };
 
         switch (detail.ChildrenLoad)
         {
@@ -113,7 +115,7 @@ internal static class IssueRelationsBuilder
                 return;
         }
 
-        if (detail.Children is not { Count: > 0 } children)
+        if (children is not { Count: > 0 })
         {
             return;
         }

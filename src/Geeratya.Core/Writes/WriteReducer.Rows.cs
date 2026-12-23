@@ -306,6 +306,7 @@ public static partial class WriteReducer
     {
         // The child rows of an open epic are listed rows too (#1148).
         state = DetailReducer.MapChildren(state, row => keys.Contains(row.Key) ? map(row) : row);
+        state = CreatedIssues.Map(state, row => keys.Contains(row.Key) ? map(row) : row);
 
         var tabs = state.Session.Tabs;
         TabState[]? changed = null;

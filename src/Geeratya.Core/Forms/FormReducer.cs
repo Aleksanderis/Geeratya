@@ -61,6 +61,7 @@ public static partial class FormReducer
             OpenFormRequested { Target: AssignFormTarget assign } open => OpenAssign(state, open.Tab, assign),
             OpenFormRequested open => Open(state, open.Tab, open.Target),
             OpenCreateFormRequested create => CreateFormReducer.Open(state, create.Subtask),
+            OpenChildFormRequested => CreateFormReducer.OpenChild(state),
             FormTypesLoaded types => CreateFormReducer.TypesLoaded(state, types),
             OpenLinkFormRequested => OpenLink(state),
             DiscardFormRequested discard => Discarded(state, discard.Tab),

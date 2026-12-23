@@ -232,6 +232,7 @@ public static partial class ViewReducer
             && held.Updated == fresh.Updated
             && held.Status == fresh.Status
             && held.Parent == fresh.Parent
+            && held.TeamManaged == fresh.TeamManaged
             && Equals(held.Estimate, fresh.Estimate)
             && held.IsListed == fresh.IsListed
             && held.Sprints.SequenceEqual(fresh.Sprints)

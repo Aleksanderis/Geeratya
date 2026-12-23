@@ -110,6 +110,7 @@ public sealed class IssueCacheTests : IDisposable
         {
             Sprints = [new IssueSprint(3, "Sprint 3", SprintState.Future)],
             Estimate = 5,
+            TeamManaged = true,
         };
         var folder = Path.Combine(_root, "p");
         using (var writer = new SiteCache(folder))
@@ -124,6 +125,7 @@ public sealed class IssueCacheTests : IDisposable
         Assert.Equal(detail.Sprints, read.Sprints);
         Assert.Equal("Sprint 3", read.CurrentSprint!.Name);
         Assert.Equal(5, read.Estimate);
+        Assert.True(read.TeamManaged);
         Assert.Equal("A-100", read.Epic!.Key);
     }
 

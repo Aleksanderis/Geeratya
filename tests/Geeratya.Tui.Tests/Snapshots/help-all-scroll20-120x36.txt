@@ -2,10 +2,11 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Basics      │ Comment                                                                     ▲│           │
-│           │   Global      │   <space>ma  Add comment                                                     │           │
-│           │   All actions │   <space>me  Edit comment                                                    │           │
-│           │   Commands    │   <space>mr  Reply                                                           │           │
+│           │   Basics      │                                                                             ▲│           │
+│           │   Global      │ Comment                                                                      │           │
+│           │   All actions │   <space>ma  Add comment                                                     │           │
+│           │   Commands    │   <space>me  Edit comment                                                    │           │
+│           │               │   <space>mr  Reply                                                           │           │
 │           │               │   <space>mo  Reverse comment order                                           │           │
 │           │               │                                                                              │           │
 │           │               │ Rank                                                                         │           │
@@ -27,8 +28,7 @@
 │           │               │   zc         Fold lane                                                       │           │
 │           │               │   zo         Unfold next lane                                                │           │
 │           │               │   <space>vd  Done cutoff                                                     │           │
-│           │               │   /          Search issues                                                   │           │
-│           │               │   <space>vv  Open saved view                                                ▼│           │
+│           │               │   /          Search issues                                                  ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

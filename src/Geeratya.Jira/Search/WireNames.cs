@@ -15,6 +15,7 @@ internal static class WireNames
     public const string StatusCategory = "statusCategory";
     public const string HierarchyLevel = "hierarchyLevel";
     public const string Subtask = "subtask";
+    public const string Simplified = "simplified";
     public const string AccountId = "accountId";
     public const string DisplayName = "displayName";
 }

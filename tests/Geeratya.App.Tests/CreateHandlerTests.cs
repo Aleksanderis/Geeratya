@@ -182,6 +182,44 @@ public sealed class CreateHandlerTests
         Assert.DoesNotContain("\"parent\"", fixture.Http.Bodies.First());
     }
 
+    [Theory]
+    [InlineData("GCM", "issues/issue-gcm10.json", "GCM-10", false)]
+    [InlineData("GTM", "issues/issue-gtm11.json", "GTM-11", true)]
+    public async Task GivenTheSearchLagsBehindTheCreate_WhenExecuted_ThenTheRowIsReadByKey(
+        string project,
+        string fixtureName,
+        string key,
+        bool teamManaged)
+    {
+        using var fixture = await ConnectedAsync(h => h
+            .Reply(HttpStatusCode.Created, $$"""{"id":"1","key":"{{key}}"}""")
+            .Reply(HttpStatusCode.OK, """{"issues":[],"isLast":true}""")
+            .Reply(HttpStatusCode.OK, RecordedFixtures.Read(fixtureName)));
+        var summary = Change("summary", FormFieldKind.Text, FormValue.OfText("Wire it"));
+        var request = Request(project, "10010", null, summary);
+
+        await fixture.Writes.StartAsync(new ExecuteWriteEffect(5, request));
+
+        var row = Assert.Single(Assert.IsType<WriteSucceeded>(Assert.Single(fixture.Posted)).Rows);
+        Assert.Equal(key, row.Key);
+        Assert.Equal(teamManaged, row.TeamManaged);
+        Assert.NotEmpty(row.Status.Name);
+        Assert.EndsWith($"/rest/api/3/issue/{key}", fixture.Http.Requests.Last().AbsolutePath);
+    }
+
+    [Fact]
+    public async Task GivenATeamManagedSubtaskUnderAnEpic_WhenExecuted_ThenJiraRefusesTheParent()
+    {
+        var refusal = RecordedFixtures.Read("errors/create-400-subtask-under-epic-gtm.json");
+        using var fixture = await ConnectedAsync(h => h.Reply(HttpStatusCode.BadRequest, refusal));
+        var request = Request("GTM", "10011", "GTM-9", Change("summary", FormFieldKind.Text, FormValue.OfText("Step")));
+
+        await fixture.Writes.StartAsync(new ExecuteWriteEffect(5, request));
+
+        var failed = Assert.IsType<WriteFailed>(Assert.Single(fixture.Posted));
+        Assert.Contains(failed.Error.FieldErrors, error => error.FieldId == "parent");
+    }
+
     [Fact]
     public async Task GivenJiraRefusesTheParent_WhenExecuted_ThenTheFailureIsDefiniteAndNamesTheField()
     {

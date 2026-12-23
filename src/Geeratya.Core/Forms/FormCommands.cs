@@ -34,6 +34,11 @@ public sealed record FormMetadataFailed(TabId Tab, long RequestId, string Messag
 /// </summary>
 public sealed record OpenCreateFormRequested(bool Subtask) : FormCommand;
 
+/// <summary>
+/// Open the create form for a child issue of an epic (<c>:create child</c>, <c>issue.create-child</c>).
+/// </summary>
+public sealed record OpenChildFormRequested : FormCommand;
+
 /// <summary>The issue types of the project arrived for a create form that waits for them (unfiltered).</summary>
 public sealed record FormTypesLoaded(TabId Tab, long RequestId, IReadOnlyList<CreateIssueType> Types) : FormCommand;
 

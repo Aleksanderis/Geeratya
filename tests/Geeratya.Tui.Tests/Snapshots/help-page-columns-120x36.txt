@@ -15,6 +15,7 @@
 │           │               │   <space>c   Change status  (<space>is)                                      │           │
 │           │               │   Alt-l      Move to next column                                             │           │
 │           │               │   Alt-h      Move to previous column                                         │           │
+│           │               │   <space>in  Create child issue                                              │           │
 │           │               │   <space>u   Create sub-task  (<space>iC)                                    │           │
 │           │               │   <space>sm  Move to sprint                                                  │           │
 │           │               │   <space>sb  Move to backlog                                                 │           │
@@ -27,8 +28,7 @@
 │           │               │   Alt-m      Mark row                                                        │           │
 │           │               │                                                                              │           │
 │           │               │ View                                                                         │           │
-│           │               │   <space>l   Toggle list or columns                                          │           │
-│           │               │   <space>vf  Cycle quick filter                                             ▼│           │
+│           │               │   <space>l   Toggle list or columns                                         ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

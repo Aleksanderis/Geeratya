@@ -18,7 +18,8 @@ public static class CreateFormReducer
     private const string NoIssueText =
         "No issue selected: the project and the parent come from the selected or shown issue";
     private const string SubtaskOfSubtaskText = "A sub-task cannot have sub-tasks";
-    private const string SubtaskOfEpicText = "An epic has no sub-tasks: create a child of it with :create";
+    private const string TeamManagedEpicText =
+        "Team-managed projects have no sub-tasks under an epic: <space>in creates a child issue";
     private const string NoTypesText = "the project offers no issue types for this";
 
     /// <summary>
@@ -49,6 +50,42 @@ public static class CreateFormReducer
         return subtask ? IssueTargets.OnIssueRow(state, opened => OpenFor(opened, true)) : OpenFor(state, false);
     }
 
+    /// <summary>
+    /// <c>issue.create-child</c>: an issue one level below the epic under the cursor, else below the shown or
+    /// selected one. Only sub-task types are never offered: a child issue and a sub-task are different things.
+    /// </summary>
+    public static ReduceResult OpenChild(AppState state)
+    {
+        var tab = FormReducer.ActiveTab(state);
+
+        if (state.Session.ProfileName is null)
+        {
+            return FormReducer.Say(state, NoProfileText);
+        }
+
+        if (tab is null || ContextOf(tab) is not { } shown)
+        {
+            return FormReducer.Say(state, NoIssueText);
+        }
+
+        var row = tab.Detail is [.., var detail] ? IssueTargets.RowUnderCursor(detail) : null;
+        var epic = row is { IssueType.HierarchyLevel: > 0 }
+            ? new CreateContext(row.Key, row.ProjectKey, row.IssueType, row.TeamManaged)
+            : shown;
+
+        if (epic.Type.HierarchyLevel <= 0)
+        {
+            return FormReducer.Say(state, $"{epic.Key} is not an epic: child issues go under an epic");
+        }
+
+        var target = new CreateFormTarget(epic.ProjectKey, epic.Key, false, null)
+        {
+            ParentLevel = epic.Type.HierarchyLevel,
+        };
+
+        return FormReducer.Open(state, tab.Id, target);
+    }
+
     private static ReduceResult OpenFor(AppState state, bool subtask)
     {
         var tab = FormReducer.ActiveTab(state)!;
@@ -65,13 +102,23 @@ public static class CreateFormReducer
             return FormReducer.Say(state, SubtaskOfSubtaskText);
         }
 
-        if (subtask && level > 0)
+        // Jira accepts a sub-task directly under an epic only in company-managed projects, and nothing above the
+        // epic level takes one. The create metadata does not say this (docs/internal/jira-layer.md, "Hierarchy").
+        if (subtask && level > 0 && context.TeamManaged)
         {
-            return FormReducer.Say(state, SubtaskOfEpicText);
+            return FormReducer.Say(state, TeamManagedEpicText);
+        }
+
+        if (subtask && level > DetailPaging.ParentLevel)
+        {
+            return FormReducer.Say(state, $"{context.Key} takes no sub-tasks: <space>in creates a child issue");
         }
 
         var parent = subtask || level > 0 ? context.Key : null;
-        var target = new CreateFormTarget(context.ProjectKey, parent, subtask, null);
+        var target = new CreateFormTarget(context.ProjectKey, parent, subtask, null)
+        {
+            ParentLevel = subtask && level > 0 ? level : null,
+        };
 
         return FormReducer.Open(state, tab.Id, target);
     }
@@ -157,15 +204,17 @@ public static class CreateFormReducer
 
             if (shown.Issue is { } issue)
             {
-                return new CreateContext(issue.Key, issue.ProjectKey, issue.IssueType);
+                return new CreateContext(issue.Key, issue.ProjectKey, issue.IssueType, issue.TeamManaged);
             }
 
-            return shown.Row is { } held ? new CreateContext(held.Key, held.ProjectKey, held.IssueType) : null;
+            return shown.Row is { } held
+                ? new CreateContext(held.Key, held.ProjectKey, held.IssueType, held.TeamManaged)
+                : null;
         }
 
         var row = SelectedRow(tab);
 
-        return row is null ? null : new CreateContext(row.Key, row.ProjectKey, row.IssueType);
+        return row is null ? null : new CreateContext(row.Key, row.ProjectKey, row.IssueType, row.TeamManaged);
     }
 
     private static IssueSummary? SelectedRow(TabState tab)
@@ -178,5 +227,5 @@ public static class CreateFormReducer
         return tab.Selected >= 0 && tab.Selected < tab.Rows.Count ? tab.Rows[tab.Selected] : null;
     }
 
-    private sealed record CreateContext(string Key, string ProjectKey, IssueTypeSummary Type);
+    private sealed record CreateContext(string Key, string ProjectKey, IssueTypeSummary Type, bool TeamManaged);
 }

@@ -4,7 +4,8 @@ namespace Geeratya.Core.Keymap;
 
 /// <summary>
 /// Narrows the which-key popup to the issue actions that can work on <paramref name="Target"/> (#1102): none of them
-/// without an issue, no sub-task of a sub-task, and removing a link only on a link row. Pure.
+/// without an issue, no sub-task of a sub-task, a child issue only on an epic, and
+/// removing a link only on a link row. Pure.
 /// </summary>
 public sealed record IssueKeyScope(IssueTarget? Target)
 {
@@ -19,6 +20,7 @@ public sealed record IssueKeyScope(IssueTarget? Target)
         ActionIds.IssueType,
         ActionIds.IssueDelete,
         ActionIds.IssueCreateSubtask,
+        ActionIds.IssueCreateChild,
         ActionIds.IssueLink,
         ActionIds.IssueUnlink,
     ];
@@ -37,6 +39,7 @@ public sealed record IssueKeyScope(IssueTarget? Target)
         {
             _ when Target is null => false,
             ActionIds.IssueCreateSubtask => !Target.IsSubtask,
+            ActionIds.IssueCreateChild => Target.TakesChildren,
             ActionIds.IssueUnlink => Target.OnLink,
             _ => true,
         };

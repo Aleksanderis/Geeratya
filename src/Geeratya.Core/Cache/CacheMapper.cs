@@ -58,7 +58,8 @@ public static class CacheMapper
             row.ProjectKey,
             [.. row.Sprints.Select(ToSprint)],
             row.Estimate,
-            [.. row.Subtasks.Select(ToSubtask)]);
+            [.. row.Subtasks.Select(ToSubtask)],
+            row.TeamManaged);
     }
 
     private static IssueSummary FromRow(CachedIssueRow row)
@@ -82,6 +83,7 @@ public static class CacheMapper
         {
             Sprints = [.. row.Sprints.Select(FromSprint)],
             Estimate = row.Estimate,
+            TeamManaged = row.TeamManaged,
             Subtasks = [.. (row.Subtasks ?? []).Select(FromSubtask)],
         };
     }

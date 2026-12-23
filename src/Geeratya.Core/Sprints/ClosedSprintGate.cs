@@ -27,6 +27,7 @@ public static class ClosedSprintGate
         ActionIds.IssueDelete,
         ActionIds.IssueCreate,
         ActionIds.IssueCreateSubtask,
+        ActionIds.IssueCreateChild,
         ActionIds.RankUp,
         ActionIds.RankDown,
         ActionIds.RankTop,

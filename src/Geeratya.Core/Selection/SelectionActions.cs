@@ -35,6 +35,7 @@ public static class SelectionActions
         ActionIds.IssueTransitionPrevious,
         ActionIds.IssueDelete,
         ActionIds.IssueCreateSubtask,
+        ActionIds.IssueCreateChild,
         ActionIds.IssueLink,
         ActionIds.IssueUnlink,
         ActionIds.IssueEdit,
