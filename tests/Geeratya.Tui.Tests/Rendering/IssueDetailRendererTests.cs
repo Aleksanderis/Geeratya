@@ -19,6 +19,7 @@ using Geeratya.Jira.RemoteLinks.Models;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Transitions.Models;
 using Geeratya.Platform.Terminal;
+using Geeratya.Tui.Rendering.Themes;
 using Geeratya.Tui.Rendering;
 using Geeratya.App.Tests.Fakes;
 
@@ -844,15 +845,39 @@ public class IssueDetailRendererTests
         var after = ChildRow(FrameBuilder.BuildStyled(focused, 120, 36, _keymap, null, null, glyphs)!);
 
         var chip = Assert.Single(before.Spans, span => span.Text == " AL ");
-        Assert.Contains(after.Spans, span => span.Text == " AL " && span.Role == chip.Role && span.Ground == chip.Ground);
+        Assert.Contains(
+            after.Spans,
+            span => span.Text == " AL " && span.Role == chip.Role && span.Ground == chip.Ground);
         Assert.Contains(after.Spans, span => span.Role == TextRole.IssueKey);
         Assert.Contains(after.Spans, span => span.Role == TextRole.StatusInProgress);
         Assert.Contains(after.Spans, span => span.Role == TextRole.Selected);
     }
 
-    private static StyledLine ChildRow(StyledFrame frame)
+    [Theory]
+    [InlineData(ColorSupport.TrueColor)]
+    [InlineData(ColorSupport.Basic16)]
+    [InlineData(ColorSupport.None)]
+    public void GivenAFocusedChildRowWithRoundedChips_WhenResolvingColours_ThenTheCapsSitOnTheSelectionTint(
+        ColorSupport tier)
     {
-        return frame.Body.First(line => line.PlainText.Contains("GCM-21"));
+        var focused = OnLineWith(LoadedEpic(120, 36, "Ada Lovelace"), "GCM-21");
+        var theme = BuiltInThemes.Default;
+
+        var row = ChildRow(FrameBuilder.BuildStyled(focused, 120, 36, _keymap, chipCaps: true)!);
+
+        var key = Assert.Single(row.Spans, span => span.Role == TextRole.IssueKey);
+        var tint = Palette.Resolve(theme, tier, PaletteTable.For(key.Role), key.Ground, false);
+        var caps = row.Spans
+            .Where(span => PaletteTable.For(span.Role).ToString().StartsWith("LabelCap", StringComparison.Ordinal))
+            .ToList();
+        Assert.Equal(2, caps.Count);
+        Assert.All(caps, cap =>
+        {
+            var drawn = Palette.Resolve(theme, tier, PaletteTable.For(cap.Role), cap.Ground, false);
+
+            Assert.Equal(tint.Background, drawn.Background);
+            Assert.Equal(tint.Background16, drawn.Background16);
+        });
     }
 
     [Fact]
@@ -1173,6 +1198,11 @@ public class IssueDetailRendererTests
         }
 
         return state;
+    }
+
+    private static StyledLine ChildRow(StyledFrame frame)
+    {
+        return frame.Body.First(line => line.PlainText.Contains("GCM-21"));
     }
 
     private AppState Loaded(int width, int height, AdfDocument? description = null)

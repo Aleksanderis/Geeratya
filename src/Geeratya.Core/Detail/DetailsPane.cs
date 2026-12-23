@@ -31,7 +31,9 @@ internal static class DetailsPane
                 content.AddGap(StyledLine.Empty);
             }
 
-            content.AddBlock(FieldBlock.Rows(field.Spec, full, RowMenuRoom.InRow(full)), new DetailTarget(DetailTargetKind.Field, field.Id));
+            var rows = FieldBlock.Rows(field.Spec, full, RowMenuRoom.InRow(full));
+
+            content.AddBlock(rows, new DetailTarget(DetailTargetKind.Field, field.Id));
             first = false;
         }
 

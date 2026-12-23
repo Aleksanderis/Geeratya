@@ -260,7 +260,9 @@ public class ValueDisplayContractTests
                 var onHeader = state.Session.Tabs[0].FocusedSprintId is not null;
 
                 // A board narrower than its cards' room shows none (right-click and <space>a still open the menu).
-                if (!onHeader && (width >= 80 || frame.RowMenuMarker is not null))
+                var narrowBoard = width < 80 && place.StartsWith("board", StringComparison.Ordinal);
+
+                if (!onHeader && (!narrowBoard || frame.RowMenuMarker is not null))
                 {
                     RowMenuPosition.AssertRightmost(frame);
                 }

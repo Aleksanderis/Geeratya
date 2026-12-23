@@ -45,7 +45,9 @@ public static class CardText
         return TwoLines(summary, CardFirstWidth(width), width);
     }
 
-    /// <summary>The cells of the first summary line of a card whose text rows are <paramref name="width"/> cells.</summary>
+    /// <summary>
+    /// The cells of the first summary line of a card whose text rows are <paramref name="width"/> cells.
+    /// </summary>
     public static int CardFirstWidth(int width)
     {
         // The row inside the side borders is the text and a padding cell each side.

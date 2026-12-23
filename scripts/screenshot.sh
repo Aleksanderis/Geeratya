@@ -107,8 +107,10 @@ all_scenarios=(
   "detail-relations-gcm;120;36;dark;:jql key = GCM-10||>>>>;Remote"
   "detail-relations-gtm-epic;120;36;dark;:jql key = GTM-9||;Child issues"
   "detail-relations-gcm-epic;120;36;dark;:jql key = GCM-8||;Child issues"
-  # the cursor on a child row of the epic popup: the row menu marker at the right edge, the chip kept (#1171)
+  # the cursor on a child row of the epic popup: the row menu marker at the right edge (#1171)
   "detail-relations-gtm-epic-child;120;36;dark;:jql key = GTM-9||>>;Child issues"
+  # the cursor on an assigned sub-task row: the person chip stays a chip (#1171)
+  "detail-subtask-focus;120;36;dark;:jql project = GEN|jjjj|>>;Generated sub-task"
   # detail-epic-edit: Enter on the Epic row of a story opens the parent chooser under it (#784)
   "detail-epic-edit;120;36;dark;:jql key = GCM-10||]jjjjj|;Type to search"
   # detail-epic-suggest: the same chooser with GCM- typed, the rows show the issue type of each suggestion (#793, #794);

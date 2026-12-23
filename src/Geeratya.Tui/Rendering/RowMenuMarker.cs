@@ -88,7 +88,7 @@ public static class RowMenuMarker
             ? ColumnsNavigation.SelectedIssue(tab)?.Key
             : tab.Rows[tab.Selected].Key;
 
-                return true;
+        return true;
     }
 
     private static bool IsColumns(AppState state)

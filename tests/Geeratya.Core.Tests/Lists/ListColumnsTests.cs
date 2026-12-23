@@ -54,7 +54,8 @@ public class ListColumnsTests
     {
         var columns = ListColumns.For(width, 6);
         var gaps = columns.Assignee > 0 ? 4 : 3;
-        var total = ListColumns.MarkWidth + columns.Key + 1 + columns.Summary + columns.Status + columns.Assignee + gaps + RowMenuRoom.Cells;
+        var total = ListColumns.MarkWidth + columns.Key + 1 + columns.Summary + columns.Status + columns.Assignee
+            + gaps + RowMenuRoom.Cells;
 
         Assert.Equal(width, total);
     }
