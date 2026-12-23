@@ -74,6 +74,7 @@ internal static class IssueSummaryMapper
             ParseTimestamp(fields?.Updated),
             pool.Share(fields?.Project?.Key) ?? string.Empty)
         {
+            TeamManaged = fields?.Project?.Simplified ?? false,
             Sprints = MapSprints(fields?.Extra, extras?.SprintFieldId),
             Estimate = MapEstimate(fields?.Extra, extras?.EstimateFieldIds),
             GroupValues = MapGroupValues(fields?.Extra, extras?.GroupFieldId, pool),

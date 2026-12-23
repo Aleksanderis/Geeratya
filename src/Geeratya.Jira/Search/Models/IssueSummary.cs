@@ -25,6 +25,9 @@ public sealed record IssueSummary(
     DateTimeOffset? Updated,
     string ProjectKey)
 {
+    /// <summary>Whether the project is team-managed (its <c>simplified</c> flag); false when Jira did not say.</summary>
+    public bool TeamManaged { get; init; }
+
     /// <summary>The sprints the Sprint field lists, oldest first; empty when none or not requested.</summary>
     public IReadOnlyList<IssueSprint> Sprints { get; init; } = [];
 

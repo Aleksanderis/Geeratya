@@ -34,7 +34,8 @@ public static class IssueCacheMapper
             [.. detail.Links.Select(ToLink)],
             [.. detail.Attachments.Select(ToAttachment)],
             [.. detail.Sprints.Select(CacheMapper.ToSprint)],
-            detail.Estimate);
+            detail.Estimate,
+            detail.TeamManaged);
     }
 
     /// <summary>
@@ -81,6 +82,7 @@ public static class IssueCacheMapper
         {
             Sprints = [.. file.Sprints.Select(CacheMapper.FromSprint)],
             Estimate = file.Estimate,
+            TeamManaged = file.TeamManaged,
         };
 
         return new CachedIssue(detail, file.SavedAt);

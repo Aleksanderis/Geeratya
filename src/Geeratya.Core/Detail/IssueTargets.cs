@@ -35,7 +35,9 @@ public static class IssueTargets
 
         var row = SelectedRow(tab);
 
-        return row is null ? null : new IssueTarget(row.Key, row.IssueType.IsSubtask);
+        return row is null
+            ? null
+            : new IssueTarget(row.Key, row.IssueType.IsSubtask) { TakesChildren = IsEpic(row.IssueType) };
     }
 
     /// <summary>
@@ -87,16 +89,25 @@ public static class IssueTargets
 
     private static IssueTarget OfDetail(DetailState shown)
     {
+        var type = shown.Issue?.IssueType ?? shown.Row?.IssueType;
+
         if (RowUnderCursor(shown) is { } row)
         {
-            return new IssueTarget(row.Key, row.IssueType.IsSubtask);
+            return new IssueTarget(row.Key, row.IssueType.IsSubtask)
+            {
+                TakesChildren = IsEpic(row.IssueType) || IsEpic(type),
+            };
         }
 
-        var type = shown.Issue?.IssueType ?? shown.Row?.IssueType;
         var link = DetailReducer.TargetOf(shown)?.LinkId;
         var onLink = link is not null && shown.Issue?.Links.Any(candidate => candidate.Id == link) == true;
 
-        return new IssueTarget(shown.Key, type is { IsSubtask: true }, onLink);
+        return new IssueTarget(shown.Key, type is { IsSubtask: true }, onLink) { TakesChildren = IsEpic(type) };
+    }
+
+    private static bool IsEpic(IssueTypeSummary? type)
+    {
+        return type is { HierarchyLevel: >= DetailPaging.ParentLevel };
     }
 
     // The sub-task as a row, so the forms have its summary and parent before its own read arrives. Marked as listed:
@@ -117,6 +128,7 @@ public static class IssueTargets
             parent.ProjectKey)
         {
             IsListed = true,
+            TeamManaged = parent.TeamManaged,
         };
     }
 

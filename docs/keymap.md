@@ -117,6 +117,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `<space>kk` | Rank: pick up and drop | `rank.to` | advanced |
 | `<space>id` | Delete | `issue.delete` | advanced |
 | `<space>ic` | Create issue | `issue.create` | everyday |
+| `<space>in` | Create child issue | `issue.create-child` | everyday |
 | `<space>u` | Create sub-task | `issue.create-subtask` | everyday |
 | `<space>iC` | Create sub-task | `issue.create-subtask` | everyday |
 | `<space>il` | Link issue | `issue.link` | advanced |

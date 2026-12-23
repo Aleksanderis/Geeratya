@@ -15,7 +15,8 @@ public sealed record CachedIssueRow(
     string ProjectKey,
     List<CachedSprint> Sprints,
     double? Estimate,
-    List<CachedSubtask>? Subtasks = null);
+    List<CachedSubtask>? Subtasks = null,
+    bool TeamManaged = false);
 
 /// <summary>The JSON shape of an issue status.</summary>
 public sealed record CachedStatus(string Id, string Name, string CategoryKey);

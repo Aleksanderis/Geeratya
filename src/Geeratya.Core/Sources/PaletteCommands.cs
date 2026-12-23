@@ -20,6 +20,7 @@ public static class PaletteCommands
     public const string Labels = "labels";
     public const string Create = "create";
     public const string CreateSubtask = "create subtask";
+    public const string CreateChild = "create child";
     public const string Edit = "edit";
     public const string Priority = "priority";
     public const string Parent = "parent";

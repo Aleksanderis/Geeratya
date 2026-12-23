@@ -1,0 +1,138 @@
+using Geeratya.Core.Detail;
+using Geeratya.Core.Forms;
+using Geeratya.Core.State;
+using Geeratya.Core.Views;
+using Geeratya.Core.Writes;
+using Geeratya.Jira.Create.Models;
+using Geeratya.Jira.Search.Models;
+
+namespace Geeratya.Core.Tests.Detail;
+
+/// <summary>A created child issue or sub-task is listed under its parent at once (#1170).</summary>
+public partial class ChildRowTargetTests
+{
+    private static readonly IssueTypeSummary _subtaskType = new("12", "Sub-task", -1, true);
+
+    [Fact]
+    public void GivenTheOpenEpic_WhenAChildIssueIsCreated_ThenItsRowIsListedAndStaysWhenTheSearchMissesIt()
+    {
+        var done = Created(Opened(), Summary("A-9", "New story", _story, null), "Space", "i", "n");
+
+        Assert.Equal(["A-2", "A-9"], Top(done.State).Children!.Select(row => row.Key));
+        Assert.Contains("New story", Text(done.State));
+        Assert.Contains("To Do", Line(done.State, "New story"));
+
+        var load = Assert.Single(done.Effects.OfType<LoadIssueDetailEffect>());
+        var tab = Active(done.State).Id;
+        var reloaded = _reducer.Reduce(done.State, new IssueDetailLoaded(tab, load.RequestId, Epic(), _now)).State;
+        var stale = new IssuePage([Summary("A-2", "Child work", _story, _eve)], null, null);
+        var listed = _reducer
+            .Reduce(reloaded, new IssueChildrenLoaded(tab, Top(reloaded).ChildrenRequest, stale, _now))
+            .State;
+
+        Assert.Equal(["A-2", "A-9"], Top(listed).Children!.Select(row => row.Key));
+    }
+
+    [Fact]
+    public void GivenACreatedChild_WhenAReplyComesAfterTheLagWindow_ThenTheSearchIsTheTruthAgain()
+    {
+        var done = Created(Opened(), Summary("A-9", "New story", _story, null), "Space", "i", "n");
+        var load = Assert.Single(done.Effects.OfType<LoadIssueDetailEffect>());
+        var tab = Active(done.State).Id;
+        var later = _now + CreatedIssues.Lag + TimeSpan.FromSeconds(1);
+        var reloaded = _reducer.Reduce(done.State, new IssueDetailLoaded(tab, load.RequestId, Epic(), later)).State;
+        var page = new IssuePage([Summary("A-2", "Child work", _story, _eve)], null, null);
+
+        var listed = _reducer
+            .Reduce(reloaded, new IssueChildrenLoaded(tab, Top(reloaded).ChildrenRequest, page, later))
+            .State;
+
+        Assert.Equal(["A-2"], Top(listed).Children!.Select(row => row.Key));
+        Assert.Empty(listed.Session.Created);
+    }
+
+    [Fact]
+    public void GivenASubtaskOfTheEpic_WhenCreated_ThenItIsOnlyInTheSubtaskPaneWithItsCount()
+    {
+        var row = Summary("A-9", "Small step", _subtaskType, null);
+
+        var done = Created(Opened(), row, "Space", "i", "C");
+
+        Assert.Contains("Sub-tasks 1", Text(done.State));
+        Assert.Contains("0 of 1 done", Text(done.State));
+        Assert.Contains("Child issues 1", Text(done.State));
+        Assert.Single(Top(done.State).Document!.Lines, line => line.PlainText.Contains("Small step", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void GivenTheFocusedChildRow_WhenASubtaskIsCreated_ThenItIsOnTheChild()
+    {
+        var done = Created(OnLine(Opened(), "A-2"), Summary("A-9", "Small step", _subtaskType, null), "Space", "i", "C");
+
+        Assert.Equal("A-2", Assert.Single(done.State.Session.Created).ParentKey);
+    }
+
+    [Fact]
+    public void GivenTwoTabsShowingTheEpic_WhenAChildIsCreated_ThenBothListItAndADeleteForgetsIt()
+    {
+        var state = Opened();
+        var other = Active(state) with { Id = new TabId(999) };
+        var two = state with { Session = state.Session with { Tabs = [.. state.Session.Tabs, other] } };
+
+        var done = Created(two, Summary("A-9", "New story", _story, null), "Space", "i", "n").State;
+
+        Assert.All(done.Session.Tabs, tab => Assert.Contains(tab.Detail[^1].Children!, row => row.Key == "A-9"));
+
+        var removed = WriteRemoval.Apply(done, ["A-9"]);
+
+        Assert.Empty(removed.Session.Created);
+        Assert.All(removed.Session.Tabs, tab => Assert.DoesNotContain(tab.Detail[^1].Children!, row => row.Key == "A-9"));
+    }
+
+    [Fact]
+    public void GivenABoardCardOfTheParent_WhenASubtaskIsRemembered_ThenTheCardListsItOnce()
+    {
+        var opened = Opened();
+        var tab = Active(opened);
+        var definition = tab.Definition with { Source = ViewSourceKind.Board, Layout = ViewLayout.Columns };
+        var tabs = new[] { tab with { Definition = definition } };
+        var board = opened with { Session = opened.Session with { Tabs = tabs } };
+        var created = new CreatedChild("A-1", Summary("A-9", "Small step", _subtaskType, null), _now);
+
+        var listed = CreatedIssues.Apply(CreatedIssues.Remember(board, created), _now);
+
+        Assert.Equal("A-9", Assert.Single(Active(listed).Rows[0].Subtasks).Key);
+    }
+
+    private static string Text(AppState state)
+    {
+        return string.Join('\n', Top(state).Document!.Lines.Select(line => line.PlainText));
+    }
+
+    private static string Line(AppState state, string text)
+    {
+        return Top(state).Document!.Lines.First(line => line.PlainText.Contains(text, StringComparison.Ordinal)).PlainText;
+    }
+
+    // Opens the create form with the keys, chooses the first type, types a summary, submits, and confirms the write.
+    private ReduceResult Created(AppState state, IssueSummary row, params string[] keys)
+    {
+        var opened = Press(state, keys);
+        var tab = Active(opened.State);
+        CreateIssueType[] types =
+        [
+            new("10", "Story", string.Empty, 0, false),
+            new("12", "Sub-task", string.Empty, -1, true),
+        ];
+        var chosen = _reducer.Reduce(opened.State, new FormTypesLoaded(tab.Id, tab.Form!.RequestId, types));
+        var picked = Press(chosen.State, "Enter").State;
+        var summary = FormField.Create(FormFieldIds.Summary, "Summary", FormFieldKind.Text, true, []);
+        var parent = FormField.Create(FormFieldIds.Parent, "Parent", FormFieldKind.Parent, false, []);
+        var request = Active(picked).Form!.RequestId;
+        var loaded = _reducer.Reduce(picked, new FormMetadataLoaded(tab.Id, request, [summary, parent])).State;
+        var submitted = Press(loaded, "x", "Ctrl-s").State;
+        var operation = Assert.Single(submitted.Session.Operations);
+
+        return _reducer.Reduce(submitted, new WriteSucceeded(operation.Id, _now, [row], CreatedKey: row.Key));
+    }
+}

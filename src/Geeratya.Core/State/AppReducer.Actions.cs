@@ -200,6 +200,9 @@ public sealed partial class AppReducer
             ActionIds.IssueCreateSubtask => InNormal(
                 state,
                 () => FormReducer.Reduce(state, new OpenCreateFormRequested(true))),
+            ActionIds.IssueCreateChild => InNormal(
+                state,
+                () => FormReducer.Reduce(state, new OpenChildFormRequested())),
             ActionIds.IssueUnlink => InNormal(state, () => LinkReducer.Unlink(state, at)),
             ActionIds.IssueLink => InNormal(state, () => FormReducer.Reduce(state, new OpenLinkFormRequested())),
             ActionIds.IssueEdit => InNormal(state, () => FormOpener.Edit(state)),

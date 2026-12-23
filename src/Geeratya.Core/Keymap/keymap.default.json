@@ -111,6 +111,7 @@
     { "mode": "normal", "keys": "Space k k", "action": "rank.to" },
     { "mode": "normal", "keys": "Space i d", "action": "issue.delete" },
     { "mode": "normal", "keys": "Space i c", "action": "issue.create" },
+    { "mode": "normal", "keys": "Space i n", "action": "issue.create-child" },
     { "mode": "normal", "keys": "Space u", "action": "issue.create-subtask" },
     { "mode": "normal", "keys": "Space i C", "action": "issue.create-subtask" },
     { "mode": "normal", "keys": "Space i l", "action": "issue.link" },

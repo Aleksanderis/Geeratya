@@ -15,6 +15,7 @@ public static class WriteRemoval
     public static AppState Apply(AppState state, IReadOnlyList<string> keys)
     {
         var set = new HashSet<string>(keys, StringComparer.OrdinalIgnoreCase);
+        state = CreatedIssues.Forget(state, keys);
         state = DetailReducer.MapChildren(state, row => set.Contains(row.Key) ? null : row);
 
         var tabs = state.Session.Tabs.Select(tab => Without(tab, keys, set)).ToArray();

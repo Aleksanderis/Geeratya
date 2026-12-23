@@ -18,6 +18,7 @@
 │           │               │   Alt-h      Move to previous column                                         │           │
 │           │               │   <space>id  Delete                                                          │           │
 │           │               │   <space>ic  Create issue                                                    │           │
+│           │               │   <space>in  Create child issue                                              │           │
 │           │               │   <space>u   Create sub-task  (<space>iC)                                    │           │
 │           │               │   <space>il  Link issue                                                      │           │
 │           │               │   <space>iu  Remove link                                                     │           │
@@ -27,8 +28,7 @@
 │           │               │                                                                              │           │
 │           │               │ Comment                                                                      │           │
 │           │               │   <space>ma  Add comment                                                     │           │
-│           │               │   <space>me  Edit comment                                                    │           │
-│           │               │   <space>mr  Reply                                                          ▼│           │
+│           │               │   <space>me  Edit comment                                                   ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

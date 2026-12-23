@@ -13,10 +13,10 @@
 │ │               │   <space>ip  Change parent                               │ │
 │ │               │   <space>it  Change type                                 │ │
 │ │               │   <space>c   Change status  (<space>is)                  │ │
+│ │               │   <space>in  Create child issue                          │ │
 │ │               │   <space>u   Create sub-task  (<space>iC)                │ │
 │ │               │                                                          │ │
-│ │               │ Rank                                                     │ │
-│ │               │   Alt-k      Rank up                                    ▼│ │
+│ │               │ Rank                                                    ▼│ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
 │ │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close  │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │

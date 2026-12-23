@@ -2,10 +2,11 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Basics      │   <space>vd  Done cutoff                                                    ▲│           │
-│           │   Global      │   /          Search issues                                                   │           │
-│           │   All actions │   <space>vv  Open saved view                                                 │           │
-│           │   Commands    │   <space>vw  Save view                                                       │           │
+│           │   Basics      │   zo         Unfold next lane                                               ▲│           │
+│           │   Global      │   <space>vd  Done cutoff                                                     │           │
+│           │   All actions │   /          Search issues                                                   │           │
+│           │   Commands    │   <space>vv  Open saved view                                                 │           │
+│           │               │   <space>vw  Save view                                                       │           │
 │           │               │   <space>*   Switch command level                                            │           │
 │           │               │   <space>sv  Switch sprint                                                   │           │
 │           │               │   <space>sn  Create sprint                                                   │           │
@@ -27,8 +28,7 @@
 │           │               │   Alt-8      Go to tab 8                                                     │           │
 │           │               │   Alt-9      Go to tab 9                                                     │           │
 │           │               │   Ctrl-t     New tab                                                         │           │
-│           │               │   Ctrl-w c   Close tab                                                       │           │
-│           │               │   <space>T   List tabs                                                      ▼│           │
+│           │               │   Ctrl-w c   Close tab                                                      ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

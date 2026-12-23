@@ -95,6 +95,7 @@ public static class ActionIds
     public const string IssueDelete = "issue.delete";
     public const string IssueCreate = "issue.create";
     public const string IssueCreateSubtask = "issue.create-subtask";
+    public const string IssueCreateChild = "issue.create-child";
     public const string IssueLink = "issue.link";
     public const string IssueUnlink = "issue.unlink";
     public const string IssueEdit = "issue.edit";

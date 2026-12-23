@@ -16,7 +16,7 @@ namespace Geeratya.Core.Tests.Detail;
 
 /// <summary>The issue keys act on the child issue row under the cursor of an epic (#1148).</summary>
 [Trait("Os", "Independent")]
-public class ChildRowTargetTests
+public partial class ChildRowTargetTests
 {
     private static readonly DateTimeOffset _now = new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
     private static readonly Profile _work = new("work", "https://work.atlassian.net", "me@work.test");
@@ -32,8 +32,9 @@ public class ChildRowTargetTests
     {
         var target = IssueTargets.Of(OnLine(Opened(), "A-2"));
 
-        Assert.Equal(new IssueTarget("A-2", false), target);
-        Assert.Equal(new IssueTarget("A-1", false), IssueTargets.Of(Opened()));
+        // Both take a child issue: the row of an epic stands for the epic there.
+        Assert.Equal(new IssueTarget("A-2", false) { TakesChildren = true }, target);
+        Assert.Equal(new IssueTarget("A-1", false) { TakesChildren = true }, IssueTargets.Of(Opened()));
     }
 
     [Fact]

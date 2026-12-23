@@ -80,7 +80,8 @@ The `<space>v` rows (M6) are provisional; nothing else depends on them. Level: E
 | `<space>c` `<space>is` | `issue.transition` | Change status: picker of the available transitions, then required fields | E | click the status badge | M2 #159, built |
 | `Alt-l` / `Alt-h` | `issue.transition-next` / `issue.transition-previous` | Columns layout: move the card to the next or previous column (a form opens when fields are required) | E | drag the card to another column | M2 #159, built |
 | `<space>ic` | `issue.create` | Create an issue (type picker, then the form) | E | `+` in the view header | M2 #162 (bound) |
-| `<space>u` `<space>iC` | `issue.create-subtask` | Create a sub-task of the selected issue | E | context menu | M2 #162 (bound) |
+| `<space>u` `<space>iC` | `issue.create-subtask` | Create a sub-task of the selected issue (of an epic only in company-managed projects, #1169) | E | context menu | M2 #162 (bound) |
+| `<space>in` | `issue.create-child` | Create a child issue of the epic (row under the cursor, else the shown or selected one): the types one level below it, never sub-tasks (`:create child`) | E | context menu | M9 #1169 (bound) |
 | `<space>ie` | `issue.edit` | Edit the title in place: opens the issue detail (from a list or board) with the title pane in the edit state (`ux-screens.md`, "Editing in place"); `:priority` and `:labels` open the one-field form | E | click the field in the detail | M2 #164, M7 #709 |
 | `y` | `detail.yank` | In the issue detail, copy the Visual selection (started with `v`) to the system clipboard, or with none the whole Description, comment or field under the cursor; in a list, board or backlog it copies the key of the selected issue (#876) | E | drag over the lines (`Drag rows`) | M7 #773 |
 | `<space>y y` | `yank.key` | Copy the key of the focused issue: the selected row or card, the shown issue, or the sub-task, linked issue, parent or epic under the detail cursor | E | right-click menu | M9 #876 |

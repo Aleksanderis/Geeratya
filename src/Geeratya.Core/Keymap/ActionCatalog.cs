@@ -66,6 +66,7 @@ public static class ActionCatalog
         [ActionIds.SelectionMark] = ActionScope.Lists,
         [ActionIds.IssueDelete] = ActionScope.Views,
         [ActionIds.IssueCreateSubtask] = ActionScope.Views,
+        [ActionIds.IssueCreateChild] = ActionScope.Views,
         [ActionIds.IssueLink] = ActionScope.Views,
         [ActionIds.IssueUnlink] = ActionScope.Detail,
         [ActionIds.CommentAdd] = ActionScope.Detail,
@@ -179,6 +180,7 @@ public static class ActionCatalog
         new(ActionIds.SelectionMark, "Mark row"),
         new(ActionIds.IssueDelete, "Delete", CommandLevel.Advanced),
         new(ActionIds.IssueCreate, "Create issue"),
+        new(ActionIds.IssueCreateChild, "Create child issue"),
         new(ActionIds.IssueCreateSubtask, "Create sub-task"),
         new(ActionIds.IssueLink, "Link issue", CommandLevel.Advanced),
         new(

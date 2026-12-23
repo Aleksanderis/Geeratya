@@ -1,3 +1,4 @@
+using Geeratya.Core.Writes;
 using Geeratya.Core.Backlog;
 using Geeratya.Core.Cache;
 using Geeratya.Core.Detail;
@@ -68,7 +69,22 @@ public static partial class ViewReducer
             _ => state,
         };
 
+        next = WithCreated(next, command);
+
         return new ReduceResult(next, effects.Count == 0 ? _noEffects : effects);
+    }
+
+    // A reply that replaced rows may predate a create: what was created is listed again (#1170).
+    private static AppState WithCreated(AppState state, ViewCommand command)
+    {
+        return command switch
+        {
+            ViewPageLoaded page => CreatedIssues.Apply(state, page.At),
+            IssueDetailLoaded issue => CreatedIssues.Apply(state, issue.At),
+            IssueChildrenLoaded children => CreatedIssues.Apply(state, children.At),
+            ViewCacheLoaded or IssueDetailCached => CreatedIssues.Apply(state, default),
+            _ => state,
+        };
     }
 
     private static AppState Open(AppState state, ViewDefinition definition, List<Effect> effects)

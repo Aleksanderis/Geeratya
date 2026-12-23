@@ -24,6 +24,7 @@ public static class ContextMenus
         ActionIds.IssueEdit,
         ActionIds.IssueAssignMe,
         ActionIds.IssueTransitionPrevious,
+        ActionIds.IssueCreateChild,
         ActionIds.IssueCreateSubtask,
         ActionIds.IssueLink,
         ActionIds.IssueUnlink,

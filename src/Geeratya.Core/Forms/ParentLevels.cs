@@ -3,7 +3,7 @@ namespace Geeratya.Core.Forms;
 /// <summary>
 /// Which parents an issue type accepts. Jira's hierarchy is by level (epic 1, standard issue types 0, sub-tasks -1,
 /// more levels above the epic with Advanced Roadmaps): a parent is always the level directly above, a sub-task's is a
-/// standard issue (level 0). The same rule holds for company-managed and team-managed projects.
+/// standard issue (level 0; company-managed also accepts an epic, which the create form passes itself). The same rule holds for company-managed and team-managed projects.
 /// </summary>
 public static class ParentLevels
 {

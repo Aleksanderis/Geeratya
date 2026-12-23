@@ -40,6 +40,9 @@ public sealed record IssueDetail(
     IReadOnlyList<IssueLink> Links,
     IReadOnlyList<IssueAttachment> Attachments)
 {
+    /// <summary>Whether the project is team-managed (its <c>simplified</c> flag); false when Jira did not say.</summary>
+    public bool TeamManaged { get; init; }
+
     /// <summary>The sprints the Sprint field lists, oldest first; empty when none or not requested.</summary>
     public IReadOnlyList<IssueSprint> Sprints { get; init; } = [];
 

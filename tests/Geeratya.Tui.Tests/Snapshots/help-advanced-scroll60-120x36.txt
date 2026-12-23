@@ -2,10 +2,11 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Basics      │   <space>sc  Complete sprint                                                ▲│           │
-│           │   Global      │   <space>sg  Show goal                                                       │           │
-│           │   All actions │                                                                              │           │
-│           │   Commands    │ Tabs                                                                         │           │
+│           │   Basics      │   <space>ss  Start sprint                                                   ▲│           │
+│           │   Global      │   <space>sc  Complete sprint                                                 │           │
+│           │   All actions │   <space>sg  Show goal                                                       │           │
+│           │   Commands    │                                                                              │           │
+│           │               │ Tabs                                                                         │           │
 │           │               │   Tab        Next tab  (gt, L)                                               │           │
 │           │               │   Shift-Tab  Previous tab  (gT, H)                                           │           │
 │           │               │   Ctrl-^     Previously active tab  (<space><Tab>)                           │           │
@@ -27,8 +28,7 @@
 │           │               │   j/↓        Move down                                                       │           │
 │           │               │   k/↑        Move up                                                         │           │
 │           │               │   h/←        Move left                                                       │           │
-│           │               │   l/→        Move right                                                      │           │
-│           │               │   gg         Go to the top  (Home)                                          ▼│           │
+│           │               │   l/→        Move right                                                     ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

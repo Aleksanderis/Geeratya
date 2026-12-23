@@ -58,11 +58,20 @@ internal static partial class DetailReducer
     /// </summary>
     public static AppState MapChildren(AppState state, Func<IssueSummary, IssueSummary?> map)
     {
+        return MapDetails(state, detail => ChildrenMapped(detail, map));
+    }
+
+    /// <summary>
+    /// Applies <paramref name="change"/> to every stacked issue of every tab and lays the changed ones out again;
+    /// a change returns the issue as it is when there is nothing to do.
+    /// </summary>
+    public static AppState MapDetails(AppState state, Func<DetailState, DetailState> change)
+    {
         var next = state;
 
         foreach (var tab in state.Session.Tabs)
         {
-            var stack = tab.Detail.Select(detail => ChildrenMapped(state, tab, detail, map)).ToArray();
+            var stack = tab.Detail.Select(detail => Changed(state, tab, detail, change)).ToArray();
 
             if (!stack.SequenceEqual(tab.Detail, ReferenceEqualityComparer.Instance))
             {
@@ -73,11 +82,20 @@ internal static partial class DetailReducer
         return next;
     }
 
-    private static DetailState ChildrenMapped(
+    private static DetailState Changed(
         AppState state,
         TabState tab,
         DetailState detail,
-        Func<IssueSummary, IssueSummary?> map)
+        Func<DetailState, DetailState> change)
+    {
+        var changed = change(detail);
+
+        return ReferenceEquals(changed, detail)
+            ? detail
+            : Layout(changed, DetailSize.Columns(state), DetailSize.ListRows(state, tab));
+    }
+
+    private static DetailState ChildrenMapped(DetailState detail, Func<IssueSummary, IssueSummary?> map)
     {
         if (detail.Children is not { } children)
         {
@@ -88,7 +106,7 @@ internal static partial class DetailReducer
 
         return mapped.SequenceEqual(children, ReferenceEqualityComparer.Instance)
             ? detail
-            : Layout(detail with { Children = mapped }, DetailSize.Columns(state), DetailSize.ListRows(state, tab));
+            : detail with { Children = mapped };
     }
 
     /// <summary>The edit metadata arrived: the stacked issue of the tab with that key learns which fields are editable.</summary>
