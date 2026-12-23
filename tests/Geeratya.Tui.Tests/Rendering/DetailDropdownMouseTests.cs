@@ -51,6 +51,33 @@ public class DetailDropdownMouseTests
         Assert.Equal(["4"], change.Value.Chosen);
     }
 
+    [Theory]
+    [InlineData(false, 14)]
+    [InlineData(true, 4)]
+    public void GivenAWideTerminal_WhenADropdownIsOpenOrClosed_ThenItsRowsAndTheMenuMarkerStayInsideTheCard(
+        bool fullScreen,
+        int paneLeft)
+    {
+        const int wide = 200;
+        var bodyHeight = FrameBuilder.BodyHeight(Height);
+        var resize = new ViewportChanged(
+            Height - 1 - FrameBuilder.HeaderRows - ListLayout.HeaderRows - ListLayout.FooterRows,
+            wide,
+            bodyHeight);
+        var resized = _reducer.Reduce(PriorityDropdown() with { PopupFullScreen = fullScreen }, resize).State;
+        var closed = _reducer.Reduce(Loaded() with { PopupFullScreen = fullScreen }, resize).State;
+        var box = DetailOverlayGeometry.Place(wide, bodyHeight, fullScreen);
+
+        var dropdown = FrameBuilder.BuildStyled(resized, wide, Height, _keymap)!;
+        var rows = RegionProbe.Rows(dropdown, MouseTarget.FormChoice);
+        var marker = FrameBuilder.BuildStyled(closed, wide, Height, _keymap)!.RowMenuMarker!;
+
+        Assert.Equal(paneLeft, box.Left);
+        Assert.NotEmpty(rows);
+        Assert.All(rows, row => Assert.InRange(row.Region.Left, box.Left, box.Left + box.Width - 1));
+        Assert.InRange(marker.Left, box.Left, box.Left + box.Width - 1);
+    }
+
     [Fact]
     public void GivenAPriorityDropdown_WhenClickingOutsideIt_ThenItClosesAndTheIssueStaysOpen()
     {
@@ -71,7 +98,7 @@ public class DetailDropdownMouseTests
     {
         var state = TitleEditing();
         var frame = FrameBuilder.BuildStyled(state, Width, Height, _keymap)!;
-        var box = DetailOverlayGeometry.Place(Width, FrameBuilder.BodyHeight(Height));
+        var box = DetailOverlayGeometry.Place(Width, FrameBuilder.BodyHeight(Height), false);
         var context = MouseContext.From(state, Width, Height, FrameBuilder.HeaderRows, _now, frame.Regions);
 
         var inside = MouseResolver.Resolve(

@@ -16,6 +16,7 @@
 │           │               │   Ctrl-k/↑   Focus upper pane  (Ctrl-w k/↑)                                  │           │
 │           │               │   Ctrl-l/→   Focus right pane  (Ctrl-w l/→)                                  │           │
 │           │               │   <space>z   Zoom pane                                                       │           │
+│           │               │   <space>Z   Toggle full screen                                              │           │
 │           │               │   i          Edit in place                                                   │           │
 │           │               │   y          Copy selection                                                  │           │
 │           │               │   <space>j   Jump to row                                                     │           │
@@ -27,8 +28,7 @@
 │           │               │   :          Command palette  (Ctrl-p)                                       │           │
 │           │               │   <space>a   Issue actions menu                                              │           │
 │           │               │   <space>n   Message history                                                 │           │
-│           │               │   <space>x   Dismiss message                                                 │           │
-│           │               │   <space>,   Settings                                                       ▼│           │
+│           │               │   <space>x   Dismiss message                                                ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

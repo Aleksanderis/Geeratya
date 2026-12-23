@@ -29,9 +29,10 @@ public static class CreatePaneOverlay
         bool ascii,
         int width,
         int height,
+        bool fullScreen,
         List<OverlayRegion>? regions = null)
     {
-        var box = DetailOverlayGeometry.Place(width, height);
+        var box = DetailOverlayGeometry.Place(width, height, fullScreen);
 
         if (box.Width < Panel.MinFramedWidth || box.Height < 3)
         {

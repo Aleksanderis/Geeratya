@@ -33,14 +33,14 @@ public static class CreateDetailsFit
     /// The rows of the Details pane for a viewport; 0 while the viewport is unknown. An estimate: it assumes a one-row
     /// title pane and a Description pane in one column (the pane scrolls when it is off by a row or two).
     /// </summary>
-    public static int Rows(FormState form, int columns, int bodyHeight)
+    public static int Rows(FormState form, int columns, int bodyHeight, bool fullScreen)
     {
         if (columns <= 0 || bodyHeight < 0)
         {
             return 0;
         }
 
-        var box = DetailOverlayGeometry.Place(columns, bodyHeight);
+        var box = DetailOverlayGeometry.Place(columns, bodyHeight, fullScreen);
 
         if (DetailLayout.HasSidebar(box.Width))
         {
@@ -99,7 +99,7 @@ public static class CreateDetailsFit
             return state;
         }
 
-        var rows = Rows(form, state.ViewportColumns, state.ViewportBodyHeight);
+        var rows = Rows(form, state.ViewportColumns, state.ViewportBodyHeight, state.PopupFullScreen);
 
         if (rows == form.DetailsRows)
         {

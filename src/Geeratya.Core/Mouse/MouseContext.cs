@@ -99,7 +99,7 @@ public sealed record MouseContext(int Width, int Height, int HeaderRows, bool Ov
             ColumnsLayout = tab?.Definition.Layout == ViewLayout.Columns,
             ActiveTab = tab?.Id,
             DetailBox = tab is { Detail.Count: > 0 }
-                ? DetailOverlayGeometry.Place(width, Math.Max(0, height - 1 - headerRows))
+                ? DetailOverlayGeometry.Place(width, Math.Max(0, height - 1 - headerRows), state.PopupFullScreen)
                 : null,
             WheelTarget = wheel?.Target,
             WheelScope = wheel?.Scope ?? WheelScope.Screen,

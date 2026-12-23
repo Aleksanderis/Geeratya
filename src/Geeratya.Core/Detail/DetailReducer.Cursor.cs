@@ -317,7 +317,7 @@ internal static partial class DetailReducer
             return Layout(detail with { Zoomed = null }, columns, listRows + DetailZoom.StripRows, commentsRow);
         }
 
-        var anchored = detail.Document is { } old && old.Width == width ? Anchored(detail, old, document) : detail.Cursor;
+        var anchored = detail.Document is { } old ? Anchored(detail, old, document) : detail.Cursor;
         var side = document.Side is null ? null : SideAnchored(detail, document.Side);
         var laidOut = Clamp(
             detail with { Document = document, Cursor = anchored, SideCursor = side, YankAnchor = null },
@@ -328,8 +328,8 @@ internal static partial class DetailReducer
 
     /// <summary>
     /// The cursor line in <paramref name="document"/> that shows the same row as the cursor did in
-    /// <paramref name="old"/> (same target, same offset inside a wrapped row), so data arriving above the cursor does
-    /// not move it onto another row. A plain line keeps its line number.
+    /// <paramref name="old"/> (same target, same offset inside a wrapped row, at most its last line), so data arriving
+    /// above the cursor or another width does not move it onto another row. A plain line keeps its line number.
     /// </summary>
     private static int Anchored(DetailState detail, DetailDocument old, DetailDocument document)
     {
@@ -349,7 +349,14 @@ internal static partial class DetailReducer
         {
             if (Equals(document.Targets[line], target))
             {
-                return Math.Min(line + detail.Cursor - start, document.Targets.Count - 1);
+                var last = line;
+
+                while (last + 1 < document.Targets.Count && Equals(document.Targets[last + 1], target))
+                {
+                    last++;
+                }
+
+                return Math.Min(line + detail.Cursor - start, last);
             }
         }
 

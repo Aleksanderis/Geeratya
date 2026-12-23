@@ -478,6 +478,38 @@ public class StatusBarTests
         Assert.DoesNotContain("<space>z zoom", zoomed);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GivenTheDetail_WhenTheCapNarrowsThePopup_ThenTheFullScreenHintShows(bool zoomed)
+    {
+        var state = With(ViewLayout.List, detail: true);
+        var tab = state.Session.Tabs[0];
+
+        if (zoomed)
+        {
+            tab = tab with { Detail = [tab.Detail[0] with { Zoomed = PaneIds.Description }] };
+        }
+
+        state = state with { Session = state.Session with { Tabs = [tab] } };
+
+        var capped = StatusBar.Render(state with { ViewportColumns = 240 }, 240, _keymap);
+        var uncapped = StatusBar.Render(state with { ViewportColumns = 180 }, 240, _keymap);
+
+        Assert.Contains("<space>Z full screen", capped, StringComparison.Ordinal);
+        Assert.DoesNotContain("full screen", uncapped, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GivenTheDetailOnA200ColumnLine_WhenRendering_ThenTheFullScreenHintFits()
+    {
+        var state = With(ViewLayout.List, detail: true) with { ViewportColumns = 200 };
+
+        var line = StatusBar.Render(state, 200, _keymap);
+
+        Assert.Contains("<space>Z full screen", line, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void GivenARemappedBrowserKey_WhenRendering_ThenTheHintShowsTheNewKey()
     {

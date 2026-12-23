@@ -290,7 +290,7 @@ public static partial class ViewReducer
             return state;
         }
 
-        var layoutColumns = DetailSize.Columns(columns, bodyHeight);
+        var layoutColumns = DetailSize.Columns(columns, bodyHeight, state.PopupFullScreen);
         var tabs = state.Session.Tabs
             .Select(tab => DetailReducer.Resized(
                 Resized(tab, height) with { ViewWidth = columns },

@@ -42,7 +42,7 @@ public static partial class ViewReducer
     /// </summary>
     public static AppState FocusUnderWheel(AppState state, int column, int row)
     {
-        var box = DetailOverlayGeometry.Place(state.ViewportColumns, state.ViewportBodyHeight);
+        var box = DetailOverlayGeometry.Place(state.ViewportColumns, state.ViewportBodyHeight, state.PopupFullScreen);
 
         if (state.Session.Active is not { } id || Find(state.Session.Tabs, id) is not { Detail.Count: > 0 } tab)
         {
@@ -59,7 +59,7 @@ public static partial class ViewReducer
             return null;
         }
 
-        var box = DetailOverlayGeometry.Place(state.ViewportColumns, state.ViewportBodyHeight);
+        var box = DetailOverlayGeometry.Place(state.ViewportColumns, state.ViewportBodyHeight, state.PopupFullScreen);
 
         return new DetailPointerOver(tab, DetailPointer.Locate(state, tab, row - box.Top, column - box.Left));
     }

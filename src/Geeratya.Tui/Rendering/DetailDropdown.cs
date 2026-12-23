@@ -38,7 +38,7 @@ public static class DetailDropdown
             return body;
         }
 
-        var box = DetailOverlayGeometry.Place(width, height);
+        var box = DetailOverlayGeometry.Place(width, height, state.PopupFullScreen);
         var onSide = document.Side is not null && detail.SideCursor is not null;
         var room = onSide ? DetailLayout.SidebarWidthFor(document.Width) - (2 * SidebarInset) : box.Width - 2;
         var wide = PickerBox.WidthFor(room);
