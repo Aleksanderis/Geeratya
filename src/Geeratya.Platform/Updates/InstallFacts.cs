@@ -15,8 +15,4 @@ public sealed record InstallFacts(
     string? Marker,
     string? OsRelease,
     string Home,
-    string LocalAppData)
-{
-    /// <summary>True when the Arch package this project used to ship owns the installed files (it never updates).</summary>
-    public bool HasOldArchPackage { get; init; }
-}
+    string LocalAppData);

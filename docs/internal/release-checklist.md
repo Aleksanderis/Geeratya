@@ -27,7 +27,7 @@ Short procedure for cutting a release. The mechanics of each workflow are in `do
 
 Others package Geeratya (the AUR `geeratya-bin` is the community's; there is no step for us on the AUR), so:
 
-- Tags (`v<version>`) and asset names (`geeratya-<version>-<rid>.tar.gz|.zip`, `SHA256SUMS`) stay stable.
+- Tags (`v<version>`), asset names (`geeratya-<version>-<rid>.tar.gz|.zip`, `SHA256SUMS`) and the archive layout (folder `geeratya-<version>-<rid>/` with `geeratya`, `LICENSE`, `README.txt`) stay stable.
 - Files of a published release are never replaced or removed (the AUR and Homebrew pin their checksums); `release.yml` refuses to touch a published release. A bad asset is fixed by a new release.
 - New runtime dependencies and build changes are named in the release notes.
 

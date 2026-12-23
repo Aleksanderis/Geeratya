@@ -4,17 +4,12 @@ using Geeratya.Platform.Updates;
 namespace Geeratya.App.Updates;
 
 /// <summary>
-/// The running binary: where it is and how it got there. The route reads a marker file,
-/// <c>/etc/os-release</c> and the license folders, so it is worked out on first use and never on the start path.
+/// The running binary: where it is and how it got there. The route reads a marker file and
+/// <c>/etc/os-release</c>, so it is worked out on first use and never on the start path.
 /// </summary>
 public sealed class InstalledBinary
 {
     private const string OsReleasePath = "/etc/os-release";
-
-    // License folders name the Arch package that owns /usr/bin/geeratya: ours was `geeratya`, the AUR's is
-    // `geeratya-bin`.
-    private const string OldArchLicenses = "/usr/share/licenses/geeratya";
-    private const string AurLicenses = "/usr/share/licenses/geeratya-bin";
 
     private readonly OperatingSystemKind _operatingSystem;
     private readonly PlatformFolders _folders;
@@ -58,12 +53,7 @@ public sealed class InstalledBinary
         var marker = ReadQuietly(System.IO.Path.Combine(folder, InstallRouteDetector.MarkerFileName));
         var osRelease = _operatingSystem == OperatingSystemKind.Linux ? ReadQuietly(OsReleasePath) : null;
 
-        var oldArchPackage = Directory.Exists(OldArchLicenses) && !Directory.Exists(AurLicenses);
-
-        return new InstallFacts(_operatingSystem, Path, marker, osRelease, _folders.Home, _folders.LocalAppData)
-        {
-            HasOldArchPackage = oldArchPackage,
-        };
+        return new InstallFacts(_operatingSystem, Path, marker, osRelease, _folders.Home, _folders.LocalAppData);
     }
 
     private static string? ReadQuietly(string path)

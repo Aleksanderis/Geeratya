@@ -78,18 +78,6 @@ public class InstallRouteDetectorTests
         Assert.Contains(expected, route.Instructions, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void GivenOurOldArchPackage_WhenDetecting_ThenTheSwitchToTheAurPackageIsNamed()
-    {
-        var facts = Facts(OperatingSystemKind.Linux, "/usr/bin/geeratya", ArchRelease) with { HasOldArchPackage = true };
-
-        var route = InstallRouteDetector.Detect(facts);
-
-        Assert.Equal(InstallRouteKind.PackageManager, route.Kind);
-        Assert.Contains("yay -S geeratya-bin", route.Instructions, StringComparison.Ordinal);
-        Assert.DoesNotContain("pkg.tar.zst", route.Instructions, StringComparison.Ordinal);
-    }
-
     [Theory]
     [InlineData(OperatingSystemKind.Linux, "/opt/geeratya/geeratya")]
     [InlineData(OperatingSystemKind.MacOs, "/Applications/geeratya")]

@@ -73,23 +73,20 @@ public static class InstallRouteDetector
         if (path.StartsWith("/usr/bin/", StringComparison.Ordinal)
             || path.StartsWith("/bin/", StringComparison.Ordinal))
         {
-            return new InstallRoute(InstallRouteKind.PackageManager, PackageText(install));
+            return new InstallRoute(InstallRouteKind.PackageManager, PackageText(install.OsRelease));
         }
 
         return IsScriptFolder(path, install) ? Script() : Manual();
     }
 
-    private static string PackageText(InstallFacts install)
+    private static string PackageText(string? osRelease)
     {
-        var families = OsReleaseFamilies(install.OsRelease);
+        var families = OsReleaseFamilies(osRelease);
 
         // On Arch the package is the community's `geeratya-bin` in the AUR; we publish none.
         if (families.Contains("arch"))
         {
-            return install.HasOldArchPackage
-                ? "switch to the AUR package with `yay -S geeratya-bin` (it replaces the old `geeratya` package, "
-                    + "which gets no more updates)"
-                : "update with your AUR helper, for example `yay -Syu`";
+            return "update with your AUR helper, for example `yay -Syu`";
         }
 
         var download = $"download the new package from {ReleasesPage} and";
