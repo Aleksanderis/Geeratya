@@ -12,7 +12,7 @@ namespace Geeratya.Core.Text;
 /// <see cref="TextRole.EditCaret"/>, and the typed text itself is always in <see cref="TypedRole"/>: no surface picks
 /// a role of its own, so the same text and caret draw the same cells in every colour tier. Selected text (a buffer
 /// with an <see cref="TextBuffer.Anchor"/>) is drawn in <see cref="SelectedRole"/>, the one selection look of every
-/// surface that selects. <see cref="Plain"/> is the plain-text variant for the two surfaces that are one string (the
+/// surface that selects. <see cref="Marked"/> is the plain-text variant for the two surfaces that are one string (the
 /// status bar and the Help title). Pure.
 /// </summary>
 public static class CaretText
@@ -155,7 +155,7 @@ public static class CaretText
     /// The text cut around its caret to fit <paramref name="width"/> and the column of the caret in it, for a surface
     /// that is one plain string: the caller marks that cell (<see cref="StyledSpan.Caret"/>).
     /// </summary>
-    public static (string Text, int Column) Plain(TextBuffer prompt, int width)
+    public static (string Text, int Column) Marked(TextBuffer prompt, int width)
     {
         var window = PromptWindow.Of(prompt, width);
 

@@ -149,7 +149,7 @@ public static class HelpOverlay
 
         var filter = TextBuffer.FromBack(state.HelpFilter, state.HelpFilterBack);
         // The corner, one rule and the space the chip starts with.
-        var column = 3 + TextWidth.Of($"{Title}  {FilterPrefix}") + CaretText.Plain(filter, FilterRoom(boxWidth)).Column;
+        var column = 3 + TextWidth.Of($"{Title}  {FilterPrefix}") + CaretText.Marked(filter, FilterRoom(boxWidth)).Column;
 
         return StyledLines.MarkCaret(edge, column);
     }
@@ -176,7 +176,7 @@ public static class HelpOverlay
             return $"{Title}  {FilterPrefix}{window.Before}{window.After}";
         }
 
-        return $"{Title}  {FilterPrefix}{CaretText.Plain(filter, room).Text}";
+        return $"{Title}  {FilterPrefix}{CaretText.Marked(filter, room).Text}";
     }
 
     private static StyledLine MenuRow(IReadOnlyList<string> names, int index, int current, int cells)

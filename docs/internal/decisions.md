@@ -465,3 +465,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 ## 2026-12-23
 
 **Stack:** A token file entry wins over the secret store's copy for the same profile, and that copy is deleted once the store can be reached (#1161; narrows the "secret store first" order of 2026-12-22, which still holds when only one of the two has a token). Why: an entry is only written when the store did not take the token, so it is the one saved last; removing needs no unasked write of a token into the keyring and no timestamps.
+
+**UI:** The caret is the terminal's cursor as a thin blinking bar while text is typed, on every surface, none outside editing (#1168; supersedes the block `EditCaret` cell of #996/#1033). Why: owner, a block does not read as edit mode; Gitunia draws its caret the same way.
+
+**UI:** In a form of several fields `Ctrl-j/k` and `Ctrl-Down/Up` move between fields while editing and in the navigate state, also with panes on the tab (#1168; narrows the pane-keys-in-forms rule of 2026-11-04, #701, to one-field forms). A choice field whose list is open keeps them for its rows.

@@ -69,8 +69,8 @@ public sealed class CaretTextTests
     [Fact]
     public void GivenAPlainStringSurface_WhenCutting_ThenTheTextHasNoMarkAndTheCaretColumnIsGiven()
     {
-        Assert.Equal(("abc", 3), CaretText.Plain(TextBuffer.Of("abc"), 20));
-        Assert.Equal(("abc", 2), CaretText.Plain(TextBuffer.FromBack("abc", 1), 20));
+        Assert.Equal(("abc", 3), CaretText.Marked(TextBuffer.Of("abc"), 20));
+        Assert.Equal(("abc", 2), CaretText.Marked(TextBuffer.FromBack("abc", 1), 20));
     }
 
     [Fact]

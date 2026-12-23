@@ -320,7 +320,7 @@ public static partial class StatusBar
         var prefix = FormPrefix(form);
         var used = TextWidth.Of($" {Badge(InputMode.Insert)}  {prefix}");
 
-        return $"{prefix}{CaretText.Plain(ProfileFormOverlay.PromptOf(form, form.Field), Math.Max(0, width - used)).Text}";
+        return $"{prefix}{CaretText.Marked(ProfileFormOverlay.PromptOf(form, form.Field), Math.Max(0, width - used)).Text}";
     }
 
     private static string FlashText(FlashJumpState flash, int width)
@@ -328,7 +328,7 @@ public static partial class StatusBar
         var used = TextWidth.Of($" {Badge(InputMode.Insert)}  {FlashPrompt}");
         var buffer = TextBuffer.FromBack(flash.Text, flash.Back);
 
-        return $"{FlashPrompt}{CaretText.Plain(buffer, Math.Max(0, width - used)).Text}";
+        return $"{FlashPrompt}{CaretText.Marked(buffer, Math.Max(0, width - used)).Text}";
     }
 
     // The column of the caret in a line that shows typed text (the flash jump, the profile form without its box).
@@ -366,7 +366,7 @@ public static partial class StatusBar
 
         var used = TextWidth.Of($" {Badge(InputMode.Insert)}  {prefix}");
 
-        return used + CaretText.Plain(buffer, Math.Max(0, width - used)).Column;
+        return used + CaretText.Marked(buffer, Math.Max(0, width - used)).Column;
     }
 
     private static string FormPrefix(ProfileForm form)

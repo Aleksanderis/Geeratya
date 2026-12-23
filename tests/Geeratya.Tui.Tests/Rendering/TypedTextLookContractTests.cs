@@ -15,7 +15,7 @@ namespace Geeratya.Tui.Tests.Rendering;
 /// frame (glyph, text role) and resolved by <see cref="Palette"/> in each colour tier (24-bit, 16-colour, no colour),
 /// then compared cell for cell with the first surface: the same glyphs, the same role and the same resolved look on
 /// the plain page, whatever the position. The ground of a place (an overlay's surface) is the place's own. The
-/// <see cref="CaretText.Plain"/> surfaces (Help title, status bar) are one plain string and outside the matrix
+/// <see cref="CaretText.Marked"/> surfaces (Help title, status bar) are one plain string and outside the matrix
 /// (<c>CaretFrameTests</c> covers them). Earlier contracts compared reducer states and role lists, so the same text drew
 /// on the selection fill in one place and underlined in another. A new text surface is added to
 /// <see cref="Surfaces"/>.
