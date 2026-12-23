@@ -12,7 +12,7 @@ Short procedure for cutting a release. The mechanics of each workflow are in `do
    - macOS arm64 can sit queued ~15 min and be cancelled by GitHub ("not acquired by Runner"): that is a missing optional leg, not a failure of the build; "Re-run failed jobs" later retries it. If `checksums and draft release` was nevertheless skipped, there is no draft: `gh run rerun <run id> --failed` rebuilds the leg and runs it.
    - A red linux-x64 or win-x64 leg means no release is made.
    - Re-running never touches a published release: the job fails instead.
-5. Review the draft on GitHub (assets: five archives, packages, `SHA256SUMS`; generated notes). Publish only after a green run with all five archives present (the manifests and the Homebrew and winget routes need every one); a red run is the signal not to. Edit the notes, then publish. Mark a release candidate as pre-release.
+5. Review the draft on GitHub (assets: five archives, packages, `SHA256SUMS`; generated notes). Publish only after a green run with all five archives present (the manifests and the Homebrew and winget routes need every one); a red run is the signal not to. Edit the notes, then publish. Mark a release candidate as pre-release. In the first release after v0.20.0, the Highlights also say that the Arch `.pkg.tar.zst` is gone and that its users switch with `yay -S geeratya-bin` (their old `geeratya update` cannot say it).
 6. Publishing triggers, for a final (not pre-release) release only: `homebrew.yml` (formula push to the tap; green with a notice when `HOMEBREW_TAP_TOKEN` is missing) and `winget.yml` (only when the repository variable `WINGET_SUBMIT` is `true`; skips with a notice when an earlier winget-pkgs PR is still open).
 7. Check that the install routes work: `geeratya update --check` from the previous version, the Homebrew formula, the packages from the release page.
 
@@ -27,7 +27,7 @@ Short procedure for cutting a release. The mechanics of each workflow are in `do
 
 Others package Geeratya (the AUR `geeratya-bin` is the community's; there is no step for us on the AUR), so:
 
-- Tags (`v<version>`), asset names (`geeratya-<version>-<rid>.tar.gz|.zip`, `SHA256SUMS`) and the archive layout (folder `geeratya-<version>-<rid>/` with `geeratya`, `LICENSE`, `README.txt`) stay stable.
+- Tags (`v<version>`), asset names (`geeratya-<version>-<rid>.tar.gz|.zip`, `SHA256SUMS`) and the archive layout (folder `geeratya-<version>-<rid>/` with `geeratya` (`geeratya.exe` on Windows), `LICENSE`, `README.txt`) stay stable.
 - Files of a published release are never replaced or removed (the AUR and Homebrew pin their checksums); `release.yml` refuses to touch a published release. A bad asset is fixed by a new release.
 - New runtime dependencies and build changes are named in the release notes.
 
