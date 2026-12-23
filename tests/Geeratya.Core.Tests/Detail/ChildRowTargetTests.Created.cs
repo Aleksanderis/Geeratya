@@ -168,13 +168,47 @@ public partial class ChildRowTargetTests
         Assert.Equal("A-9", Assert.Single(Active(loaded).Rows[0].Subtasks).Key);
     }
 
-    // A write of the request, confirmed by Jira.
-    private AppState Written(AppState state, WriteRequest request)
+    [Fact]
+    public void GivenTheCursorOnANewSubtask_WhenTheReloadedIssueOmitsIt_ThenTheCursorStaysOnIt()
+    {
+        var done = Created(Opened(), Summary("A-9", "Small step", _subtaskType, null), "Space", "i", "C");
+        var load = Assert.Single(done.Effects.OfType<LoadIssueDetailEffect>());
+        var onRow = OnLine(done.State, "A-9");
+        var reply = new IssueDetailLoaded(Active(onRow).Id, load.RequestId, Epic(), _now);
+
+        var reloaded = _reducer.Reduce(onRow, reply).State;
+
+        Assert.Equal("A-9", IssueTargets.Of(reloaded)!.Key);
+    }
+
+    [Fact]
+    public void GivenABoardCardWithANewSubtask_WhenAWriteReadsTheCardBackWithoutIt_ThenTheCardStillListsIt()
+    {
+        var profiles = ProfileCatalog.Empty.With(_work);
+        var start = AppState.Initial with { Profiles = profiles, Session = SiteSession.Empty(profiles.Active) };
+        var definition = new ViewDefinition(ViewSourceKind.Board, "4", ViewLayout.Columns, "Board");
+        var opened = _reducer.Reduce(start, new ViewOpenRequested(definition)).State;
+        var tab = Active(opened);
+        var card = Summary("A-1", "Big work", _story, null);
+        var page = new IssuePage([card], null, null);
+        var loaded = _reducer.Reduce(opened, new ViewPageLoaded(tab.Id, tab.RequestId, page, _now)).State;
+        var created = new CreatedChild("A-1", Summary("A-9", "Small step", _subtaskType, null), _now);
+        var remembered = CreatedIssues.Remember(loaded, created);
+        var change = new FieldChange("summary", FormFieldKind.Text, FormValue.OfText("Bigger work"));
+
+        var written = Written(remembered, new EditRequest("A-1", [change]), card with { Summary = "Bigger work" });
+
+        Assert.Equal("Bigger work", Active(written).Rows[0].Summary);
+        Assert.Equal("A-9", Assert.Single(Active(written).Rows[0].Subtasks).Key);
+    }
+
+    // A write of the request, confirmed by Jira with the rows it read back.
+    private AppState Written(AppState state, WriteRequest request, params IssueSummary[] rows)
     {
         var sent = _reducer.Reduce(state, new WriteRequested(Active(state).Id, request, _now, true)).State;
         var operation = Assert.Single(sent.Session.Operations);
 
-        return _reducer.Reduce(sent, new WriteSucceeded(operation.Id, _now, [])).State;
+        return _reducer.Reduce(sent, new WriteSucceeded(operation.Id, _now, rows)).State;
     }
 
     private static string Text(AppState state)

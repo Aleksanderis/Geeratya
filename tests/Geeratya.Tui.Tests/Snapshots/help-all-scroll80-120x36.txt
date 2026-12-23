@@ -28,8 +28,7 @@
 │           │               │   Esc        Cancel or close                                                 │           │
 │           │               │   :          Command palette  (Ctrl-p)                                       │           │
 │           │               │   <space>a   Issue actions menu                                              │           │
-│           │               │   <space>n   Message history                                                 │           │
-│           │               │   <space>x   Dismiss message                                                ▼│           │
+│           │               │   <space>n   Message history                                                ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

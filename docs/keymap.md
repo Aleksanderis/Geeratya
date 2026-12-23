@@ -289,14 +289,14 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `:board [name]` | Open a board as columns in a new tab |
 | `:backlog [name]` | Open a board's backlog in a new tab |
 | `:history clear` | Forget the recent JQL queries and issues of this profile |
-| `:view [name]|save <name>|rename <old> <new>|delete <name>` | Open, save, rename or delete a saved view (source and layout) |
-| `:tab new|rename [name]|close|next|prev|<n>` | Open the source picker, close or switch tabs |
-| `:donecutoff [auto|1w|2w|3w|4w|all]` | Choose how long a Kanban board keeps Done issues for this tab (auto follows Jira) |
-| `:lanes [none|assignee|epic|labels|parent|components|versions|queries]` | Group the board columns into lanes by assignee, epic, labels, sub-task parent, components, fix versions or the board's query lanes |
+| `:view [name]\|save <name>\|rename <old> <new>\|delete <name>` | Open, save, rename or delete a saved view (source and layout) |
+| `:tab new\|rename [name]\|close\|next\|prev\|<n>` | Open the source picker, close or switch tabs |
+| `:donecutoff [auto\|1w\|2w\|3w\|4w\|all]` | Choose how long a Kanban board keeps Done issues for this tab (auto follows Jira) |
+| `:lanes [none\|assignee\|epic\|labels\|parent\|components\|versions\|queries]` | Group the board columns into lanes by assignee, epic, labels, sub-task parent, components, fix versions or the board's query lanes |
 | `:edit` | Edit the fields of the selected or shown issue (field form) |
-| `:status [next|prev]` | Change the status of the selected or shown issue; next or prev moves the card a column |
+| `:status [next\|prev]` | Change the status of the selected or shown issue; next or prev moves the card a column |
 | `:labels` | Edit the labels of the selected or shown issue (field form) |
-| `:create [subtask|child]` | Create an issue, a sub-task of the selected issue, or a child issue of an epic (field form) |
+| `:create [subtask\|child]` | Create an issue, a sub-task of the selected issue, or a child issue of an epic (field form) |
 | `:priority` | Change the priority of the selected or shown issue (field form) |
 | `:parent` | Move the selected or shown issue to another parent or epic, or clear it (field form) |
 | `:type` | Change the issue type (for example to Story) of the selected or shown issue |
@@ -304,8 +304,8 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `:assign` | Assign the selected or shown issue: search people, or unassign |
 | `:assign-me` | Assign the selected or shown issue to me |
 | `:settings` | Open the settings screen: change the theme and the options |
-| `:profile [list]|add|edit [name]|switch <name>|remove <name>|check` | Open the profile manager, or add, edit, switch, remove or check a profile |
-| `:set [hints.statusBar|hints.whichKey|commandlevel|theme|transparent|labels.caps|jump.target|startup.restore|update.check|board.done-cutoff|comments.order] [value]` | List the settings, show one, or change one (saved) |
+| `:profile [list]\|add\|edit [name]\|switch <name>\|remove <name>\|check` | Open the profile manager, or add, edit, switch, remove or check a profile |
+| `:set [hints.statusBar\|hints.whichKey\|commandlevel\|theme\|transparent\|labels.caps\|jump.target\|startup.restore\|update.check\|board.done-cutoff\|comments.order] [value]` | List the settings, show one, or change one (saved) |
 | `:theme [name]` | Switch the colour theme (no name: list the families); saved |
 | `:keys reload` | Read keymap.json again and apply it |
 | `:help` | Show or hide help |
