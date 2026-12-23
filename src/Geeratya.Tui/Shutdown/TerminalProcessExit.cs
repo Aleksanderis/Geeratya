@@ -11,9 +11,9 @@ namespace Geeratya.Tui.Shutdown;
 /// </summary>
 public sealed class TerminalProcessExit : IProcessExit, IDisposable
 {
-    /// <summary>Leave the alternate screen, show the cursor, stop mouse and paste reporting, reset attributes.</summary>
+    /// <summary>Leave the alternate screen, give the cursor its default shape and show it, stop mouse and paste reporting, reset attributes.</summary>
     public const string ResetSequences =
-        "\e[?1049l\e[?25h\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?2004l\e[0m";
+        "\e[?1049l\e[0 q\e[?25h\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?2004l\e[0m";
 
     public const int ExitCode = 1;
 

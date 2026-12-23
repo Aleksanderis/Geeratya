@@ -66,11 +66,13 @@ public sealed partial class ShellHost
         _pendingEdit = null;
         _stalls?.Suspend();
         _uiThread.Detach();
+        HideCaret();
         _application!.Dispose();
 
         var result = Edit(edit.Text);
 
         OpenApplication();
+        ScheduleCaret();
 
         var finished = new ExternalEditFinished(edit.Tab, edit.Key, edit.CommentId, result.Text, result.Error);
 

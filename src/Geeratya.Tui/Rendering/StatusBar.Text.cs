@@ -317,18 +317,63 @@ public static partial class StatusBar
             return $"{step} {form.TestResult}";
         }
 
-        var prefix = $"{step} {ProfileFormOverlay.Label(form.Field)}: ";
+        var prefix = FormPrefix(form);
         var used = TextWidth.Of($" {Badge(InputMode.Insert)}  {prefix}");
 
-        return $"{prefix}{CaretText.Marked(ProfileFormOverlay.PromptOf(form, form.Field), Math.Max(0, width - used))}";
+        return $"{prefix}{CaretText.Marked(ProfileFormOverlay.PromptOf(form, form.Field), Math.Max(0, width - used)).Text}";
     }
 
     private static string FlashText(FlashJumpState flash, int width)
     {
         var used = TextWidth.Of($" {Badge(InputMode.Insert)}  {FlashPrompt}");
-        var marked = CaretText.Marked(TextBuffer.FromBack(flash.Text, flash.Back), Math.Max(0, width - used));
+        var buffer = TextBuffer.FromBack(flash.Text, flash.Back);
 
-        return $"{FlashPrompt}{marked}";
+        return $"{FlashPrompt}{CaretText.Marked(buffer, Math.Max(0, width - used)).Text}";
+    }
+
+    // The column of the caret in a line that shows typed text (the flash jump, the profile form without its box).
+    private static int? CaretColumn(AppState state, int width, bool confirmDialogShown)
+    {
+        if (state is not { Mode: InputMode.Insert, Editor: null, Picker: null, Jump: null, PasteProblem: null }
+            || FormReducer.OpenForm(state) is not null)
+        {
+            return null;
+        }
+
+        TextBuffer buffer;
+        string prefix;
+
+        if (state.FlashJump is { } flash)
+        {
+            if (state.Message is not null)
+            {
+                return null;
+            }
+
+            buffer = TextBuffer.FromBack(flash.Text, flash.Back);
+            prefix = FlashPrompt;
+        }
+        else if (!confirmDialogShown && state.Form is { Navigating: false, Error: null, TestResult: null } form
+            && state.ContextMenu is null)
+        {
+            buffer = ProfileFormOverlay.PromptOf(form, form.Field);
+            prefix = FormPrefix(form);
+        }
+        else
+        {
+            return null;
+        }
+
+        var used = TextWidth.Of($" {Badge(InputMode.Insert)}  {prefix}");
+
+        return used + CaretText.Marked(buffer, Math.Max(0, width - used)).Column;
+    }
+
+    private static string FormPrefix(ProfileForm form)
+    {
+        var step = $"[{(int)form.Field + 1}/{ProfileFormOverlay.FieldCount}]";
+
+        return $"{step} {ProfileFormOverlay.Label(form.Field)}: ";
     }
 
     /// <summary>The end of <paramref name="text"/> that fits in <paramref name="width"/> columns, never splitting a character.</summary>

@@ -70,7 +70,7 @@ public class ProfileFormOverlaySnapshotTests
 
         Assert.DoesNotContain(lines.Take(lines.Count - 1), line => line.Contains('┌'));
         Assert.Contains("[4/4]", lines[^1], StringComparison.Ordinal);
-        Assert.Contains("***_", lines[^1], StringComparison.Ordinal);
+        Assert.Contains("***", lines[^1], StringComparison.Ordinal);
         Assert.DoesNotContain(lines, line => line.Contains("s3cr3t", StringComparison.Ordinal));
     }
 

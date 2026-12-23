@@ -199,6 +199,8 @@ public enum TextRole
     /// <summary>The accent bar at the left of a selected row or value: a left-half-block glyph in the accent on the page colour, beside the selection tint.</summary>
     SelectionBar,
 
-    /// <summary>The caret of every text input: one filled block over the character it sits on (reverse video without colour).</summary>
+    /// <summary>
+    /// The cell at the caret of a text input: painted as body text, it is where the terminal's bar cursor goes.
+    /// </summary>
     EditCaret,
 }

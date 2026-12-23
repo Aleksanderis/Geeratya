@@ -200,7 +200,7 @@ public class InPaneEditTests
     }
 
     [Fact]
-    public void GivenTheDescriptionEditState_WhenBuildingTheDocument_ThenItIsAFilledFieldWithABlockCaretAndTheKeyHint()
+    public void GivenTheDescriptionEditState_WhenBuildingTheDocument_ThenItHasTheTextTheCaretCellAndTheKeyHint()
     {
         var state = Loaded(
             Press(OnTarget(Opened(Described("x")), DetailFieldIds.Description), "Enter"),

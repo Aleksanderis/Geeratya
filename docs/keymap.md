@@ -230,7 +230,9 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Ctrl-n` | Next row | `picker.next` | everyday |
 | `Ctrl-t` | Open in new tab | `picker.open-new-tab` | everyday |
 | `Ctrl-j` | Next row | `picker.next` | everyday |
+| `Ctrl-Down` | Next row | `picker.next` | everyday |
 | `Ctrl-k` | Previous row | `picker.previous` | everyday |
+| `Ctrl-Up` | Previous row | `picker.previous` | everyday |
 | `Ctrl-l` | Accept field | `form.next` | everyday |
 | `Ctrl-x` | Remove profile | `profile.remove` | everyday |
 | `Ctrl-a` | Add profile | `profile.add` | everyday |
