@@ -4,7 +4,6 @@ using Geeratya.Core.Selection;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
 using Geeratya.Jira.Boards.Models;
-using Geeratya.Jira.Paging;
 using Geeratya.Jira.Search.Models;
 
 namespace Geeratya.Core.Tests.Views;
