@@ -55,6 +55,66 @@ public class FormNavigationTests
         Assert.Equal(1, form.Focus);
     }
 
+    [Theory]
+    [InlineData("Ctrl-j")]
+    [InlineData("Ctrl-Down")]
+    [InlineData("Ctrl-k")]
+    [InlineData("Ctrl-Up")]
+    public void GivenEditing_WhenAFieldChordIsPressed_ThenTheOtherFieldIsEditedAndNothingIsTyped(string key)
+    {
+        var editing = Press(Loaded(), "Enter").State;
+
+        var form = Form(Press(editing, key).State);
+
+        Assert.Equal(1, form.Focus);
+        Assert.False(form.Navigating);
+        Assert.Equal(["Fix it", "Fix it"], form.Fields.Select(static field => field.Value.Text));
+    }
+
+    [Theory]
+    [InlineData("Ctrl-j")]
+    [InlineData("Ctrl-Up")]
+    public void GivenEditingAChoiceFieldWithItsList_WhenAFieldChordIsPressed_ThenTheListKeepsTheFocus(string key)
+    {
+        var editing = Press(Loaded(FormFieldKind.Select), "Enter").State;
+
+        var form = Form(Press(editing, key).State);
+
+        Assert.Equal(0, form.Focus);
+        Assert.NotNull(form.Suggest);
+    }
+
+    [Theory]
+    [InlineData("Ctrl-j", 1)]
+    [InlineData("Ctrl-Down", 1)]
+    [InlineData("Down", 0)]
+    public void GivenEditingAParagraph_WhenARowKeyIsPressed_ThenOnlyTheChordsLeaveTheField(string key, int focus)
+    {
+        var editing = Press(Loaded(FormFieldKind.Paragraph), "Enter").State;
+
+        var form = Form(Press(editing, key).State);
+
+        Assert.Equal(focus, form.Focus);
+    }
+
+    [Theory]
+    [InlineData("Ctrl-j", 14)]
+    [InlineData("Ctrl-k", 4)]
+    public void GivenAOneFieldParagraph_WhenAChordIsPressed_ThenTheCaretMovesALine(string key, int cursor)
+    {
+        var opened = Palette(Tabbed(), "labels").State;
+        var tab = opened.Session.Tabs[0];
+        var description = FormField.Create("description", "Description", FormFieldKind.Paragraph, false, [])
+            .WithInitial(FormValue.OfText("aaaa\nbbbb\ncccc"));
+        var loaded = _reducer.Reduce(opened, new FormMetadataLoaded(tab.Id, tab.Form!.RequestId, [description])).State;
+        var middle = Press(loaded, "Up").State;
+
+        var field = Form(Press(middle, key).State).Fields[0];
+
+        Assert.NotEqual(Form(middle).Fields[0].Back, field.Back);
+        Assert.Equal(cursor, field.Value.Text.Length - field.Back);
+    }
+
     [Fact]
     public void GivenNavigating_WhenAPrintableKeyIsPressed_ThenTheFieldIsNotChanged()
     {
@@ -183,9 +243,11 @@ public class FormNavigationTests
     {
         var opened = Palette(Tabbed(), "labels").State;
         var tab = opened.Session.Tabs[0];
-        var one = first == FormFieldKind.Select
-            ? FormField.Create("priority", "Priority", first, false, _options)
-            : FormField.Create("summary", "Summary", FormFieldKind.Text, false, []).WithInitial(FormValue.OfText("Fix it"));
+        var one = first switch
+        {
+            FormFieldKind.Select => FormField.Create("priority", "Priority", first, false, _options),
+            _ => FormField.Create("summary", "Summary", first, false, []).WithInitial(FormValue.OfText("Fix it")),
+        };
         var two = FormField.Create("labelsText", "Other", FormFieldKind.Text, false, []).WithInitial(FormValue.OfText("Fix it"));
 
         return NavigableFormState.Apply(

@@ -75,6 +75,9 @@ public sealed class ShellScreen : Window
     /// <summary>The cells of the row menu marker drawn last, null when none shows.</summary>
     public OverlayRegion? RowMenuMarker => _rowMenuMarker;
 
+    /// <summary>Where the typing caret of the frame built last is, null when nothing is typed.</summary>
+    public CaretCell? Caret { get; private set; }
+
     /// <summary>How many frames were built; a burst of commands in one loop iteration builds one (#933).</summary>
     public int FramesBuilt { get; private set; }
 
@@ -139,6 +142,7 @@ public sealed class ShellScreen : Window
 
         _regions = frame.Regions;
         _rowMenuMarker = frame.RowMenuMarker;
+        Caret = frame.Caret;
         var faint = _glyphs != GlyphSet.Ascii;
 
         _body.SetLines(ResolveLines(frame, faint));

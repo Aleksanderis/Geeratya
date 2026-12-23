@@ -200,6 +200,11 @@ public static class FrameBuilder
             StatusSegment = StatusBar.MessageSegment(state, width, clock),
         };
 
+        if (CaretCell.IsTyping(state))
+        {
+            frame = frame with { Caret = CaretCell.Find(frame.Header, frame.Body, status) };
+        }
+
         if (glyphs == GlyphSet.Ascii)
         {
             return Asciified(frame);
@@ -337,6 +342,7 @@ public static class FrameBuilder
             Regions = frame.Regions,
             RowMenuMarker = frame.RowMenuMarker,
             StatusSegment = Asciified(frame.StatusSegment),
+            Caret = frame.Caret,
         };
     }
 

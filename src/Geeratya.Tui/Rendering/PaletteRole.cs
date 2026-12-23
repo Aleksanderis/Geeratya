@@ -84,5 +84,4 @@ public enum PaletteRole
     UnassignedChip,
     ValueBlock,
     SelectionBar,
-    EditCaret,
 }

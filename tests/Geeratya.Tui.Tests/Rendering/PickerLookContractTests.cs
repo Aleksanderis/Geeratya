@@ -140,7 +140,7 @@ public class PickerLookContractTests
         var frame = Frame(Scene(presentation, field, scene));
         var box = RegionOf(frame, field.Label);
         var carets = frame.Body
-            .Select(static line => line.Spans.Count(static span => span.Role == TextRole.EditCaret))
+            .Select(static line => line.Spans.Count(static span => span.Caret))
             .ToList();
 
         Assert.Equal(1, carets.Sum());
@@ -189,7 +189,7 @@ public class PickerLookContractTests
         var frame = Frame(TypedScene(presentation, field, kind, scene));
         var box = RegionOf(frame, field.Label);
         var carets = frame.Body
-            .Select(static line => line.Spans.Count(static span => span.Role == TextRole.EditCaret))
+            .Select(static line => line.Spans.Count(static span => span.Caret))
             .ToList();
 
         Assert.Equal(1, carets.Sum());

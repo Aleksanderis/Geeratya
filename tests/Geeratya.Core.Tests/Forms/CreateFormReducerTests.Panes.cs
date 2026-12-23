@@ -154,14 +154,39 @@ public partial class CreateFormReducerTests
     }
 
     [Fact]
-    public void GivenEditing_WhenPressingCtrlJ_ThenThePaneDoesNotChangeBecauseEditingKeepsTheInsertRows()
+    public void GivenEditing_WhenPressingCtrlJ_ThenTheNextFieldIsEdited()
     {
         var state = WideForm();
 
         var after = Press(state, "Ctrl-j").State;
 
-        Assert.Equal("summary", FocusedId(after));
+        Assert.Equal(FocusedId(Press(state, "Tab").State), FocusedId(after));
+        Assert.NotEqual("summary", FocusedId(after));
         Assert.False(after.Session.Tabs[0].Form!.Navigating);
+    }
+
+    [Fact]
+    public void GivenEditingTheSummary_WhenPressingCtrlK_ThenItStaysThere()
+    {
+        var after = Press(WideForm(), "Ctrl-k").State;
+
+        Assert.Equal("summary", FocusedId(after));
+    }
+
+    [Fact]
+    public void GivenEditingTheLastField_WhenPressingCtrlJ_ThenItStaysThere()
+    {
+        var state = Sized(ChosenForm(_task, false, SummaryField(), DescriptionField()), WideColumns);
+        var walked = state;
+        for (var step = 0; step < state.Session.Tabs[0].Form!.Fields.Count + 5; step++)
+        {
+            walked = Press(walked, "Ctrl-j").State;
+        }
+
+        var after = Press(walked, "Ctrl-j").State;
+
+        Assert.Equal(FocusedId(walked), FocusedId(after));
+        Assert.NotEqual("summary", FocusedId(after));
     }
 
     [Fact]

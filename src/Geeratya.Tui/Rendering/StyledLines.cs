@@ -147,6 +147,42 @@ public static class StyledLines
     }
 
     /// <summary>
+    /// The line with the caret marked on the cell at <paramref name="column"/> (<see cref="StyledSpan.Caret"/>); the
+    /// cells and their looks stay the same. A column past the line leaves it as it is.
+    /// </summary>
+    public static StyledLine MarkCaret(StyledLine line, int column)
+    {
+        var spans = new List<StyledSpan>(line.Spans.Count + 2);
+        var start = 0;
+
+        foreach (var span in line.Spans)
+        {
+            var size = TextWidth.Of(span.Text);
+
+            if (column < start || column >= start + size)
+            {
+                spans.Add(span);
+                start += size;
+
+                continue;
+            }
+
+            var head = TextWidth.Fit(span.Text, column - start);
+            var tail = span.Text[head.Length..];
+
+            if (head.Length > 0)
+            {
+                spans.Add(span with { Text = head });
+            }
+
+            spans.Add(span with { Text = tail, Caret = true });
+            start += size;
+        }
+
+        return new StyledLine(spans);
+    }
+
+    /// <summary>
     /// The part of <paramref name="line"/> from column <paramref name="from"/> up to (not including) column
     /// <paramref name="to"/>, spans and grounds kept. A wide character that straddles an edge becomes a space (never
     /// half a character); no padding is added when the line is shorter.
