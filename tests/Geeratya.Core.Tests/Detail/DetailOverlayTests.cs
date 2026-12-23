@@ -5,7 +5,9 @@ using Geeratya.Core.Mouse;
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
+using Geeratya.Jira.Adf;
 using Geeratya.Jira.Boards.Models;
+using Geeratya.Jira.Issues.Models;
 using Geeratya.Jira.Search.Models;
 
 namespace Geeratya.Core.Tests.Detail;
@@ -81,6 +83,51 @@ public class DetailOverlayTests
         Assert.Equal(192, Active(full).Detail[^1].Document!.Width);
         Assert.False(back.PopupFullScreen);
         Assert.Equal(172, Active(back).Detail[^1].Document!.Width);
+    }
+
+    [Fact]
+    public void GivenTheCursorOnADescriptionLine_WhenTheWidthIsToggled_ThenItStaysOnTheDescription()
+    {
+        var state = Open(_reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State);
+        var tab = Active(state);
+        var description = AdfMarkdownParser.Parse($"{Sentence(60)}\n\n{Sentence(60)}");
+        var loaded = new IssueDetailLoaded(tab.Id, tab.Detail[^1].IssueRequest, Issue(description), _now);
+        state = _reducer.Reduce(state, loaded).State;
+
+        for (var step = 0; step < 20 && !OnDescription(state); step++)
+        {
+            state = Press(state, "j");
+        }
+
+        state = Press(state, "j", "j", "j");
+        var full = Press(state, "Space", "Z");
+        var back = Press(full, "Space", "Z");
+
+        Assert.True(OnDescription(state));
+        Assert.True(OnDescription(full));
+        Assert.True(OnDescription(back));
+    }
+
+    [Fact]
+    public void GivenTwoTabsWithAnOpenIssue_WhenFullScreenIsToggled_ThenBothAreLaidOutAgain()
+    {
+        var first = Open(_reducer.Reduce(Start(), new ViewportChanged(30, 200, 33)).State);
+        var both = Open(first, ViewLayout.Columns);
+
+        var full = Press(both, "Space", "Z");
+
+        Assert.Equal([192, 192], full.Session.Tabs.Select(tab => tab.Detail[^1].Document!.Width));
+    }
+
+    [Fact]
+    public void GivenATerminalTheCapDoesNotNarrow_WhenSpaceShiftZIsPressed_ThenItSaysSoAndKeepsTheChoice()
+    {
+        var state = Open(_reducer.Reduce(Start(), new ViewportChanged(30, 180, 33)).State);
+
+        var pressed = Press(state, "Space", "Z");
+
+        Assert.False(pressed.PopupFullScreen);
+        Assert.Equal("The popup already takes the full width here.", pressed.Message);
     }
 
     [Fact]
@@ -310,6 +357,41 @@ public class DetailOverlayTests
         }
 
         return state;
+    }
+
+    private static bool OnDescription(AppState state)
+    {
+        var detail = Active(state).Detail[^1];
+
+        return detail.Document!.Targets[detail.Cursor] is { Kind: DetailTargetKind.Field } target
+            && target.Value == DetailFieldIds.Description;
+    }
+
+    private static string Sentence(int words)
+    {
+        return string.Join(' ', Enumerable.Repeat("lengthy", words));
+    }
+
+    private static IssueDetail Issue(AdfDocument description)
+    {
+        return new IssueDetail(
+            "1",
+            "A-1",
+            "Issue 1",
+            _status,
+            _type,
+            null,
+            null,
+            null,
+            [],
+            _now,
+            _now,
+            "A",
+            description,
+            null,
+            [new IssueStub("A-18", "Migration", _status, _type)],
+            [],
+            []);
     }
 
     private static AppState Start()

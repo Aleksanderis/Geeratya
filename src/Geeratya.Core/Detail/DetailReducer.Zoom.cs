@@ -6,6 +6,7 @@ namespace Geeratya.Core.Detail;
 internal static partial class DetailReducer
 {
     private const string NothingToZoomText = "Nothing to zoom in this pane.";
+    private const string AlreadyFullWidthText = "The popup already takes the full width here.";
 
     /// <summary>
     /// <c>pane.zoom</c>: zooms the pane that holds the cursor, or leaves the zoom. The title pane has nothing to show
@@ -38,7 +39,8 @@ internal static partial class DetailReducer
 
     /// <summary>
     /// <c>detail.full-screen</c>: switches the popup between the capped width and the width of the terminal, and lays
-    /// out the open issues of every tab again. Nothing without an open issue.
+    /// out the open issues of every tab again. Nothing without an open issue; on a terminal the cap does not narrow it
+    /// says so and keeps the choice.
     /// </summary>
     public static AppState ToggleFullScreen(AppState state)
     {
@@ -47,6 +49,11 @@ internal static partial class DetailReducer
         if (active is not { Detail.Count: > 0 })
         {
             return state;
+        }
+
+        if (!DetailOverlayGeometry.IsCapped(state.ViewportColumns))
+        {
+            return state with { Message = AlreadyFullWidthText };
         }
 
         var toggled = state with { PopupFullScreen = !state.PopupFullScreen };

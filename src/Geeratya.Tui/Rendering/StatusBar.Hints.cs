@@ -1,5 +1,6 @@
 using Geeratya.Core.Backlog;
 using Geeratya.Core.Boards;
+using Geeratya.Core.Detail;
 using Geeratya.Core.Keymap;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
@@ -47,19 +48,19 @@ public static partial class StatusBar
         new(InputMode.Normal, ActionIds.NavigateDown, "field", HintScope.Detail, ActionIds.NavigateUp),
         new(InputMode.Normal, ActionIds.ItemOpen, "edit/open", HintScope.Detail),
         new(InputMode.Normal, ActionIds.Cancel, "back", HintScope.Detail),
+        new(InputMode.Normal, ActionIds.DetailFullScreen, "full screen", HintScope.Detail),
         new(InputMode.Normal, ActionIds.IssueOpenInBrowser, "browser", HintScope.Detail),
         new(InputMode.Normal, ActionIds.IssueOpenParent, "parent", HintScope.Detail),
         new(InputMode.Normal, ActionIds.CommentAdd, "comment", HintScope.Detail),
         new(InputMode.Normal, ActionIds.PaneFocusDown, "pane", HintScope.Detail, ActionIds.PaneFocusUp),
         new(InputMode.Normal, ActionIds.PaneZoom, "zoom", HintScope.Detail),
-        new(InputMode.Normal, ActionIds.DetailFullScreen, "full screen", HintScope.Detail),
         new(InputMode.Normal, ActionIds.NavigateDown, "field", HintScope.DetailZoomed, ActionIds.NavigateUp),
         new(InputMode.Normal, ActionIds.ItemOpen, "edit/open", HintScope.DetailZoomed),
         new(InputMode.Normal, ActionIds.PaneZoom, "unzoom", HintScope.DetailZoomed),
-        new(InputMode.Normal, ActionIds.DetailFullScreen, "full screen", HintScope.DetailZoomed),
         new(InputMode.Normal, ActionIds.PaneFocusLeft, "section", HintScope.DetailZoomed, ActionIds.PaneFocusRight),
         new(InputMode.Normal, ActionIds.IssueOpenInBrowser, "browser", HintScope.DetailZoomed),
         new(InputMode.Normal, ActionIds.Cancel, "back", HintScope.DetailZoomed),
+        new(InputMode.Normal, ActionIds.DetailFullScreen, "full screen", HintScope.DetailZoomed),
     ];
 
     private static HintList HintTexts(AppState state, KeymapTable keymap)
@@ -81,9 +82,20 @@ public static partial class StatusBar
         }
 
         var lanes = ListBodyRenderer.ActiveTab(state) is { Swimlane: not SwimlaneKind.None };
-        var screen = TextsOf(ScreenHints, InputMode.Normal, ScopeOf(state), keymap, level, lanes);
+        var screen = TextsOf(HintsAt(state.ViewportColumns), InputMode.Normal, ScopeOf(state), keymap, level, lanes);
 
         return new HintList(IsSearchTab(state) ? EditSearch(screen) : screen, global);
+    }
+
+    // The full-screen switch changes nothing until the cap narrows the popup, so it is not offered before.
+    private static IReadOnlyList<StatusHint> HintsAt(int columns)
+    {
+        if (DetailOverlayGeometry.IsCapped(columns))
+        {
+            return ScreenHints;
+        }
+
+        return [.. ScreenHints.Where(static hint => hint.ActionId != ActionIds.DetailFullScreen)];
     }
 
     // A JQL tab (a search result): `/` edits its query in place (#1060), so the hint says so.

@@ -29,6 +29,12 @@ public sealed record DetailOverlayGeometry(int Left, int Top, int Width, int Hei
     private const int MarginColumns = 4;
     private const int MarginRows = 2;
 
+    /// <summary>Whether the cap makes the card narrower than full screen at <paramref name="width"/> columns.</summary>
+    public static bool IsCapped(int width)
+    {
+        return width - MarginColumns > DefaultCardWidth;
+    }
+
     /// <summary>The first column of the card (its frame); the panes start <see cref="CardInsetColumns"/> later.</summary>
     public int CardLeft => Fills ? Left : Left - CardInsetColumns;
 

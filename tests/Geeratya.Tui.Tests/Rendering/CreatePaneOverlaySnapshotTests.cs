@@ -285,6 +285,18 @@ public class CreatePaneOverlaySnapshotTests
         Assert.DoesNotContain(lines, line => line.Contains("Not editable here", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(false, 12)]
+    [InlineData(true, 2)]
+    public void GivenAWideTerminal_WhenTheCreateFormIsDrawn_ThenItFollowsTheFullScreenChoice(bool fullScreen, int left)
+    {
+        var state = Open(Form()) with { PopupFullScreen = fullScreen, ViewportColumns = 200 };
+
+        var lines = FrameBuilder.Build(state, 200, 36, _keymap);
+
+        Assert.Contains(lines, line => line.IndexOf('╭', StringComparison.Ordinal) == left);
+    }
+
     private static List<int> FocusRows(StyledFrame frame)
     {
         return [.. frame.Body.Select((line, row) => (line, row))

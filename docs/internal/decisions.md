@@ -468,4 +468,4 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 ## 2026-12-23 (the issue popup is capped, with a full-screen toggle, #1166)
 
-**UI:** The detail and create card is at most 176 columns wide and centred (height as in #1151). `<space>Z` (next to `<space>z`, zoom; in the right-click menu) switches to the full width; the choice is not saved and the create form follows it. The create form has no key for it, because Space is typed text there. Why: owner: bigger than before, but a full-width description on a full HD screen is hard to read.
+**UI:** The detail and create card is at most 176 columns wide and centred (height as in #1151). `<space>Z` (next to `<space>z`, zoom; in the right-click menu) switches to the full width; the choice is not saved and the create form follows it. The create form has no key of its own: it is typed in, and its `[navigate]` state takes no leader chord. On a terminal of 180 columns or fewer the switch only says that the popup is full width already, and its hint is not shown. Why: owner: bigger than before, but a full-width description on a full HD screen is hard to read.
