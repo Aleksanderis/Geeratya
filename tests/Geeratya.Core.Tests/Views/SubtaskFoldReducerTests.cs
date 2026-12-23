@@ -68,6 +68,21 @@ public class SubtaskFoldReducerTests
     }
 
     [Fact]
+    public void GivenASelectedListedSubtask_WhenItsParentLeavesTheColumn_ThenTheTargetIsTheCursorCard()
+    {
+        var state = Load(Open(), Page(Parent("A-1", "A-2"), Card("A-3"), Card("A-4")));
+        var onSubtask = Press(state, "z", "a", "j");
+        var parent = Parent("A-1", "A-2") with { Status = new IssueStatus("2", "Done", "done") };
+
+        var next = Load(Refreshing(onSubtask), Page(Card("A-3"), Card("A-4"), parent));
+
+        var tab = next.Session.Tabs[0];
+        var highlighted = ColumnsNavigation.SelectedIssue(tab)!.Key;
+        Assert.Equal(highlighted, tab.SelectedKey);
+        Assert.Equal([highlighted], RowSelection.Targets(tab));
+    }
+
+    [Fact]
     public void GivenASelectedSubtaskCard_WhenARefreshNoLongerReturnsIt_ThenNothingUnfoldsForIt()
     {
         var moved = Subtask("A-2", "A-1") with { Status = new IssueStatus("2", "Done", "done") };
