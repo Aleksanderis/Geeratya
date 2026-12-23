@@ -454,7 +454,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 ## 2026-12-22 (the issue popup takes the screen, #1151)
 
-**UI:** The detail and create overlay is the terminal minus 2 columns at each side and 1 row above and below, with no width cap (supersedes the 160-column cap and the 4-row top margin that kept column titles and first cards visible). Why: owner: the popup could be bigger.
+**UI:** (width: superseded by 2026-12-23, #1166.) The detail and create overlay is the terminal minus 2 columns at each side and 1 row above and below, with no width cap (supersedes the 160-column cap and the 4-row top margin that kept column titles and first cards visible). Why: owner: the popup could be bigger.
 
 ## 2026-12-22
 
@@ -466,6 +466,13 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 **Stack:** A token file entry wins over the secret store's copy for the same profile, and that copy is deleted once the store can be reached (#1161; narrows the "secret store first" order of 2026-12-22, which still holds when only one of the two has a token). Why: an entry is only written when the store did not take the token, so it is the one saved last; removing needs no unasked write of a token into the keyring and no timestamps.
 
+## 2026-12-23 (left-menu keys, #1167)
+
+**UI:** `Ctrl-j`/`Ctrl-k` select the next or previous section of the left menu in the Help and in Settings; the jumps between content headers that #1149 added are removed (supersedes that reading of "groups"; `J`/`K` and `D`/`U` scroll). The two actions are bound in Help mode and Settings, which runs in Normal mode where those keys focus panes, reads them from there. Why: owner's correction; one remappable pair for both menus.
+
+## 2026-12-23 (the issue popup is capped, with a full-screen toggle, #1166)
+
+**UI:** The detail and create card is at most 176 columns wide and centred (height as in #1151). `<space>Z` (next to `<space>z`, zoom; in the right-click menu) switches to the full width; the choice is not saved and the create form follows it. The create form has no key of its own: it is typed in, and its `[navigate]` state takes no leader chord. On a terminal of 180 columns or fewer the switch only says that the popup is full width already, and its hint is not shown. Why: owner: bigger than before, but a full-width description on a full HD screen is hard to read.
 **UI:** The caret is the terminal's cursor as a thin blinking bar while text is typed, on every surface, none outside editing (#1168; supersedes the block `EditCaret` cell of #996/#1033). Why: owner, a block does not read as edit mode; Gitunia draws its caret the same way.
 
 **UI:** In a form of several fields `Ctrl-j/k` and `Ctrl-Down/Up` move between fields while editing and in the navigate state, also with panes on the tab, where they were pane focus (#1168; supersedes that part of 2026-11-04, #701). A choice field whose list is open keeps them for its rows.

@@ -32,7 +32,7 @@ public class DetailMouseTests
     private static readonly IssueStatus _todo = new("1", "To Do", "new");
     private static readonly IssueTypeSummary _story = new("10", "Story", 0, false);
     private static readonly IssueAssignee _eve = new("acc-eve", "Eve Example");
-    private static readonly DetailOverlayGeometry _box = DetailOverlayGeometry.Place(Width, BodyHeight);
+    private static readonly DetailOverlayGeometry _box = DetailOverlayGeometry.Place(Width, BodyHeight, false);
 
     private readonly AppReducer _reducer = new(DefaultKeymap.Load());
 

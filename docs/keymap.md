@@ -54,6 +54,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Ctrl-w l` | Focus right pane | `pane.focus-right` | everyday |
 | `Ctrl-w <Right>` | Focus right pane | `pane.focus-right` | everyday |
 | `<space>z` | Zoom pane | `pane.zoom` | everyday |
+| `<space>Z` | Toggle full screen | `detail.full-screen` | everyday |
 | `Tab` | Next tab | `tab.next` | everyday |
 | `gt` | Next tab | `tab.next` | everyday |
 | `Shift-Tab` | Previous tab | `tab.previous` | everyday |
@@ -149,10 +150,10 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Up` | Move up | `nav.up` | everyday |
 | `?` | Toggle help | `help.toggle` | everyday |
 | `/` | Filter help | `help.filter` | everyday |
-| `Ctrl-j` | Next help group | `help.group-next` | everyday |
-| `Ctrl-Down` | Next help group | `help.group-next` | everyday |
-| `Ctrl-k` | Previous help group | `help.group-previous` | everyday |
-| `Ctrl-Up` | Previous help group | `help.group-previous` | everyday |
+| `Ctrl-j` | Next menu section | `sidebar.next` | everyday |
+| `Ctrl-Down` | Next menu section | `sidebar.next` | everyday |
+| `Ctrl-k` | Previous menu section | `sidebar.previous` | everyday |
+| `Ctrl-Up` | Previous menu section | `sidebar.previous` | everyday |
 | `J` | Scroll down a line | `help.scroll-down` | everyday |
 | `K` | Scroll up a line | `help.scroll-up` | everyday |
 | `D` | Scroll down half a page | `help.half-page-down` | everyday |

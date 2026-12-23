@@ -21,7 +21,7 @@ public class DialogFooterScreensTests
     {
         var text = Text(AppState.Initial with { Mode = InputMode.Help }, 100, 30);
 
-        const string footer = "j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close";
+        const string footer = "j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close";
 
         Assert.Contains(footer, text, StringComparison.Ordinal);
     }

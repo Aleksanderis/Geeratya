@@ -55,6 +55,11 @@ public sealed partial class AppReducer
             return PasteRequests.Start(state);
         }
 
+        if (SettingsScreenReducer.SectionAction(state, key, _keymap) is { } section)
+        {
+            return Apply(state with { PendingKeys = string.Empty, Count = 0, Message = null }, section, at);
+        }
+
         var route = InputRouting.Route(state, key, _keymap);
 
         switch (route.Kind)

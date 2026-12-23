@@ -41,7 +41,7 @@ public static class DetailOverlay
         int width,
         int height)
     {
-        var box = DetailOverlayGeometry.Place(width, height);
+        var box = DetailOverlayGeometry.Place(width, height, state.PopupFullScreen);
         var lines = _detail.Render(state, context, box.Width, box.Height);
 
         if (box.Fills)

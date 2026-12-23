@@ -111,14 +111,7 @@ public static class SurfaceHints
                     ActionIds.HelpScrollUp,
                     HintLabels.Scroll)
                 : null,
-            withPages
-                ? DialogFooter.Pair(
-                    keymap,
-                    InputMode.Help,
-                    ActionIds.HelpGroupNext,
-                    ActionIds.HelpGroupPrevious,
-                    HintLabels.Group)
-                : null,
+            withPages ? Section(keymap) : null,
             DialogFooter.Chip(keymap, InputMode.Help, ActionIds.HelpClose, HintLabels.Close),
         ];
     }
@@ -202,6 +195,7 @@ public static class SurfaceHints
                 InputMode.Normal,
                 ActionIds.ItemOpen,
                 listOpen ? HintLabels.Keep : HintLabels.Change),
+            listOpen ? null : Section(keymap),
             listOpen ? null : DialogFooter.Chip(keymap, InputMode.Normal, ActionIds.SettingsReset, HintLabels.Reset),
             DialogFooter.Chip(keymap, InputMode.Normal, ActionIds.Cancel, HintLabels.Close),
         ];
@@ -261,6 +255,17 @@ public static class SurfaceHints
             InputMode.Normal when WhichKeyOverlay.Applies(state) => SurfaceChips.KeepLast(WhichKey(keymap)),
             _ => null,
         };
+    }
+
+    // Bound in the Help mode, which the Settings read too (SettingsScreenReducer.SectionAction).
+    private static HintChip? Section(KeymapTable keymap)
+    {
+        return DialogFooter.Pair(
+            keymap,
+            InputMode.Help,
+            ActionIds.SidebarNext,
+            ActionIds.SidebarPrevious,
+            HintLabels.Section);
     }
 
     private static HintChip? Move(KeymapTable keymap, InputMode mode)

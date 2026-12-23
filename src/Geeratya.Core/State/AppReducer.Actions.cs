@@ -74,8 +74,8 @@ public sealed partial class AppReducer
             ActionIds.HelpToggle => Result(ToggleHelp(state)),
             ActionIds.HelpClose => Result(HelpReducer.Close(state) ?? ToNormal(state)),
             ActionIds.HelpFilter => Result(HelpReducer.OpenFilter(state, _keymap)),
-            ActionIds.HelpGroupNext => Result(HelpReducer.StepGroup(state, _keymap, 1)),
-            ActionIds.HelpGroupPrevious => Result(HelpReducer.StepGroup(state, _keymap, -1)),
+            ActionIds.SidebarNext => Result(HelpReducer.Select(state, _keymap, 1)),
+            ActionIds.SidebarPrevious => Result(HelpReducer.Select(state, _keymap, -1)),
             ActionIds.HelpPageNext => Result(HelpReducer.Step(state, _keymap, 1)),
             ActionIds.HelpPagePrevious => Result(HelpReducer.Step(state, _keymap, -1)),
             ActionIds.HelpScrollDown => Result(ScrollHelp(state, 1)),
@@ -102,6 +102,7 @@ public sealed partial class AppReducer
             ActionIds.SelectionVisual => InNormal(
                 state,
                 () => DetailYank.ToggleVisual(state) ?? SelectionActions.ToggleVisual(state)),
+            ActionIds.DetailFullScreen => InNormal(state, () => Result(DetailReducer.ToggleFullScreen(state))),
             ActionIds.DetailYank => InNormal(
                 state,
                 () => DetailYank.Yank(state) ?? IssueYank.Copy(state, IssueYankForm.Key)),

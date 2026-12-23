@@ -257,6 +257,58 @@ public sealed class SettingsScreenReducerTests
         Assert.Equal(0, again);
     }
 
+    [Theory]
+    [InlineData("Ctrl-j", "Ctrl-k")]
+    [InlineData("Ctrl-Down", "Ctrl-Up")]
+    public void GivenTheScreen_WhenPressingTheSectionKeys_ThenEachCategoryIsSelectedAndItStopsAtTheEnds(
+        string next,
+        string previous)
+    {
+        var state = Opened().State;
+        var rows = SettingsRows.Build(state).ToList();
+        var categories = SettingsRows.Categories(rows);
+
+        Assert.Equal(0, Press(state, previous).State.SettingsScreen!.Selected);
+
+        foreach (var category in categories.Skip(1))
+        {
+            state = Press(state, next).State;
+
+            var first = rows.FindIndex(row => row.Category == category);
+
+            Assert.Equal(first, state.SettingsScreen!.Selected);
+        }
+
+        var lower = Press(state, "j").State;
+        var above = rows.FindIndex(row => row.Category == categories[^2]);
+
+        Assert.Equal(lower.SettingsScreen, Press(lower, next).State.SettingsScreen);
+        Assert.Equal(above, Press(lower, previous).State.SettingsScreen!.Selected);
+    }
+
+    [Fact]
+    public void GivenAThemePreview_WhenPressingCtrlJ_ThenTheListClosesAndTheSavedThemeIsDrawnAgain()
+    {
+        var previewed = Press(Press(SelectRow(Opened().State, "theme"), "Enter").State, "j").State;
+
+        var result = Press(previewed, "Ctrl-j");
+
+        Assert.Null(result.State.SettingsScreen!.Choice);
+        Assert.NotEqual(previewed.SettingsScreen!.Selected, result.State.SettingsScreen.Selected);
+        Assert.Single(result.Effects.OfType<ApplyThemeEffect>());
+    }
+
+    [Fact]
+    public void GivenARemappedSectionKey_WhenPressingIt_ThenTheNextCategoryIsSelected()
+    {
+        var binding = new KeyBinding(InputMode.Help, "x", ActionIds.SidebarNext);
+        var reducer = new AppReducer(new KeymapTable([.. DefaultKeymap.Load().Bindings, binding]));
+
+        var result = reducer.Reduce(Opened().State, new KeyPressed("x"));
+
+        Assert.NotEqual(0, result.State.SettingsScreen!.Selected);
+    }
+
     private ReduceResult Opened(AppSettings? settings = null)
     {
         var state = AppState.Initial with { Settings = settings ?? AppSettings.Default, ThemeNames = _themes };
