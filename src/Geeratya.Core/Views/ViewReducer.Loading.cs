@@ -150,7 +150,16 @@ public static partial class ViewReducer
         };
 
         var keepsSelection = unchanged || (appended && !BacklogSections.Applies(tab));
-        var selected = keepsSelection ? updated : KeepSelection(updated);
+        var shown = updated;
+
+        // Unfold before the selection is settled, so it can stay on what is unfolded (#1172).
+        if (!unchanged)
+        {
+            shown = tab.ActiveQuickFilters.Count > 0 ? SubtaskFolds.RevealFound(tab, shown) : shown;
+            shown = SubtaskFolds.Keep(tab, shown);
+        }
+
+        var selected = keepsSelection ? shown : KeepSelection(shown);
 
         // A page narrowed by quick filters is not the board's view, so it never goes to the cache.
         if (!appended && !unchanged && tab.ActiveQuickFilters.Count == 0)

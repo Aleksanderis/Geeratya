@@ -153,6 +153,9 @@ public static partial class ColumnsNavigation
     /// </summary>
     public static TabState Select(TabState tab, string key, string? laneKey = null)
     {
+        // A folded sub-task is revealed: a jump or a move must be able to land on it (#1172).
+        tab = SubtaskFolds.Reveal(tab, key);
+
         // A card listed in several lanes (grouping by labels): the lane the flash label was drawn in wins.
         var lane = laneKey is not null && LaneRegions.IsStacked(tab) ? laneKey : LaneShowing(tab, key);
 
@@ -214,7 +217,12 @@ public static partial class ColumnsNavigation
 
     private static IReadOnlyList<BoardColumnGroup> BuildOfRows(TabState tab, IReadOnlyList<IssueSummary> rows)
     {
-        return BoardColumns.Visible(tab.Board, rows, tab.ExpandedSubtasks, tab.Rows, tab.DoneCutoffDays);
+        return BoardColumns.Visible(
+            tab.Board,
+            rows,
+            tab.ExpandedSubtasks,
+            tab.Columns.GetSourceKeys(tab),
+            tab.DoneCutoffDays);
     }
 
     /// <summary>

@@ -122,7 +122,6 @@ public sealed partial class ColumnsBodyRenderer : IBodyRenderer
         int to)
     {
         var marks = MarkSet.Of(tab.Marks);
-        var expanded = new HashSet<string>(tab.ExpandedSubtasks, StringComparer.Ordinal);
 
         // The frame of three rows is enough: every row between the edges has the same border cells.
         var panes = Panes(drawing.Window, drawing.Width, 3);
@@ -150,7 +149,7 @@ public sealed partial class ColumnsBodyRenderer : IBodyRenderer
             var card = row - BoardCards.TopRows;
             var spans = grid.Row(
                 1,
-                (start, length) => Cell(drawing, drawn, panes, start, length, card, marks, expanded, flash));
+                (start, length) => Cell(drawing, drawn, panes, start, length, card, marks, flash));
 
             lines.Add(new StyledLine(spans));
         }
@@ -230,7 +229,12 @@ public sealed partial class ColumnsBodyRenderer : IBodyRenderer
             var selected = card == cursor.Cards[cursor.Column];
             var role = selected ? TextRole.Selected : TextRole.Body;
 
-            lines.Add(StyledLine.Of(CompactLine(group.Rows[card], false, false, false, width), role));
+            var issue = group.Rows[card];
+            var fold = group.Folds.GetValueOrDefault(issue.Key);
+
+            var room = width - RowMenuRoom.InCard(width);
+
+            lines.Add(StyledLine.Of(CardText.Compact(issue, false, false, false, room, fold), role));
         }
 
         return lines;

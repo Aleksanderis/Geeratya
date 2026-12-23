@@ -102,7 +102,7 @@ public static class FlashJumpReducer
         var tab = Target(state)!;
         var closed = state with { Mode = InputMode.Normal, FlashJump = null, PendingKeys = string.Empty };
 
-        if (tab.Definition.Layout == ViewLayout.Columns && label.Key is { } key)
+        if (tab.Definition.Layout == ViewLayout.Columns && (label.Reveal ?? label.Key) is { } key)
         {
             return ViewReducer.SelectCard(closed, tab.Id, key, label.Lane);
         }

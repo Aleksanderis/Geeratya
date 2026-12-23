@@ -25,6 +25,12 @@ public readonly record struct FlashLabel(int Row, int MatchColumn, int MatchWidt
     /// </summary>
     public string? Lane { get; init; }
 
+    /// <summary>
+    /// The folded sub-task under the labelled card that matched the text: a jump unfolds the card and goes to it.
+    /// Null for a match of the card itself.
+    /// </summary>
+    public string? Reveal { get; init; }
+
     /// <summary>Whether a key selects this row.</summary>
     public bool HasLetter => Letter != NoLetter;
 }

@@ -126,7 +126,7 @@ public static partial class StatusBar
 
         if (tab.Definition.Layout == ViewLayout.Columns)
         {
-            return ColumnsNavigation.SelectedIssue(tab) is { } issue && (issue.IsListed || issue.Subtasks.Count > 0)
+            return ColumnsNavigation.SelectedIssue(tab) is { } issue && SubtaskFolds.CardOf(tab, issue) is not null
                 ? HintScope.ColumnsSubtasks
                 : HintScope.Columns;
         }

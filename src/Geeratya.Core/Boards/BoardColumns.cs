@@ -18,9 +18,6 @@ public static class BoardColumns
 
     private const string AllIssuesName = "Issues";
 
-    /// <summary>The hierarchy level of a sub-task, as Jira reports it.</summary>
-    private const int SubtaskLevel = -1;
-
     /// <summary>
     /// The columns the columns layout draws: the board's own columns in board order, then <see cref="UnmappedName"/>
     /// only when an issue needs it, so no loaded issue is hidden. Without a configuration (not loaded yet) every row
@@ -30,10 +27,10 @@ public static class BoardColumns
         BoardConfiguration? configuration,
         IReadOnlyList<IssueSummary> rows,
         IReadOnlyList<string>? expanded = null,
-        IReadOnlyList<IssueSummary>? all = null,
+        SourceKeys? all = null,
         int doneCutoffDays = 0)
     {
-        all ??= rows;
+        all ??= new SourceKeys(rows);
 
         if (configuration is null)
         {
@@ -96,9 +93,9 @@ public static class BoardColumns
         BoardConfiguration configuration,
         IReadOnlyList<IssueSummary> rows,
         IReadOnlyList<string>? expanded = null,
-        IReadOnlyList<IssueSummary>? all = null)
+        SourceKeys? all = null)
     {
-        all ??= rows;
+        all ??= new SourceKeys(rows);
         var columnOfStatus = new Dictionary<string, int>();
 
         for (var index = 0; index < configuration.Columns.Count; index++)
@@ -143,96 +140,25 @@ public static class BoardColumns
     /// <summary>
     /// Builds a column from <paramref name="rows"/>: a child whose parent is in the same column moves to just after
     /// the parent (after the children already placed there) and is marked nested; every other row keeps its place.
+    /// No card is expanded, so sub-tasks are folded.
     /// </summary>
     public static BoardColumnGroup Arrange(string name, IReadOnlyList<IssueSummary> rows)
     {
-        return Arrange(name, rows, null, rows);
+        return Arrange(name, rows, null, new SourceKeys(rows));
     }
 
     /// <summary>
-    /// Like <see cref="Arrange(string, IReadOnlyList{IssueSummary})"/>, and under each card of
-    /// <paramref name="expanded"/> that lists sub-tasks, a nested row for every sub-task that is not an issue of the
-    /// source (<paramref name="all"/>), so a board filter that leaves sub-tasks out still shows them (#520). A
-    /// sub-task that is a card keeps its own card.
+    /// Like <see cref="Arrange(string, IReadOnlyList{IssueSummary})"/>, with the sub-tasks of the cards not in
+    /// <paramref name="expanded"/> folded away (<see cref="ColumnFolding"/>). <paramref name="all"/> are the issues of
+    /// the source, so a board filter that leaves sub-tasks out still lists them under an expanded card (#520).
     /// </summary>
     public static BoardColumnGroup Arrange(
         string name,
         IReadOnlyList<IssueSummary> rows,
         IReadOnlyList<string>? expanded,
-        IReadOnlyList<IssueSummary> all)
+        SourceKeys all)
     {
-        var arranged = ArrangeParents(name, rows);
-
-        if (expanded is not { Count: > 0 } || !rows.Any(row => row.Subtasks.Count > 0))
-        {
-            return arranged;
-        }
-
-        return WithListedSubtasks(arranged, expanded, all);
-    }
-
-    private static BoardColumnGroup WithListedSubtasks(
-        BoardColumnGroup group,
-        IReadOnlyList<string> expanded,
-        IReadOnlyList<IssueSummary> all)
-    {
-        var known = new HashSet<string>(all.Select(row => row.Key), StringComparer.Ordinal);
-        var ordered = new List<IssueSummary>();
-        var nested = new List<bool>();
-
-        for (var index = 0; index < group.Rows.Count; index++)
-        {
-            var row = group.Rows[index];
-
-            ordered.Add(row);
-            nested.Add(group.IsNested(index));
-
-            if (!expanded.Contains(row.Key) || group.IsNested(index))
-            {
-                continue;
-            }
-
-            // After the children already placed under this parent.
-            var end = index + 1;
-
-            while (group.IsNested(end))
-            {
-                ordered.Add(group.Rows[end]);
-                nested.Add(true);
-                end++;
-            }
-
-            foreach (var subtask in row.Subtasks.Where(subtask => !known.Contains(subtask.Key)))
-            {
-                ordered.Add(Listed(row, subtask));
-                nested.Add(true);
-            }
-
-            index = end - 1;
-        }
-
-        return new BoardColumnGroup(group.Name, ordered, nested);
-    }
-
-    /// <summary>The row an expanded parent shows for one of its sub-tasks, built from the stub.</summary>
-    public static IssueSummary Listed(IssueSummary parent, IssueSubtask subtask)
-    {
-        return new IssueSummary(
-            string.Empty,
-            subtask.Key,
-            subtask.Summary,
-            subtask.Status,
-            new IssueTypeSummary(string.Empty, subtask.TypeName, SubtaskLevel, true),
-            null,
-            subtask.Assignee,
-            [],
-            new IssueParent(parent.Key, parent.Summary),
-            null,
-            parent.ProjectKey)
-        {
-            IsListed = true,
-            AssigneeLoaded = subtask.AssigneeKnown,
-        };
+        return ColumnFolding.Apply(ArrangeParents(name, rows), expanded, all);
     }
 
     private static BoardColumnGroup ArrangeParents(string name, IReadOnlyList<IssueSummary> rows)

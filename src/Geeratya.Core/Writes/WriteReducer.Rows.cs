@@ -370,7 +370,7 @@ public static partial class WriteReducer
                 continue;
             }
 
-            var listed = BoardColumns.Listed(parent, stub);
+            var listed = ColumnFolding.Listed(parent, stub);
             var mapped = map(listed);
 
             if (ReferenceEquals(mapped, listed))

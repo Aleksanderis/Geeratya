@@ -281,7 +281,15 @@ public static partial class ViewReducer
         // Visual mode exists in the list layouts only; the marks stay.
         return Replace(
             state,
-            changed.Layout == ViewLayout.Columns ? layout with { Cursor = null, VisualAnchor = null } : Revealed(layout));
+            changed.Layout == ViewLayout.Columns ? EnteringColumns(layout) : Revealed(layout));
+    }
+
+    private static TabState EnteringColumns(TabState tab)
+    {
+        var columns = tab with { Cursor = null, VisualAnchor = null };
+
+        // The list's selected row and its marked rows may be folded sub-tasks.
+        return SubtaskFolds.Reveal(columns, tab.SelectedKey is { } key ? [.. tab.Marks, key] : tab.Marks);
     }
 
     /// <summary>Scrolls the list so the selected row shows, after the columns layout moved the selection.</summary>
@@ -386,9 +394,11 @@ public static partial class ViewReducer
 
         var position = ListMotion.Reveal(new ListPosition(selected, tab.Scroll), rows.Count, tab.VisibleRows);
 
-        var kept = tab with { Selected = selected, SelectedKey = rows[selected].Key, Scroll = position.Scroll };
+        // A sub-task listed under an expanded card is no row of the tab: it stays selected by its key.
+        var key = found < 0 && SubtaskFolds.IsListed(tab, tab.SelectedKey) ? tab.SelectedKey : rows[selected].Key;
+        var kept = tab with { Selected = selected, SelectedKey = key, Scroll = position.Scroll };
 
-        return RowSelection.Pruned(kept);
+        return SubtaskFolds.Settle(RowSelection.Pruned(kept));
     }
 
     private static int FindKey(IReadOnlyList<IssueSummary> rows, string? key)

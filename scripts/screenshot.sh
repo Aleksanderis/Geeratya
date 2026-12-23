@@ -151,6 +151,9 @@ all_scenarios=(
   "board-lanes-parent;120;36;dark;:board GCM| vs vs vs vs vl;No parent"
   "demo-lanes-queries;120;36;dark;:board Wayfinder board|:lanes queries| vl;Lanes stacked"
   "board-team;120;36;dark;:board GTM|l;In Progress"
+  # board-team-subtasks: a sub-task the board returns as a card, folded under its parent (#1172), then unfolded with z a
+  "board-team-subtasks;120;36;dark;:board GTM|j;▸0/1"
+  "board-team-subtasks-open;120;36;dark;:board GTM|jza;▾0/1"
   "board-narrow;40;10;dark;:board GCM|l;To Do"
   "board-lanes;120;36;dark;:board GCM| vs;Swimlanes by assignee"
   "backlog;120;36;dark;:backlog GCM|;GCM"
