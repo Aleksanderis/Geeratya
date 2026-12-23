@@ -17,8 +17,8 @@
 │           │               │   /          Filter help                                                     │           │
 │           │               │   Tab        Next help section                                               │           │
 │           │               │   Shift-Tab  Previous help section                                           │           │
-│           │               │   Ctrl-j/↓   Next help group                                                 │           │
-│           │               │   Ctrl-k/↑   Previous help group                                             │           │
+│           │               │   Ctrl-j/↓   Next menu section                                               │           │
+│           │               │   Ctrl-k/↑   Previous menu section                                           │           │
 │           │               │   J          Scroll down a line                                              │           │
 │           │               │   K          Scroll up a line                                                │           │
 │           │               │   D          Scroll down half a page  (Ctrl-d)                               │           │
@@ -30,7 +30,7 @@
 │           │               │   y          Confirm                                                         │           │
 │           │               │   n          Decline  (Esc, q)                                              ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
-│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ group   Esc close                        │           │
+│           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
  HELP                                                                                                                   

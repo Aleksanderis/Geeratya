@@ -4,14 +4,14 @@ using Geeratya.Core.State;
 
 namespace Geeratya.Core.Tests.Help;
 
-/// <summary>The Basics page and the jumps between group headers, through the real reducer.</summary>
+/// <summary>The Basics page and the section keys, through the real reducer.</summary>
 [Trait("Os", "Independent")]
-public class HelpGroupTests
+public class HelpSectionTests
 {
     private readonly KeymapTable _keymap = DefaultKeymap.Load();
     private readonly AppReducer _reducer;
 
-    public HelpGroupTests()
+    public HelpSectionTests()
     {
         _reducer = new AppReducer(_keymap);
     }
@@ -31,69 +31,51 @@ public class HelpGroupTests
     [Theory]
     [InlineData("Ctrl-j", "Ctrl-k")]
     [InlineData("Ctrl-Down", "Ctrl-Up")]
-    public void GivenAllActions_WhenJumpingByGroup_ThenTheScrollLandsOnEachHeaderAndStopsAtTheEnds(
+    public void GivenHelp_WhenPressingTheSectionKeys_ThenEachSectionShowsAndItStopsAtTheEnds(
         string next,
         string previous)
     {
-        var state = AllActions();
-        var lines = HelpPages.Lines(state, _keymap).ToList();
-        var headers = Enumerable.Range(0, lines.Count).Where(index => HelpPages.IsHeader(lines[index])).ToList();
+        var state = Press(AppState.Initial, "?");
+        var last = HelpPages.Names(state, _keymap).Count - 1;
 
-        Assert.True(headers.Count > 3);
-        Assert.Equal(0, Press(state, previous).HelpScroll);
+        Assert.Equal(0, Press(state, previous).HelpPage);
 
-        foreach (var header in headers.Skip(1))
+        for (var page = 1; page <= last; page++)
         {
             state = Press(state, next);
 
-            Assert.Equal(header, state.HelpScroll);
+            Assert.Equal(page, state.HelpPage);
         }
 
-        Assert.Equal(headers[^1], Press(state, next).HelpScroll);
-        Assert.Equal(headers[^2], Press(state, previous).HelpScroll);
+        var scrolled = Press(state, "J");
+
+        Assert.Equal(scrolled, Press(scrolled, next));
+        Assert.Equal(last - 1, Press(state, previous).HelpPage);
     }
 
     [Fact]
-    public void GivenAScrollInsideAGroup_WhenPressingCtrlK_ThenItGoesToThatGroupsHeader()
-    {
-        var state = Press(Press(AllActions(), "Ctrl-j"), "J");
-        var header = state.HelpScroll - 1;
-
-        Assert.Equal(header, Press(state, "Ctrl-k").HelpScroll);
-    }
-
-    [Fact]
-    public void GivenAFilterBeingTyped_WhenPressingCtrlJ_ThenItJumpsAndTheFilterStays()
+    public void GivenAFilterBeingTyped_WhenPressingCtrlJ_ThenTheNextSectionShowsAndTheFilterStays()
     {
         var typing = Press(Press(AllActions(), "/"), "e");
 
         var state = Press(typing, "Ctrl-j");
 
-        Assert.True(state.HelpScroll > 0);
+        Assert.Equal(typing.HelpPage + 1, state.HelpPage);
         Assert.True(state.HelpFiltering);
         Assert.Equal("e", state.HelpFilter);
     }
 
     [Fact]
-    public void GivenAPrintableKeyBoundToAGroupJump_WhenTypingTheFilter_ThenItIsText()
+    public void GivenAPrintableKeyBoundToTheSectionStep_WhenTypingTheFilter_ThenItIsText()
     {
-        var binding = new KeyBinding(InputMode.Help, "x", ActionIds.HelpGroupNext);
+        var binding = new KeyBinding(InputMode.Help, "x", ActionIds.SidebarNext);
         var reducer = new AppReducer(new KeymapTable([.. _keymap.Bindings, binding]));
         var typing = Press(AllActions(), "/");
 
         var state = reducer.Reduce(typing, new KeyPressed("x")).State;
 
         Assert.Equal("x", state.HelpFilter);
-        Assert.Equal(0, state.HelpScroll);
-    }
-
-    [Fact]
-    public void GivenAPageWithoutHeaders_WhenPressingCtrlJ_ThenNothingMoves()
-    {
-        var state = AllActions();
-        state = state with { HelpPage = HelpPages.Names(state, _keymap).ToList().IndexOf(HelpPages.CommandsName) };
-
-        Assert.Equal(0, Press(state, "Ctrl-j").HelpScroll);
+        Assert.Equal(typing.HelpPage, state.HelpPage);
     }
 
     [Fact]
@@ -101,7 +83,7 @@ public class HelpGroupTests
     {
         var messages = StatusMessages.OpenHistory(AppState.Initial);
 
-        Assert.Equal(0, Press(messages, "Ctrl-j").HelpScroll);
+        Assert.Equal(messages, Press(messages, "Ctrl-j"));
     }
 
     [Fact]

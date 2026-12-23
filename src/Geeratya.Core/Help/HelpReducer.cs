@@ -43,26 +43,6 @@ public static class HelpReducer
         return shown with { HelpFiltering = true };
     }
 
-    /// <summary>
-    /// Scrolls the page to its next (<paramref name="direction"/> 1) or previous (-1) group header; stays when there
-    /// is none that way.
-    /// </summary>
-    public static AppState StepGroup(AppState state, KeymapTable keymap, int direction)
-    {
-        if (!IsPages(state))
-        {
-            return state;
-        }
-
-        var lines = HelpPages.Lines(state, keymap);
-        var headers = Enumerable.Range(0, lines.Count).Where(index => HelpPages.IsHeader(lines[index]));
-        var target = direction > 0
-            ? headers.Where(index => index > state.HelpScroll).Take(1)
-            : headers.Where(index => index < state.HelpScroll).TakeLast(1);
-
-        return state with { HelpScroll = target.DefaultIfEmpty(state.HelpScroll).First() };
-    }
-
     /// <summary>Shows the next (<paramref name="direction"/> 1) or previous (-1) page.</summary>
     public static AppState Step(AppState state, KeymapTable keymap, int direction)
     {
@@ -72,9 +52,10 @@ public static class HelpReducer
     /// <summary>Moves to the next (<paramref name="direction"/> 1) or previous (-1) section, stopping at the ends like a list.</summary>
     public static AppState Select(AppState state, KeymapTable keymap, int direction)
     {
-        var last = HelpPages.Names(state, keymap).Count - 1;
+        var current = HelpPages.Current(state, keymap);
+        var target = Math.Clamp(current + direction, 0, HelpPages.Names(state, keymap).Count - 1);
 
-        return IsPages(state) ? Show(state, Math.Clamp(HelpPages.Current(state, keymap) + direction, 0, last)) : state;
+        return target == current ? state : Show(state, target);
     }
 
     /// <summary>Shows the page at <paramref name="index"/> (a click on its name).</summary>
@@ -116,10 +97,10 @@ public static class HelpReducer
 
         switch (command)
         {
-            case ActionIds.HelpGroupNext:
-                return StepGroup(state, keymap, 1);
-            case ActionIds.HelpGroupPrevious:
-                return StepGroup(state, keymap, -1);
+            case ActionIds.SidebarNext:
+                return Select(state, keymap, 1);
+            case ActionIds.SidebarPrevious:
+                return Select(state, keymap, -1);
         }
 
         var action = EditorActions.Unselected(keymap.Resolve(InputMode.Insert, string.Empty, key).Action);
