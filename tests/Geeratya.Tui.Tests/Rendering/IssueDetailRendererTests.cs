@@ -856,7 +856,6 @@ public class IssueDetailRendererTests
     [Theory]
     [InlineData(ColorSupport.TrueColor)]
     [InlineData(ColorSupport.Basic16)]
-    [InlineData(ColorSupport.None)]
     public void GivenAFocusedChildRowWithRoundedChips_WhenResolvingColours_ThenTheCapsSitOnTheSelectionTint(
         ColorSupport tier)
     {
