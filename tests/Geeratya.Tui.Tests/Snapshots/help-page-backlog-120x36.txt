@@ -1,8 +1,8 @@
  1 Backlog Sample x   +                                                                      : commands   <space>g jump 
                                                                                                                         
 ╭─ Sample ─────────────────────────────────────────────────────────────────────────────────────────────────── 1 issue ─╮
-│  Key T Sum╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮nee        │
-│  A-1 T Sum│   Basics      │ Issue                                                                        │igned      │
+│  Key T Sum╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
+│  A-1 T Sum│   Basics      │ Issue                                                                        │d          │
 │           │   Backlog     │   <space>o   Open in browser                                                 │           │
 │           │   Global      │   <space>yy  Copy key                                                        │           │
 │           │   All actions │   <space>yu  Copy link                                                       │           │

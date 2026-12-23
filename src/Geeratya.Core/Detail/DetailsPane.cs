@@ -16,8 +16,10 @@ internal static class DetailsPane
     private const string TransitionNote = "moves via transition";
     private const int InitialsCells = 2;
 
-    public static void Add(DocumentSink sink, DetailState detail, int width, int inner)
+    public static void Add(DocumentSink sink, DetailState detail, int width)
     {
+        var inner = DetailLayout.ContentWidth(width);
+        var full = Panel.InnerWidth(width);
         var header = HeaderFields.Of(detail);
         var content = new PanelContent();
         var first = true;
@@ -29,7 +31,7 @@ internal static class DetailsPane
                 content.AddGap(StyledLine.Empty);
             }
 
-            content.AddBlock(FieldBlock.Rows(field.Spec, inner), new DetailTarget(DetailTargetKind.Field, field.Id));
+            content.AddBlock(FieldBlock.Rows(field.Spec, full, RowMenuRoom.InRow(full)), new DetailTarget(DetailTargetKind.Field, field.Id));
             first = false;
         }
 
@@ -38,7 +40,7 @@ internal static class DetailsPane
             return;
         }
 
-        var muted = MutedRows(header, detail, inner);
+        var muted = MutedRows(header, detail, full);
 
         AddMuted(content, muted);
         AddAttachmentsRow(content, detail, inner, muted.Count == 0);

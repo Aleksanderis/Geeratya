@@ -1,3 +1,5 @@
+using Geeratya.Core.Text;
+
 namespace Geeratya.Core.Lists;
 
 /// <summary>
@@ -65,7 +67,7 @@ public readonly record struct ListColumns(
         var assignee = width >= AssigneeMinimumWidth ? AssigneeWidth : 0;
         var status = width >= StatusNameMinimumWidth ? FullStatus : GlyphWidth;
         var gaps = assignee > 0 ? 4 : 3;
-        var summary = width - MarkWidth - key - MarkerWidth - status - assignee - gaps;
+        var summary = width - MarkWidth - key - MarkerWidth - status - assignee - gaps - RowMenuRoom.InRow(width);
 
         return new ListColumns(key, Math.Max(0, summary), status, assignee);
     }

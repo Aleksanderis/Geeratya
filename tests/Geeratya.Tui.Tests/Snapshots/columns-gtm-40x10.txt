@@ -4,7 +4,7 @@
 │ E GTM-9 Seed: Onboarding flow     ...│
 │ ├S GTM-12 Welcome screen             │
 │ └T GTM-14 Review onboarding copy     │
-│ B GTM-18 ↑GTM-10 Wrong date format i…│
-│ s GTM-20 ↑GTM-11 Validate the email  │
+│ B GTM-18 ↑GTM-10 Wrong date form…    │
+│ s GTM-20 ↑GTM-11 Validate the em…    │
 ╰──────────────────────────────────────╯
  NORMAL       ? help  : commands  q back

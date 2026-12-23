@@ -2,7 +2,7 @@
                                                                                                                         
 ╭─ To Do 5 ─────────────────────────────┬─ In Progress 4 ───────────────────────┬─ Done (14d) 3 ───────────────────────╮
 │ ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │ ┌───────────────────────────────────┐ │ ┌─ ↑ GCM-10 Sign up with email ────┐ │
-│ ┃ Seed: Onboarding flow             ┃ │ │ Seed: Reporting                   │ │ │ Build the form                   │ │
+│ ┃ Seed: Onboarding flow          ...┃ │ │ Seed: Reporting                   │ │ │ Build the form                   │ │
 │ ┃                                   ┃ │ │                                   │ │ │                                  │ │
 │ ┃  geeratya-seed                    ┃ │ │  geeratya-seed                    │ │ │  geeratya-seed                   │ │
 │ ┃  geeratya-seed-GCM-epic-onboard…  ┃ │ │  geeratya-seed-GCM-epic-reporti…  │ │ │  geeratya-seed-GCM-sub-form      │ │

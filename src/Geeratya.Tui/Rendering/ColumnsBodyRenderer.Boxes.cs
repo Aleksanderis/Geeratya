@@ -152,11 +152,11 @@ public sealed partial class ColumnsBodyRenderer
             return string.Empty;
         }
 
-        var lines = CardText.TwoLines(issue.Summary, inner);
+        var lines = CardText.CardSummary(issue.Summary, inner);
 
         if (state.OneSummaryRow && lines.Second.Length > 0)
         {
-            return CardText.Shorten(issue.Summary.Trim(), inner);
+            return CardText.Shorten(issue.Summary.Trim(), CardText.CardFirstWidth(inner));
         }
 
         return row.Index == 0 ? lines.First : lines.Second;
@@ -181,6 +181,6 @@ public sealed partial class ColumnsBodyRenderer
 
     private static string CompactLine(IssueSummary issue, bool marked, bool nested, bool more, int width)
     {
-        return CardText.Compact(issue, marked, nested, more, width);
+        return CardText.Compact(issue, marked, nested, more, width - RowMenuRoom.InCard(width));
     }
 }

@@ -33,6 +33,27 @@ public static class CardText
     /// </summary>
     public static CardLines TwoLines(string summary, int width)
     {
+        return TwoLines(summary, width, width);
+    }
+
+    /// <summary>
+    /// The summary of a full card whose text rows are <paramref name="width"/> cells: the first line ends before the
+    /// row menu marker (<see cref="RowMenuRoom"/>; the marker may use the padding cell after the text).
+    /// </summary>
+    public static CardLines CardSummary(string summary, int width)
+    {
+        return TwoLines(summary, CardFirstWidth(width), width);
+    }
+
+    /// <summary>The cells of the first summary line of a card whose text rows are <paramref name="width"/> cells.</summary>
+    public static int CardFirstWidth(int width)
+    {
+        // The row inside the side borders is the text and a padding cell each side.
+        return width + 2 >= RowMenuRoom.MinCardWidth ? width - (RowMenuRoom.Cells - 1) : width;
+    }
+
+    private static CardLines TwoLines(string summary, int firstWidth, int width)
+    {
         var text = summary.Trim();
 
         if (width <= 0 || text.Length == 0)
@@ -40,7 +61,7 @@ public static class CardText
             return new CardLines(string.Empty, string.Empty);
         }
 
-        var fitted = DisplayWidth.Fit(text, width);
+        var fitted = DisplayWidth.Fit(text, firstWidth);
 
         if (fitted.Length == text.Length)
         {

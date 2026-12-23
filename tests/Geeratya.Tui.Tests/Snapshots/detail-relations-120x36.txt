@@ -7,26 +7,26 @@
 │ │ │                                                                            │ │  ● In Progress ▾              │ │ │
 │ │ ╰────────────────────────────────────────────────────────────────────────────╯ │                               │ │ │
 │ │ ╭─ Sub-tasks 1 ──────────────────────────────────────────────── 0 of 1 done ─╮ │ Priority                      │ │ │
-│ │ │ GCM-18  Write the migration                                          To Do │ │  ▲ High                       │ │ │
+│ │ │ GCM-18  Write the migration                                      To Do     │ │  ▲ High                       │ │ │
 │ │ ╰────────────────────────────────────────────────────────────────────────────╯ │                               │ │ │
 │ │ ╭─ Child issues 2 ───────────────────────────────────────────────────────────╮ │ Assignee                      │ │ │
-│ │ │ GCM-21  Child story                           In Progress  [--] Unassigned │ │   JD  Jane Doe                │ │ │
-│ │ │ GCM-22  Another child                         In Progress  [--] Unassigned │ │                               │ │ │
+│ │ │ GCM-21  Child story                       In Progress  [--] Unassigned     │ │   JD  Jane Doe                │ │ │
+│ │ │ GCM-22  Another child                     In Progress  [--] Unassigned     │ │                               │ │ │
 │ │ ╰────────────────────────────────────────────────────────────────────────────╯ │ Reporter                      │ │ │
 │ │ ╭─ Linked issues 2 ──────────────────────────────────────────────────────────╮ │   ON  Ola Nordmann            │ │ │
-│ │ │ GCM-30  blocks Launch                                                To Do │ │                               │ │ │
-│ │ │ GCM-9   is blocked by Legal review                                   Done  │ │ Labels                        │ │ │
+│ │ │ GCM-30  blocks Launch                                            To Do     │ │                               │ │ │
+│ │ │ GCM-9   is blocked by Legal review                               Done      │ │ Labels                        │ │ │
 │ │ ╰────────────────────────────────────────────────────────────────────────────╯ │   auth   bug-bash             │ │ │
 │ │ ╭─ Remote links 1 ───────────────────────────────────────────────────────────╮ │                               │ │ │
 │ │ │ Design spec · Confluence                                                   │ │ Parent                        │ │ │
-│ │ │ https://example.com/spec                                                   │ │  GCM-17 Reporting overhaul    │ │ │
+│ │ │ https://example.com/spec                                                   │ │  GCM-17 Reporting overha…     │ │ │
 │ │ ╰────────────────────────────────────────────────────────────────────────────╯ │                               │ │ │
 │ │ ╭─ Attachments 2 ────────────────────────────────────────────────────────────╮ │ Due None · Updated 2 h ago    │ │ │
-│ │ │ 日本語のノート.txt · text/plain · 47 B · 2 d ago                           │ │ Attachments 2 · 日本語のノー… │ │ │
+│ │ │ 日本語のノート.txt · text/plain · 47 B · 2 d ago                           │ │ Attachments 2 · 日本語の…     │ │ │
 │ │ │ screenshot.png · image/png · 3.3 MiB · 5 h ago                             │ │                               │ │ │
 │ │ ╰────────────────────────────────────────────────────────────────────────────╯ │                               │ │ │
 │ │ ╭─ Comments ─────────────────────────────────────────────────────────────────╮ │                               │ │ │
-│ │ │ No comments.                                                            ...│ │                               │ │ │
+│ │ │ No comments.                                                           ... │ │                               │ │ │
 │ │ │                                                                            │ │                               │ │ │
 │ │ │                                                                            │ │                               │ │ │
 │ │ │                                                                            │ │                               │ │ │

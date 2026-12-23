@@ -121,7 +121,9 @@ public sealed class IssueDetailRenderer : IBodyRenderer
             return drawn;
         }
 
-        var spans = drawn.Spans.Select(static span => IsBorderSpan(span) ? span : span with { Role = TextRole.Range });
+        var spans = drawn.Spans.Select(static span => IsBorderSpan(span)
+            ? span
+            : Tinted(span, TextRole.Range, SpanGround.Range));
 
         return new StyledLine(spans.ToArray());
     }
@@ -357,7 +359,23 @@ public sealed class IssueDetailRenderer : IBodyRenderer
 
     private static StyledSpan Selected(StyledSpan span)
     {
-        return span with { Role = TextRole.Selected };
+        return Tinted(span, TextRole.Selected, SpanGround.Selection);
+    }
+
+    // A chip keeps its own fill and a coloured value its colour, as on the selected row of a list; plain text takes
+    // the tint role.
+    private static StyledSpan Tinted(StyledSpan span, TextRole role, SpanGround ground)
+    {
+        return span.Role switch
+        {
+            TextRole.LabelChip0 or TextRole.LabelChip1 or TextRole.LabelChip2 or TextRole.LabelChip3
+                or TextRole.LabelChip4 => span,
+            TextRole.IssueKey or TextRole.UnassignedChip or TextRole.StatusToDo or TextRole.StatusInProgress
+                or TextRole.StatusDone or TextRole.TypeEpic or TextRole.TypeStory or TextRole.TypeBug
+                or TextRole.TypeTask or TextRole.TypeSubtask or TextRole.PriorityHigh or TextRole.PriorityMedium
+                or TextRole.PriorityLow => span with { Ground = span.Ground | ground },
+            _ => span with { Role = role },
+        };
     }
 
     private static StyledLine RowLine(
@@ -428,7 +446,7 @@ public sealed class IssueDetailRenderer : IBodyRenderer
     {
         var text = ascii && span.Role == TextRole.Editable ? span.Text.Replace('▾', 'v') : span.Text;
 
-        return span with { Text = text, Role = TextRole.Selected };
+        return Selected(span with { Text = text });
     }
 
     /// <summary>Swaps the panel border characters for ASCII, one cell for one cell.</summary>

@@ -1,10 +1,10 @@
  1 Board GCM board   +    <space>g jump 
                                         
 ╭─To Do 5  In Progress 4 ›─────────────╮
-│ E GCM-8 Seed: Onboarding flow        │
+│ E GCM-8 Seed: Onboarding flow     ...│
 │ ├S GCM-11 Welcome screen             │
 │ └T GCM-13 Review onboarding copy     │
-│ s GCM-19 ↑GCM-10 Validate the email  │
-│ B GCM-17 ↑GCM-9 Wrong date format in…│
+│ s GCM-19 ↑GCM-10 Validate the em…    │
+│ B GCM-17 ↑GCM-9 Wrong date forma…    │
 ╰──────────────────────────────────────╯
  NORMAL       ? help  : commands  q back

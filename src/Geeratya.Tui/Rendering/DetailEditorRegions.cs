@@ -43,7 +43,7 @@ internal static class DetailEditorRegions
             return;
         }
 
-        var width = Panel.InnerWidth(columns);
+        var width = DetailLayout.ContentWidth(columns);
 
         for (var row = 0; row < count; row++)
         {

@@ -2,7 +2,7 @@
                                                                                 
 ╭─ To Do 5 ─────────┬─ In Progress 4 ───┬─ Backlog 4 ───────┬─ Done (14d) 3 ───╮
 │ ┏━━━━━━━━━━━━━━━┓ │ ┌───────────────┐ │ ┌───────────────┐ │ ┌─ ↑ GTM-10 … ─┐ │
-│ ┃ Seed:         ┃ │ │ Seed:         │ │ │ Backlog:      │ │ │ Export       │ │
+│ ┃ Seed:      ...┃ │ │ Seed:         │ │ │ Backlog:      │ │ │ Export       │ │
 │ ┃ Onboarding f… ┃ │ │ Reporting     │ │ │ dark mode     │ │ │ report as C… │ │
 │ ┃               ┃ │ │               │ │ │               │ │ │              │ │
 │ ┃  geeratya-s…  ┃ │ │  geeratya-s…  │ │ │  geeratya-s…  │ │ │  geeratya-…  │ │
@@ -11,8 +11,8 @@
 │ ┃ GTM-9  Epic   ┃ │ │ GTM-10  Epic  │ │ │ GTM-21  Task  │ │ │ GTM-13  Sto… │ │
 │ ┣━━━━━━━━━━━━━━━┫ │ ├───────────────┤ │ └───────────────┘ │ └──────────────┘ │
 │ │   Welcome     │ │ │   Pick a      │ │ ┌───────────────┐ │ ┌──────────────┐ │
-│ │   screen      │ │ │   chart libr… │ │ │ Backlog:      │ │ │ Write the    │ │
-│ │               │ │ │               │ │ │ keyboard sho… │ │ │ setup guide  │ │
+│ │   screen      │ │ │   chart libr… │ │ │ Backlog:      │ │ │ Write        │ │
+│ │               │ │ │               │ │ │ keyboard sho… │ │ │ the setup g… │ │
 │ │    geeratya…  │ │ │    geeratya…  │ │ │               │ │ │              │ │
 │ │    geeratya…  │ │ │    geeratya…  │ │ │  geeratya-s…  │ │ │  geeratya-…  │ │
 │ │               │ │ │               │ │ │  geeratya-s…  │ │ │  geeratya-…  │ │

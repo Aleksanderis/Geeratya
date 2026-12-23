@@ -1,4 +1,5 @@
 using Geeratya.Core.Lists;
+using Geeratya.Core.Text;
 
 namespace Geeratya.Core.Detail;
 
@@ -28,6 +29,17 @@ public static class DetailLayout
 
     /// <summary>The columns between the main column and the sidebar.</summary>
     public const int SidebarGap = 1;
+
+    /// <summary>
+    /// The cells the content of a pane <paramref name="width"/> columns wide (frame included) is laid out in: the
+    /// inner width less the room of the row menu marker (<see cref="RowMenuRoom"/>).
+    /// </summary>
+    public static int ContentWidth(int width)
+    {
+        var inner = Panel.InnerWidth(width);
+
+        return inner - RowMenuRoom.InRow(inner);
+    }
 
     /// <summary>Whether a detail <paramref name="width"/> columns wide shows the Details pane as a sidebar.</summary>
     public static bool HasSidebar(int width)

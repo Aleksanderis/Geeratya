@@ -85,6 +85,6 @@ public static class BoardCardPlan
     /// <summary>The summary lines the card shows in <paramref name="text"/> cells: one, or two when it wraps.</summary>
     public static int SummaryLines(IssueSummary issue, int text)
     {
-        return CardText.TwoLines(issue.Summary, text).Second.Length > 0 ? 2 : 1;
+        return CardText.CardSummary(issue.Summary, text).Second.Length > 0 ? 2 : 1;
     }
 }

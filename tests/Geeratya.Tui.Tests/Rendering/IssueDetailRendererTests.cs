@@ -70,7 +70,7 @@ public class IssueDetailRendererTests
     }
 
     [Fact]
-    public void GivenTheCursorOnACommentBar_WhenBuilding_ThenTheMarkerSitsBeforeTheTimeAndTheTimeStaysWhole()
+    public void GivenTheCursorOnACommentBar_WhenBuilding_ThenTheMarkerSitsAfterTheTimeAtTheRightEdge()
     {
         var state = _reducer.Reduce(Loaded(80, 24), new KeyPressed("G")).State;
         var frame = FrameBuilder.BuildStyled(state, 80, 24, _keymap)!;
@@ -78,8 +78,8 @@ public class IssueDetailRendererTests
         var line = frame.Body[marker.Top - FrameBuilder.HeaderRows].PlainText;
 
         Assert.Contains("Ola Nordmann", line);
-        Assert.Contains("... 5 min ago", line);
-        Assert.Equal(RowMenuMarker.Text, line.Substring(marker.Left, marker.Width));
+        Assert.Contains("5 min ago ...", line);
+        Assert.Equal(RowMenuRoom.Marker, line.Substring(marker.Left, marker.Width));
     }
 
     [Fact]
@@ -749,7 +749,7 @@ public class IssueDetailRendererTests
         return _reducer.Reduce(loaded.State, new KeyPressed("Enter")).State;
     }
 
-    private AppState LoadedEpic(int width, int height)
+    private AppState LoadedEpic(int width, int height, string? childAssignee = null)
     {
         var state = Opened(width, height);
         var tab = state.Session.Tabs[0];
@@ -784,7 +784,9 @@ public class IssueDetailRendererTests
                 new IssueAttachment("2", "screenshot.png", "image/png", 3_500_000, _now.AddHours(-5), null, null),
             ],
         };
-        var children = new IssuePage([Row("GCM-21", "Child story"), Row("GCM-22", "Another child")], null, null);
+        var assignee = childAssignee is null ? null : new IssueAssignee("a", childAssignee);
+        var first = Row("GCM-21", "Child story") with { Assignee = assignee };
+        var children = new IssuePage([first, Row("GCM-22", "Another child")], null, null);
         var remote = new RemoteLink("9", "https://example.com/spec", "Design spec", "Confluence");
 
         state = _reducer.Reduce(state, new IssueDetailLoaded(tab.Id, detail.IssueRequest, epic, _now)).State;
@@ -796,6 +798,63 @@ public class IssueDetailRendererTests
         return _reducer.Reduce(state, new IssueRemoteLinksLoaded(tab.Id, detail.LinksRequest, [remote], _now)).State;
     }
 
+    [Theory]
+    [InlineData(200, false)]
+    [InlineData(160, true)]
+    [InlineData(120, false)]
+    [InlineData(100, false)]
+    [InlineData(80, false)]
+    [InlineData(60, false)]
+    [InlineData(40, false)]
+    public void GivenEveryRowOfAnOpenedIssue_WhenTheCursorWalksThem_ThenTheMarkerIsTheLastThingOfItsPane(
+        int width,
+        bool fullScreen)
+    {
+        foreach (var opened in new[] { Loaded(width, 36), LoadedEpic(width, 36) })
+        {
+            var state = opened with { PopupFullScreen = fullScreen };
+            var walked = 0;
+            var sides = DetailLayout.HasSidebar(Document(state).Width) ? new[] { false, true } : [false];
+
+            foreach (var side in sides)
+            {
+                state = side ? Keys(state, "Ctrl-l") : state;
+
+                for (var step = 0; step < 60; step++)
+                {
+                    RowMenuPosition.AssertRightmost(FrameBuilder.BuildStyled(state, width, 36, _keymap)!);
+                    walked++;
+                    state = Keys(state, "j");
+                }
+            }
+
+            Assert.True(walked > 0);
+        }
+    }
+
+    [Theory]
+    [InlineData(GlyphSet.Unicode)]
+    [InlineData(GlyphSet.Ascii)]
+    public void GivenAFocusedChildRow_WhenBuilding_ThenItsChipStatusAndKeyKeepTheirRoles(GlyphSet glyphs)
+    {
+        var loaded = LoadedEpic(120, 36, "Ada Lovelace");
+        var focused = OnLineWith(loaded, "GCM-21");
+        var before = ChildRow(FrameBuilder.BuildStyled(loaded, 120, 36, _keymap, null, null, glyphs)!);
+
+        var after = ChildRow(FrameBuilder.BuildStyled(focused, 120, 36, _keymap, null, null, glyphs)!);
+
+        var chip = Assert.Single(before.Spans, span => span.Text == " AL ");
+        Assert.Contains(after.Spans, span => span.Text == " AL " && span.Role == chip.Role && span.Ground == chip.Ground);
+        Assert.Contains(after.Spans, span => span.Role == TextRole.IssueKey);
+        Assert.Contains(after.Spans, span => span.Role == TextRole.StatusInProgress);
+        Assert.Contains(after.Spans, span => span.Role == TextRole.Selected);
+    }
+
+    private static StyledLine ChildRow(StyledFrame frame)
+    {
+        return frame.Body.First(line => line.PlainText.Contains("GCM-21"));
+    }
+
     [Fact]
     public void GivenAnOpenedIssue_WhenBuilding_ThenTheCursorLineShowsTheRowMenuMarkerInBlankCells()
     {
@@ -803,8 +862,8 @@ public class IssueDetailRendererTests
         var marker = Assert.IsType<OverlayRegion>(frame.RowMenuMarker);
         var line = frame.Body[marker.Top - FrameBuilder.HeaderRows].PlainText;
 
-        Assert.Equal(RowMenuMarker.Text, line.Substring(marker.Left, marker.Width));
-        Assert.Single(frame.Body, candidate => candidate.PlainText.Contains(RowMenuMarker.Text));
+        Assert.Equal(RowMenuRoom.Marker, line.Substring(marker.Left, marker.Width));
+        Assert.Single(frame.Body, candidate => candidate.PlainText.Contains(RowMenuRoom.Marker));
     }
 
     [Fact]
@@ -816,7 +875,7 @@ public class IssueDetailRendererTests
         var line = frame.Body[marker.Top - FrameBuilder.HeaderRows].PlainText;
 
         Assert.True(marker.Left + marker.Width < box.Left + box.Width);
-        Assert.Equal(RowMenuMarker.Text, line.Substring(marker.Left, marker.Width));
+        Assert.Equal(RowMenuRoom.Marker, line.Substring(marker.Left, marker.Width));
         Assert.Contains("moves via transition", line, StringComparison.Ordinal);
     }
 
@@ -889,7 +948,7 @@ public class IssueDetailRendererTests
 
         Assert.InRange(selected, 0, marker.Left);
         Assert.DoesNotContain('│', cells[selected..(marker.Left + marker.Width)]);
-        Assert.Equal(RowMenuMarker.Text, cells.Substring(marker.Left, marker.Width));
+        Assert.Equal(RowMenuRoom.Marker, cells.Substring(marker.Left, marker.Width));
 
         return cells[selected..marker.Left].Contains("GCM-", StringComparison.Ordinal) ? 1 : 0;
     }
@@ -1002,7 +1061,7 @@ public class IssueDetailRendererTests
 
         var status = Assert.Single(row.Spans, span => span.Text.Contains("In Progress"));
         Assert.Equal(TextRole.StatusInProgress, status.Role);
-        Assert.EndsWith("In Progress │", row.PlainText);
+        Assert.EndsWith("In Progress     │", row.PlainText);
         Assert.StartsWith("│ Fix login", row.PlainText);
     }
 

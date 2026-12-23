@@ -28,12 +28,6 @@ public enum SpanGround
     Cursor = 16,
 
     /// <summary>
-    /// Text at the right end of a bar (the time of a comment) that the row menu marker must not cover: the marker
-    /// ends one cell before it. Draws like <see cref="Page"/>.
-    /// </summary>
-    Tail = 32,
-
-    /// <summary>
     /// On the fill of a field block's value row (<c>FieldBlock</c>): a role that sits on the page takes the block's
     /// tint
     /// as its background, so a value such as <c>None</c>, <c>Unassigned</c> or a status dot never leaves a gap in the

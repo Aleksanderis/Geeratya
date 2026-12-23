@@ -2,22 +2,22 @@
                                                                                 
 ╭─ To Do 4 ────────────────┬─ In Progress 4 ──────────┬─ Done (14d) 2 ─────────╮
 │ ┌──────────────────────┐ │ │   Pick a chart       │ │ ┌─ ↑ GCM-9 Seed: R… ─┐ │
-│ │ Seed: Onboarding     │ │ │   library            │ │ │ Export report as   │ │
-│ │ flow                 │ │ │                      │ │ │ CSV                │ │
+│ │ Seed: Onboarding     │ │ │   library            │ │ │ Export report      │ │
+│ │ flow                 │ │ │                      │ │ │ as CSV             │ │
 │ │                      │ │ │    geeratya-seed     │ │ │                    │ │
 │ │  geeratya-seed       │ │ │    geeratya-seed-G…  │ │ │  geeratya-seed     │ │
 │ │  geeratya-seed-GCM…  │ │ │                      │ │ │  geeratya-seed-G…  │ │
 │ │                      │ │ │   GCM-14  Task  [--] │ │ │                    │ │
 │ │ GCM-8  Epic   = [--] │ │ └──────────────────────┘ │ │ GCM-12  Story [--] │ │
 │ ├──────────────────────┤ │ ┏━ ↑ GCM-8 Seed: Onb… ━┓ │ └────────────────────┘ │
-│ │   Welcome screen     │ │ ┃ Sign up with email   ┃ │ ┌────────────────────┐ │
-│ │                      │ │ ┃                      ┃ │ │ Write the setup    │ │
-│ │    geeratya-seed     │ │ ┃  geeratya-seed       ┃ │ │ guide              │ │
-│ │    geeratya-seed-G…  │ │ ┃  geeratya-seed-GCM…  ┃ │ │                    │ │
-│ │                      │ │ ┃                      ┃ │ │  geeratya-seed     │ │
-│ │   GCM-11  Story [--] │ │ ┃ GCM-10  Story   [--] ┃ │ │  geeratya-seed-G…  │ │
-│ ├──────────────────────┤ │ ┗━━━━━━━━━━━━━━━━━━━━━━┛ │ │                    │ │
-│                          │                          │ │ GCM-15  Task  [--] │ │
+│ │   Welcome screen     │ │ ┃ Sign up with      ...┃ │ ┌────────────────────┐ │
+│ │                      │ │ ┃ email                ┃ │ │ Write the          │ │
+│ │    geeratya-seed     │ │ ┃                      ┃ │ │ setup guide        │ │
+│ │    geeratya-seed-G…  │ │ ┃  geeratya-seed       ┃ │ │                    │ │
+│ │                      │ │ ┃  geeratya-seed-GCM…  ┃ │ │  geeratya-seed     │ │
+│ │   GCM-11  Story [--] │ │ ┃                      ┃ │ │  geeratya-seed-G…  │ │
+│ ├──────────────────────┤ │ ┃ GCM-10  Story   [--] ┃ │ │                    │ │
+│                          │ ┗━━━━━━━━━━━━━━━━━━━━━━┛ │ │ GCM-15  Task  [--] │ │
 │                          │                          │ └────────────────────┘ │
 │                          │                          │                        │
 ╰──────────────────────────┴──────────────────────────┴────────────────────────╯

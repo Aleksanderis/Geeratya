@@ -1,10 +1,10 @@
  1 JQL My open issues …   +             
                                         
 ╭─ My open issues ─ 10+ · Loading mo… ─╮
-│  Key    T Summary                   S│
-│ +GCM-12 T Fix login redirect after… ◐│
-│ +GCM-14 B Crash when the board has… ○│
-│ +GCM-15 S As a user I can filter b… ○│
-│  GCM-17 E Reporting overhaul with … ◐▼
+│  Key    T Summary               S    │
+│ +GCM-12 T Fix login redirect a… ◐    │
+│ +GCM-14 B Crash when the board… ○    │
+│ +GCM-15 S As a user I can filt… ○ ...│
+│  GCM-17 E Reporting overhaul w… ◐    ▼
 ╰──────────────────────────────────────╯
  VISUAL  loading · 3 selected           

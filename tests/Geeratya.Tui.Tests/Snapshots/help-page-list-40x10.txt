@@ -1,8 +1,8 @@
  1 JQL Sample   +         <space>g jump 
                                         
 ╭─ Sample ─────────────────── 1 issue ─╮
-│ ╭─ Help ───────────────────────────╮S│
-│ │   Basics      │ Issue            │○│
+│ ╭─ Help ───────────────────────────╮ │
+│ │   Basics      │ Issue            │ │
 │ │   List        │   <space>o       │ │
 │ │   Global      │         Open in ▼│ │
 │ ╰──────────────────────────────────╯ │

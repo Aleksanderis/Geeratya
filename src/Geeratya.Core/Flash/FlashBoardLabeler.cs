@@ -157,7 +157,8 @@ public static class FlashBoardLabeler
 
         if (compact)
         {
-            var line = CardText.Compact(issue, false, nested, group.IsNested(card + 1), cell);
+            var width = cell - RowMenuRoom.InCard(cell);
+            var line = CardText.Compact(issue, false, nested, group.IsNested(card + 1), width);
 
             return line.Length > 1 ? [line[1..]] : [];
         }
@@ -172,7 +173,7 @@ public static class FlashBoardLabeler
         var room = box - Borders - (nested ? ChildIndent : 0);
         var key = DisplayWidth.Fit(issue.Key, room - KeyLineReserve);
 
-        var lines = CardText.TwoLines(issue.Summary, room - Padding);
+        var lines = CardText.CardSummary(issue.Summary, room - Padding);
 
         return lines.Second.Length > 0 ? [key, lines.First, lines.Second] : [key, lines.First];
     }
