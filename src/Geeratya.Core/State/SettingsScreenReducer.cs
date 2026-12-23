@@ -9,8 +9,8 @@ namespace Geeratya.Core.State;
 /// It runs in Normal mode and reuses the Normal-mode keys: <c>j</c>/<c>k</c> move, <c>h</c>/<c>l</c> change the
 /// category (so do the section keys, <see cref="SectionAction"/>), <c>Enter</c> flips a toggle or opens the choice
 /// list of a choice, <c>Esc</c> closes the list, then the screen. Every change goes through
-/// <see cref="SettingsReducer.Change"/>, so it applies at once and is saved by the same effect <c>:set</c> uses. A theme
-/// in an open choice list is only previewed until <c>Enter</c>.
+/// <see cref="SettingsReducer.Change"/>, so it applies at once and is saved by the same effect <c>:set</c> uses. A
+/// theme in an open choice list is only previewed until <c>Enter</c>.
 /// </summary>
 public static class SettingsScreenReducer
 {
