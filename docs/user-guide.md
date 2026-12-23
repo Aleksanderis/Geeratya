@@ -23,7 +23,7 @@ curl -fsSL https://raw.githubusercontent.com/Aleksanderis/Geeratya/main/scripts/
   | GEERATYA_VERSION=0.1.0 sh
 ```
 
-For a native package use the `.deb`, `.rpm` or Arch package below.
+For a native package use the `.deb`, `.rpm` or the AUR package below.
 
 ### Windows
 
@@ -48,7 +48,7 @@ All files are on the [Releases](https://github.com/Aleksanderis/Geeratya/release
 - Windows, winget: `winget install Geeratya.Geeratya`. Not available until winget accepts the package; until then use the PowerShell line above or the archive. The version winget carries can be older than the latest release; the update hint in the status bar tells you, and `winget upgrade Geeratya.Geeratya` follows once a newer one is in winget.
 - Debian / Ubuntu: `sudo apt install ./geeratya_<version>_amd64.deb` (`_arm64.deb` on arm64).
 - Fedora / RHEL: `sudo dnf install ./geeratya-<version>-1.x86_64.rpm` (`.aarch64.rpm` on arm64).
-- Arch / Omarchy: `sudo pacman -U geeratya-<version>-1-x86_64.pkg.tar.zst` (`aarch64` on arm64). The AUR package `geeratya-bin` is planned, not registered yet.
+- Arch / Omarchy: `yay -S geeratya-bin` (or another AUR helper; x64 and arm64). The [AUR package](https://aur.archlinux.org/packages/geeratya-bin) is maintained by the community and installs the release binary. It can be a release behind. If you installed the `.pkg.tar.zst` from an earlier release, the same command replaces it.
 - Windows and Linux archives (x64 and arm64): the `.zip` or `.tar.gz`; unpack it and put `geeratya` (`geeratya.exe`) in a folder on your `PATH`.
 - macOS archive (Apple silicon): `tar xzf geeratya-<version>-osx-arm64.tar.gz`, then put `geeratya` on your `PATH`. macOS should work but is the least tested system, and the binary is unsigned (see [macOS (Gatekeeper)](#macos-gatekeeper)).
 - From source: see [CONTRIBUTING.md](../CONTRIBUTING.md).
@@ -66,7 +66,7 @@ A new release shows up as `update <version> available` in the status bar (and on
 `geeratya update` brings an install to the latest release, outside the terminal UI and without PowerShell or any other tool: the program downloads the archive itself, checks it against the release's `SHA256SUMS`, starts the new binary with `--version`, and only then replaces the old one (on Windows the running `.exe` is renamed aside and removed on a later start). It follows the system proxy settings. Which route applies depends on how Geeratya was installed (the install scripts leave a `geeratya.install-source` file next to the binary):
 
 - Installed by the install scripts: `geeratya update` replaces the binary, and says the version change and the source. If something fails (a checksum mismatch, no network, a folder you cannot write to) nothing is changed and the direct archive URL and the manual steps are printed.
-- Installed by a package manager (Homebrew, winget, `.deb`, `.rpm`, Arch): `geeratya update` prints the command to run (`brew upgrade geeratya`, `winget upgrade Geeratya.Geeratya`, or download the new package and install it) and touches no file.
+- Installed by a package manager (Homebrew, winget, `.deb`, `.rpm`, AUR): `geeratya update` prints the command to run (`brew upgrade geeratya`, `winget upgrade Geeratya.Geeratya`, your AUR helper, for example `yay -Syu`, or download the new `.deb`/`.rpm` and install it) and touches no file. A copy from the Arch package of an earlier release is told to switch with `yay -S geeratya-bin`.
 - Anything else (an unpacked archive, a build from source): it prints where to download the new archive.
 
 `geeratya update --check` only looks and sets the exit code for scripts: 0 up to date, 1 a newer release exists, 2 it could not check. `GEERATYA_RELEASES_URL` points both at another release endpoint (a mirror); the checksums come from the same endpoint as the archive, so they guard against a damaged download, not against a hostile mirror.

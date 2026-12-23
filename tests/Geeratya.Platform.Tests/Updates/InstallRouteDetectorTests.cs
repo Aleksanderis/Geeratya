@@ -63,7 +63,8 @@ public class InstallRouteDetectorTests
 
     [Theory]
     [InlineData(DebianRelease, "sudo apt install")]
-    [InlineData(ArchRelease, "sudo pacman -U")]
+    [InlineData(ArchRelease, "for example `yay -Syu`")]
+    [InlineData("ID=endeavouros\nID_LIKE=arch\n", "for example `yay -Syu`")]
     [InlineData(FedoraRelease, "sudo dnf install")]
     [InlineData("ID=nixos\n", "your package manager")]
     [InlineData(null, "your package manager")]
@@ -75,6 +76,18 @@ public class InstallRouteDetectorTests
 
         Assert.Equal(InstallRouteKind.PackageManager, route.Kind);
         Assert.Contains(expected, route.Instructions, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GivenOurOldArchPackage_WhenDetecting_ThenTheSwitchToTheAurPackageIsNamed()
+    {
+        var facts = Facts(OperatingSystemKind.Linux, "/usr/bin/geeratya", ArchRelease) with { HasOldArchPackage = true };
+
+        var route = InstallRouteDetector.Detect(facts);
+
+        Assert.Equal(InstallRouteKind.PackageManager, route.Kind);
+        Assert.Contains("yay -S geeratya-bin", route.Instructions, StringComparison.Ordinal);
+        Assert.DoesNotContain("pkg.tar.zst", route.Instructions, StringComparison.Ordinal);
     }
 
     [Theory]

@@ -64,6 +64,8 @@ jobs:
         run: |
           scripts/test-gen-manifests.sh
           scripts/test-winget-open-pr.sh
+          sudo apt-get update -qq && sudo apt-get install -y -qq rpm
+          scripts/test-package-linux.sh
 
       - name: AOT publish
         run: dotnet publish src/Geeratya.Tui -c Release -o out

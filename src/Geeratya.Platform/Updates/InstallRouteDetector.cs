@@ -73,21 +73,26 @@ public static class InstallRouteDetector
         if (path.StartsWith("/usr/bin/", StringComparison.Ordinal)
             || path.StartsWith("/bin/", StringComparison.Ordinal))
         {
-            return new InstallRoute(InstallRouteKind.PackageManager, PackageText(install.OsRelease));
+            return new InstallRoute(InstallRouteKind.PackageManager, PackageText(install));
         }
 
         return IsScriptFolder(path, install) ? Script() : Manual();
     }
 
-    private static string PackageText(string? osRelease)
+    private static string PackageText(InstallFacts install)
     {
-        var families = OsReleaseFamilies(osRelease);
-        var download = $"download the new package from {ReleasesPage} and";
+        var families = OsReleaseFamilies(install.OsRelease);
 
+        // On Arch the package is the community's `geeratya-bin` in the AUR; we publish none.
         if (families.Contains("arch"))
         {
-            return $"{download} run `sudo pacman -U <file>.pkg.tar.zst` (or update `geeratya-bin` with an AUR helper)";
+            return install.HasOldArchPackage
+                ? "switch to the AUR package with `yay -S geeratya-bin` (it replaces the old `geeratya` package, "
+                    + "which gets no more updates)"
+                : "update with your AUR helper, for example `yay -Syu`";
         }
+
+        var download = $"download the new package from {ReleasesPage} and";
 
         if (families.Contains("debian") || families.Contains("ubuntu"))
         {
