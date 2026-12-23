@@ -263,7 +263,13 @@ public sealed class IssueDetailFlowTests : IssueDetailFlowFixture
 
     [Theory]
     [InlineData("GTM-9", "gtm9", "hierarchy/search-epic-children-gtm.json", "GTM-7", "GTM-6", 2)]
-    [InlineData("GCM-8", "gcm8-with-subtask", "hierarchy/search-epic-children-gcm-with-subtask.json", "GCM-10", "GCM-11", 4)]
+    [InlineData(
+        "GCM-8",
+        "gcm8-with-subtask",
+        "hierarchy/search-epic-children-gcm-with-subtask.json",
+        "GCM-10",
+        "GCM-11",
+        4)]
     public async Task GivenEpicOfEitherProjectKind_WhenOpened_ThenItsChildrenAreSearchedByParentAndShown(
         string key,
         string issue,

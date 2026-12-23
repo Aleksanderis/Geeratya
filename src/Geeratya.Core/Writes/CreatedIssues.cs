@@ -33,8 +33,8 @@ public static class CreatedIssues
             return state;
         }
 
-        var kept = state.Session.Created.Where(created => now - created.At <= Lag).ToArray();
-        var next = kept.Length == state.Session.Created.Count ? state : With(state, kept);
+        var kept = Current(state.Session.Created, now);
+        var next = kept.Count == state.Session.Created.Count ? state : With(state, kept);
 
         foreach (var created in kept)
         {
@@ -43,6 +43,15 @@ public static class CreatedIssues
         }
 
         return next;
+    }
+
+    /// <summary>
+    /// The remembered issues added to one opened issue. A reply is merged with this before it is laid out, so the
+    /// cursor stays on a new row the reply itself does not name.
+    /// </summary>
+    public static DetailState Into(IReadOnlyList<CreatedChild> created, DetailState detail, DateTimeOffset now)
+    {
+        return Current(created, now).Aggregate(detail, Listed);
     }
 
     /// <summary>A write changed or removed rows: the remembered copies follow (a null result forgets one).</summary>
@@ -79,6 +88,11 @@ public static class CreatedIssues
         ];
 
         return With(state, kept);
+    }
+
+    private static IReadOnlyList<CreatedChild> Current(IReadOnlyList<CreatedChild> created, DateTimeOffset now)
+    {
+        return [.. created.Where(entry => now - entry.At <= Lag)];
     }
 
     private static AppState With(AppState state, IReadOnlyList<CreatedChild> created)

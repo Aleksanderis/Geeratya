@@ -151,7 +151,7 @@ internal static partial class DetailReducer
 
         var accepted = loaded with { Issue = issue };
         var next = JumpReducer.Remember(
-            Update(state, loaded.Tab, detail => AcceptRequested(detail, accepted, childrenRequest)),
+            Update(state, loaded.Tab, detail => AcceptedWithCreated(state, detail, accepted, childrenRequest)),
             loaded.Issue.Key);
 
         if (!wantsChildren)
@@ -174,8 +174,25 @@ internal static partial class DetailReducer
             state,
             cached.Tab,
             detail => detail.IssueRequest == cached.RequestId && detail.Issue is null
-                ? detail with { Issue = cached.Cached.Detail, IssueStale = true, IssueSavedAt = cached.Cached.SavedAt }
+                ? CreatedIssues.Into(state.Session.Created, Cached(detail, cached), default)
                 : null);
+    }
+
+    private static DetailState Cached(DetailState detail, IssueDetailCached cached)
+    {
+        return detail with { Issue = cached.Cached.Detail, IssueStale = true, IssueSavedAt = cached.Cached.SavedAt };
+    }
+
+    // The reply plus what was created under the issue and it may not name yet, merged before the layout (#1170).
+    private static DetailState? AcceptedWithCreated(
+        AppState state,
+        DetailState detail,
+        IssueDetailLoaded loaded,
+        long childrenRequest)
+    {
+        return AcceptRequested(detail, loaded, childrenRequest) is { } accepted
+            ? CreatedIssues.Into(state.Session.Created, accepted, loaded.At)
+            : null;
     }
 
     /// <summary>

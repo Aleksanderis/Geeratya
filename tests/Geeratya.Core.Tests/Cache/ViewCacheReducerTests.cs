@@ -194,6 +194,18 @@ public class ViewCacheReducerTests
     }
 
     [Fact]
+    public void GivenRowsCachedWithoutTheProjectKind_WhenARefreshNamesIt_ThenTheRowsAreReplaced()
+    {
+        var loaded = LoadedWithUpdates(2, _saved);
+        var items = ReplyItems(2, _saved);
+        items[0] = items[0] with { TeamManaged = true };
+
+        var result = Refresh(loaded, items);
+
+        Assert.True(result.State.Session.Tabs[0].Rows[0].TeamManaged);
+    }
+
+    [Fact]
     public void GivenRowsWithoutAnUpdatedTime_WhenARefreshBringsTheSameIssues_ThenTheyAreStillReplaced()
     {
         var loaded = LoadedWith([Issue(1), Issue(2)]);

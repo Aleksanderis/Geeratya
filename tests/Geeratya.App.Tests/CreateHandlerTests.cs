@@ -195,7 +195,8 @@ public sealed class CreateHandlerTests
             .Reply(HttpStatusCode.Created, $$"""{"id":"1","key":"{{key}}"}""")
             .Reply(HttpStatusCode.OK, """{"issues":[],"isLast":true}""")
             .Reply(HttpStatusCode.OK, RecordedFixtures.Read(fixtureName)));
-        var request = Request(project, "10010", null, Change("summary", FormFieldKind.Text, FormValue.OfText("Wire it")));
+        var summary = Change("summary", FormFieldKind.Text, FormValue.OfText("Wire it"));
+        var request = Request(project, "10010", null, summary);
 
         await fixture.Writes.StartAsync(new ExecuteWriteEffect(5, request));
 

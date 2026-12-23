@@ -1,6 +1,7 @@
 using Geeratya.Core.Cache;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
+using Geeratya.Core.Writes;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Comments.Models;
 using Geeratya.Jira.Transport;
@@ -41,15 +42,20 @@ internal static partial class DetailReducer
             state,
             loaded.Tab,
             detail => detail.ChildrenRequest == loaded.RequestId
-                ? detail with
-                {
-                    Children = loaded.Page.Items,
-                    ChildrenMore = !loaded.Page.IsLast,
-                    ChildrenLoad = LoadState.Idle,
-                    ChildrenRequest = 0,
-                    LoadedAt = loaded.At,
-                }
+                ? CreatedIssues.Into(state.Session.Created, WithChildren(detail, loaded), loaded.At)
                 : null);
+    }
+
+    private static DetailState WithChildren(DetailState detail, IssueChildrenLoaded loaded)
+    {
+        return detail with
+        {
+            Children = loaded.Page.Items,
+            ChildrenMore = !loaded.Page.IsLast,
+            ChildrenLoad = LoadState.Idle,
+            ChildrenRequest = 0,
+            LoadedAt = loaded.At,
+        };
     }
 
     /// <summary>

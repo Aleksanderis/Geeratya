@@ -1,10 +1,10 @@
-using Geeratya.Jira.Issues.Models;
 using System.Collections.Concurrent;
 using Geeratya.Core.Sprints;
 using Geeratya.Core.State;
 using Geeratya.Core.Writes;
 using Geeratya.Core.Writes.Comments;
 using Geeratya.Jira.Create.Models;
+using Geeratya.Jira.Issues.Models;
 using Geeratya.Jira.Jql;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Writes.Models;
@@ -249,9 +249,9 @@ public sealed partial class WriteHandler
         var shown = rows is null ? [] : rows.Where(row => row.Key == key).ToArray();
 
         // The search index lags behind a create; a read by key does not (#1170).
-        if (shown.Length == 0 && await ReadCreatedAsync(services, key, token) is { } row)
+        if (shown.Length == 0 && await ReadCreatedAsync(services, key, token) is { } read)
         {
-            shown = [row];
+            shown = [read];
         }
 
         return new WriteSucceeded(effect.OperationId, _clock.GetUtcNow(), shown, CreatedKey: key);

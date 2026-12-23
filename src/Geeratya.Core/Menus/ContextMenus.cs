@@ -65,6 +65,12 @@ public static class ContextMenus
             actions.Remove(ActionIds.IssueOpenParent);
         }
 
+        // Only an epic, or a row of an opened one, takes a child issue.
+        if (IssueTargets.Of(state) is not { TakesChildren: true })
+        {
+            actions.Remove(ActionIds.IssueCreateChild);
+        }
+
         // Only a card of the columns layout has a column to move to (the action's scope): a list row or an issue opened
         // from a list has none.
         if (tab.Definition.Layout != ViewLayout.Columns)

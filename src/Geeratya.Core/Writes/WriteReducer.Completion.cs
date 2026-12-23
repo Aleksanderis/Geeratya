@@ -1,5 +1,5 @@
-using Geeratya.Core.Forms;
 using Geeratya.Core.Detail;
+using Geeratya.Core.Forms;
 using Geeratya.Core.Links;
 using Geeratya.Core.Sprints;
 using Geeratya.Core.State;
@@ -120,7 +120,8 @@ public static partial class WriteReducer
                 && edit.Changes.Any(change => change.FieldId is FormFieldIds.Parent or FormFieldIds.IssueType))
             ? CreatedIssues.Forget(state, operation.Keys)
             : state;
-        var replaced = ReplaceRows(current, rows);
+        // A read-back row of a parent may not list its new sub-task yet.
+        var replaced = CreatedIssues.Apply(ReplaceRows(current, rows), at);
         var stale = operation.Request.ChangesRows ? MarkStale(replaced, operation.Keys) : replaced;
         var queued = ClearSelection(QueueRankReload(stale, operation), operation);
         var finished = Finish(queued, operation, true, effects, rows);

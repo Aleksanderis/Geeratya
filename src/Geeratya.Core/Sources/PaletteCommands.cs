@@ -62,7 +62,10 @@ public static class PaletteCommands
         new(Edit, "edit", "Edit the fields of the selected or shown issue (field form)"),
         new(Status, "status [next|prev]", "Change the status of the selected or shown issue; next or prev moves the card a column"),
         new(Labels, "labels", "Edit the labels of the selected or shown issue (field form)"),
-        new(Create, "create [subtask]", "Create an issue, or a sub-task of the selected issue (field form)"),
+        new(
+            Create,
+            "create [subtask|child]",
+            "Create an issue, a sub-task of the selected issue, or a child issue of an epic (field form)"),
         new(Priority, "priority", "Change the priority of the selected or shown issue (field form)"),
         new(Parent, "parent", "Move the selected or shown issue to another parent or epic, or clear it (field form)"),
         new(Type, "type", "Change the issue type (for example to Story) of the selected or shown issue"),

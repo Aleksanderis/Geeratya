@@ -1,5 +1,6 @@
 using Geeratya.Core.Detail;
 using Geeratya.Core.Forms;
+using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
 using Geeratya.Core.Writes;
@@ -61,13 +62,17 @@ public partial class ChildRowTargetTests
         Assert.Contains("Sub-tasks 1", Text(done.State));
         Assert.Contains("0 of 1 done", Text(done.State));
         Assert.Contains("Child issues 1", Text(done.State));
-        Assert.Single(Top(done.State).Document!.Lines, line => line.PlainText.Contains("Small step", StringComparison.Ordinal));
+        var lines = Top(done.State).Document!.Lines;
+
+        Assert.Single(lines, line => line.PlainText.Contains("Small step", StringComparison.Ordinal));
     }
 
     [Fact]
     public void GivenTheFocusedChildRow_WhenASubtaskIsCreated_ThenItIsOnTheChild()
     {
-        var done = Created(OnLine(Opened(), "A-2"), Summary("A-9", "Small step", _subtaskType, null), "Space", "i", "C");
+        var row = Summary("A-9", "Small step", _subtaskType, null);
+
+        var done = Created(OnLine(Opened(), "A-2"), row, "Space", "i", "C");
 
         Assert.Equal("A-2", Assert.Single(done.State.Session.Created).ParentKey);
     }
@@ -86,7 +91,9 @@ public partial class ChildRowTargetTests
         var removed = WriteRemoval.Apply(done, ["A-9"]);
 
         Assert.Empty(removed.Session.Created);
-        Assert.All(removed.Session.Tabs, tab => Assert.DoesNotContain(tab.Detail[^1].Children!, row => row.Key == "A-9"));
+        Assert.All(
+            removed.Session.Tabs,
+            tab => Assert.DoesNotContain(tab.Detail[^1].Children!, row => row.Key == "A-9"));
     }
 
     [Fact]
@@ -104,6 +111,72 @@ public partial class ChildRowTargetTests
         Assert.Equal("A-9", Assert.Single(Active(listed).Rows[0].Subtasks).Key);
     }
 
+    [Fact]
+    public void GivenTheCursorOnTheNewRow_WhenALaggingReplyArrives_ThenTheCursorStaysOnIt()
+    {
+        var done = Created(Opened(), Summary("A-9", "New story", _story, null), "Space", "i", "n");
+        var load = Assert.Single(done.Effects.OfType<LoadIssueDetailEffect>());
+        var tab = Active(done.State).Id;
+        var reloaded = _reducer.Reduce(done.State, new IssueDetailLoaded(tab, load.RequestId, Epic(), _now)).State;
+        var onRow = OnLine(reloaded, "A-9");
+        var stale = new IssuePage([Summary("A-2", "Child work", _story, _eve)], null, null);
+
+        var listed = _reducer
+            .Reduce(onRow, new IssueChildrenLoaded(tab, Top(onRow).ChildrenRequest, stale, _now))
+            .State;
+
+        Assert.Equal("A-9", IssueTargets.Of(listed)!.Key);
+    }
+
+    [Theory]
+    [InlineData("parent")]
+    [InlineData("issuetype")]
+    public void GivenACreatedChild_WhenItsParentOrTypeIsChanged_ThenItIsForgotten(string field)
+    {
+        var done = Created(Opened(), Summary("A-9", "New story", _story, null), "Space", "i", "n").State;
+        var change = new FieldChange(field, FormFieldKind.Text, FormValue.OfText("x"));
+
+        var written = Written(done, new EditRequest("A-9", [change]));
+
+        Assert.Empty(written.Session.Created);
+    }
+
+    [Fact]
+    public void GivenACreatedSubtask_WhenItIsConverted_ThenItIsForgotten()
+    {
+        var done = Created(Opened(), Summary("A-9", "Small step", _subtaskType, null), "Space", "i", "C").State;
+
+        var written = Written(done, new ConvertSubtaskRequest("A-9", "10", "Story", "A-1"));
+
+        Assert.Empty(written.Session.Created);
+    }
+
+    [Fact]
+    public void GivenABoardCardOfTheParent_WhenAPageMissesTheNewSubtask_ThenTheCardStillListsIt()
+    {
+        var profiles = ProfileCatalog.Empty.With(_work);
+        var start = AppState.Initial with { Profiles = profiles, Session = SiteSession.Empty(profiles.Active) };
+        var definition = new ViewDefinition(ViewSourceKind.Board, "4", ViewLayout.Columns, "Board");
+        var opened = _reducer.Reduce(start, new ViewOpenRequested(definition)).State;
+        var created = new CreatedChild("A-1", Summary("A-9", "Small step", _subtaskType, null), _now);
+        var remembered = CreatedIssues.Remember(opened, created);
+        var tab = Active(remembered);
+        var page = new IssuePage([Summary("A-1", "Big work", _story, null)], null, null);
+
+        var loaded = _reducer.Reduce(remembered, new ViewPageLoaded(tab.Id, tab.RequestId, page, _now)).State;
+
+        Assert.Equal("A-9", Assert.Single(Active(loaded).Rows[0].Subtasks).Key);
+    }
+
+    // A write of the request, confirmed by Jira.
+    private AppState Written(AppState state, WriteRequest request)
+    {
+        var sent = _reducer.Reduce(state, new WriteRequested(Active(state).Id, request, _now, true)).State;
+        var operation = Assert.Single(sent.Session.Operations);
+
+        return _reducer.Reduce(sent, new WriteSucceeded(operation.Id, _now, [])).State;
+    }
+
     private static string Text(AppState state)
     {
         return string.Join('\n', Top(state).Document!.Lines.Select(line => line.PlainText));
@@ -111,7 +184,9 @@ public partial class ChildRowTargetTests
 
     private static string Line(AppState state, string text)
     {
-        return Top(state).Document!.Lines.First(line => line.PlainText.Contains(text, StringComparison.Ordinal)).PlainText;
+        var lines = Top(state).Document!.Lines;
+
+        return lines.First(line => line.PlainText.Contains(text, StringComparison.Ordinal)).PlainText;
     }
 
     // Opens the create form with the keys, chooses the first type, types a summary, submits, and confirms the write.

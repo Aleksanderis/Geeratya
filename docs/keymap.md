@@ -295,7 +295,7 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `:edit` | Edit the fields of the selected or shown issue (field form) |
 | `:status [next|prev]` | Change the status of the selected or shown issue; next or prev moves the card a column |
 | `:labels` | Edit the labels of the selected or shown issue (field form) |
-| `:create [subtask]` | Create an issue, or a sub-task of the selected issue (field form) |
+| `:create [subtask|child]` | Create an issue, a sub-task of the selected issue, or a child issue of an epic (field form) |
 | `:priority` | Change the priority of the selected or shown issue (field form) |
 | `:parent` | Move the selected or shown issue to another parent or epic, or clear it (field form) |
 | `:type` | Change the issue type (for example to Story) of the selected or shown issue |

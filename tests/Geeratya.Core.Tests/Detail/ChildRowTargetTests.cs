@@ -1,6 +1,7 @@
 using Geeratya.Core.Detail;
 using Geeratya.Core.Forms;
 using Geeratya.Core.Keymap;
+using Geeratya.Core.Menus;
 using Geeratya.Core.Profiles;
 using Geeratya.Core.State;
 using Geeratya.Core.Views;
@@ -35,6 +36,30 @@ public partial class ChildRowTargetTests
         // Both take a child issue: the row of an epic stands for the epic there.
         Assert.Equal(new IssueTarget("A-2", false) { TakesChildren = true }, target);
         Assert.Equal(new IssueTarget("A-1", false) { TakesChildren = true }, IssueTargets.Of(Opened()));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void GivenTheMenuOfAnOpenIssue_WhenItIsAnEpicOrNot_ThenCreateChildIsOfferedOnlyOnTheEpic(bool epic)
+    {
+        var state = Opened();
+
+        if (!epic)
+        {
+            var tab = Active(state);
+            var issue = Top(state).Issue! with { IssueType = _story };
+            var detail = Top(state) with { Issue = issue, Children = null };
+
+            state = state with
+            {
+                Session = state.Session with { Tabs = [tab with { Detail = [detail] }] },
+            };
+        }
+
+        var menu = ContextMenus.For(state)!;
+
+        Assert.Equal(epic, menu.Items.Any(item => item.Action == ActionIds.IssueCreateChild));
     }
 
     [Fact]

@@ -4,7 +4,8 @@ namespace Geeratya.Core.Keymap;
 
 /// <summary>
 /// Narrows the which-key popup to the issue actions that can work on <paramref name="Target"/> (#1102): none of them
-/// without an issue, no sub-task of a sub-task, a child issue only on an epic, and removing a link only on a link row. Pure.
+/// without an issue, no sub-task of a sub-task, a child issue only on an epic, and
+/// removing a link only on a link row. Pure.
 /// </summary>
 public sealed record IssueKeyScope(IssueTarget? Target)
 {
