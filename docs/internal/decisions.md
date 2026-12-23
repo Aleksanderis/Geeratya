@@ -465,3 +465,7 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 ## 2026-12-23
 
 **Stack:** A token file entry wins over the secret store's copy for the same profile, and that copy is deleted once the store can be reached (#1161; narrows the "secret store first" order of 2026-12-22, which still holds when only one of the two has a token). Why: an entry is only written when the store did not take the token, so it is the one saved last; removing needs no unasked write of a token into the keyring and no timestamps.
+
+## 2026-12-23 (left-menu keys, #1167)
+
+**UI:** `Ctrl-j`/`Ctrl-k` select the next or previous section of the left menu in the Help and in Settings; the jumps between content headers that #1149 added are removed (supersedes that reading of "groups"; `J`/`K` and `D`/`U` scroll). The two actions are bound in Help mode and Settings, which runs in Normal mode where those keys focus panes, reads them from there. Why: owner's correction; one remappable pair for both menus.

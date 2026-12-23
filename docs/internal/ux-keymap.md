@@ -150,7 +150,7 @@ In the Comments pane (#703) `j`/`k` (and the wheel) move between comments, or by
 
 ### Arrow keys
 
-Every `h j k l` motion has its arrow twin, bare, with `Ctrl` (pane focus, Help group jumps) and at the end of a `Ctrl-w` chord (#1149, from Gitunia's #1587); a test walks the default keymap for a missing one. Hints, the Help and which-key name both as one entry, letters first (`j/k/↓/↑`, `h/←`, `Ctrl-hjkl/←↓↑→`; `v ^ < >` in the ASCII glyph set), the arrow only where the keymap still binds it (`ArrowKeys`). No twins: text inputs (`Ctrl-j/k` choose rows there), `<space>` mnemonics and the `Alt-` and capital letter keys.
+Every `h j k l` motion has its arrow twin, bare, with `Ctrl` (pane focus, the left menu of Help and Settings) and at the end of a `Ctrl-w` chord (#1149, from Gitunia's #1587); a test walks the default keymap for a missing one. Hints, the Help and which-key name both as one entry, letters first (`j/k/↓/↑`, `h/←`, `Ctrl-hjkl/←↓↑→`; `v ^ < >` in the ASCII glyph set), the arrow only where the keymap still binds it (`ArrowKeys`). No twins: text inputs (`Ctrl-j/k` choose rows there), `<space>` mnemonics and the `Alt-` and capital letter keys.
 
 ### Selection and counts
 

@@ -224,7 +224,7 @@ public class StatusBarTests
         var line = StatusBar.Render(AppState.Initial with { Mode = InputMode.Help }, 80, _keymap);
 
         Assert.Contains("j/k/↓/↑ move", line);
-        Assert.Contains("Ctrl-j/k/↓/↑ group", line);
+        Assert.Contains("Ctrl-j/k/↓/↑ section", line);
         Assert.Contains("/ filter", line);
     }
 

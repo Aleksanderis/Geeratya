@@ -236,7 +236,7 @@ Mockups below show the box on a few rows of the muted view.
 │               │             from a list or board)                            │
 │               │  <space>o   Open the issue in the browser                    │
 │ ──────────────┴────────────────────────────────────────────────────────────  │
-│ j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ group  Esc close            │
+│ j/k/↓/↑ move  / filter  J/K scroll  Ctrl-j/k/↓/↑ section  Esc close          │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ```
 

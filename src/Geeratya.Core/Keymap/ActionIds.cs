@@ -16,8 +16,8 @@ public static class ActionIds
     public const string HelpFilter = "help.filter";
     public const string HelpPageNext = "help.page-next";
     public const string HelpPagePrevious = "help.page-previous";
-    public const string HelpGroupNext = "help.group-next";
-    public const string HelpGroupPrevious = "help.group-previous";
+    public const string SidebarNext = "sidebar.next";
+    public const string SidebarPrevious = "sidebar.previous";
     public const string HelpScrollDown = "help.scroll-down";
     public const string HelpScrollUp = "help.scroll-up";
     public const string HelpHalfPageDown = "help.half-page-down";
