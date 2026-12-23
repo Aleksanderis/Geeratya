@@ -98,7 +98,7 @@ public class BoardRefreshSelectionTests
     private AppState Load(AppState state, params IssueSummary[] rows)
     {
         var tab = state.Session.Tabs[0];
-        var page = new IssuePage(rows, (PageCursor?)null, null);
+        var page = new IssuePage(rows, null, null);
 
         return _reducer.Reduce(state, new ViewPageLoaded(tab.Id, tab.RequestId, page, _now)).State;
     }
