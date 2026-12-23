@@ -7,7 +7,7 @@ namespace Geeratya.Core.State;
 /// <summary>
 /// The settings screen (<c>:settings</c>, <c>settings.open</c>): rows generated from the registry, edited in place.
 /// It runs in Normal mode and reuses the Normal-mode keys: <c>j</c>/<c>k</c> move, <c>h</c>/<c>l</c> change the
-/// category, <c>Enter</c> flips a toggle or opens the choice list of a choice, <c>Esc</c> closes the list, then the
+/// category (so do the section keys, <see cref="SectionAction"/>), <c>Enter</c> flips a toggle or opens the choice list of a choice, <c>Esc</c> closes the list, then the
 /// screen. Every change goes through <see cref="SettingsReducer.Change"/>, so it applies at once and is saved by the
 /// same effect <c>:set</c> uses. A theme in an open choice list is only previewed until <c>Enter</c>.
 /// </summary>
@@ -73,6 +73,8 @@ public static class SettingsScreenReducer
             ActionIds.NavigatePageUp => Move(state, -PageRows),
             ActionIds.NavigateRight => StepCategory(state, 1),
             ActionIds.NavigateLeft => StepCategory(state, -1),
+            ActionIds.SidebarNext => StepSection(state, 1),
+            ActionIds.SidebarPrevious => StepSection(state, -1),
             ActionIds.ItemOpen => Activate(state),
             ActionIds.SettingsReset => Reset(state),
             ActionIds.SettingsOpen => Toggle(state),
@@ -179,6 +181,35 @@ public static class SettingsScreenReducer
         var target = Math.Clamp(current + delta, 0, names.Count - 1);
 
         return GoToCategory(state, target);
+    }
+
+    // The section keys stay put at the ends, as in the help (h/l go to the first row of the end category instead).
+    private static ReduceResult StepSection(AppState state, int delta)
+    {
+        var rows = SettingsRows.Build(state);
+        var names = SettingsRows.Categories(rows).ToList();
+        var target = names.IndexOf(rows[Selected(state, rows.Count)].Category) + delta;
+
+        return target < 0 || target >= names.Count
+            ? new ReduceResult(state, _noEffects)
+            : GoToCategory(state, target);
+    }
+
+    /// <summary>
+    /// The section action <paramref name="key"/> runs on the open screen, else null. The screen runs in Normal mode,
+    /// where <c>Ctrl-j</c>/<c>Ctrl-k</c> focus panes, so the section keys are read from the Help mode: one pair of
+    /// bindings moves through both left menus.
+    /// </summary>
+    public static string? SectionAction(AppState state, string key, KeymapTable keymap)
+    {
+        if (state is not { SettingsScreen: not null, Mode: InputMode.Normal })
+        {
+            return null;
+        }
+
+        var action = keymap.Resolve(InputMode.Help, state.PendingKeys, key).Action;
+
+        return action is ActionIds.SidebarNext or ActionIds.SidebarPrevious ? action : null;
     }
 
     private static ReduceResult Cancel(AppState state)

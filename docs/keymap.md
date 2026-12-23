@@ -149,10 +149,10 @@ Generated from `src/Geeratya.Core/Keymap/keymap.default.json` by `scripts/gen-ke
 | `Up` | Move up | `nav.up` | everyday |
 | `?` | Toggle help | `help.toggle` | everyday |
 | `/` | Filter help | `help.filter` | everyday |
-| `Ctrl-j` | Next help group | `help.group-next` | everyday |
-| `Ctrl-Down` | Next help group | `help.group-next` | everyday |
-| `Ctrl-k` | Previous help group | `help.group-previous` | everyday |
-| `Ctrl-Up` | Previous help group | `help.group-previous` | everyday |
+| `Ctrl-j` | Next menu section | `sidebar.next` | everyday |
+| `Ctrl-Down` | Next menu section | `sidebar.next` | everyday |
+| `Ctrl-k` | Previous menu section | `sidebar.previous` | everyday |
+| `Ctrl-Up` | Previous menu section | `sidebar.previous` | everyday |
 | `J` | Scroll down a line | `help.scroll-down` | everyday |
 | `K` | Scroll up a line | `help.scroll-up` | everyday |
 | `D` | Scroll down half a page | `help.half-page-down` | everyday |

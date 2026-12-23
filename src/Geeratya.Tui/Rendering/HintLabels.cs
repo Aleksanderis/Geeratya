@@ -104,8 +104,8 @@ public static class HintLabels
     /// <summary>Tab shows the next page of the Help.</summary>
     public const string Page = "page";
 
-    /// <summary>Jumps between the group headers of a Help page.</summary>
-    public const string Group = "group";
+    /// <summary>Moves through the left menu of the Help and of the Settings.</summary>
+    public const string Section = "section";
 
     /// <summary>Starts the filter of the Help.</summary>
     public const string Filter = "filter";
