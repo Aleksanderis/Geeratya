@@ -14,21 +14,21 @@
 │ │ │       │                │   <space>ip  Change parent                                                  │       │ │ │
 │ │ │       │                │   <space>it  Change type                                                    │       │ │ │
 │ │ │       │                │   <space>c   Change status  (<space>is)                                     │       │ │ │
-│ │ │       │                │   <space>u   Create sub-task  (<space>iC)                                   │       │ │ │
-│ │ ╰───────│                │                                                                             │       │ │ │
-│ │ ╭─ Remot│                │ Comment                                                                     │       │ │ │
-│ │ │ Loadin│                │   <space>ma  Add comment                                                    │       │ │ │
-│ │ ╰───────│                │   <space>me  Edit comment                                                   │       │ │ │
-│ │ ╭─ Comme│                │   <space>mr  Reply                                                          │       │ │ │
-│ │ │ Loadin│                │   <space>mo  Reverse comment order                                          │       │ │ │
+│ │ │       │                │   <space>in  Create child issue                                             │       │ │ │
+│ │ ╰───────│                │   <space>u   Create sub-task  (<space>iC)                                   │       │ │ │
+│ │ ╭─ Remot│                │                                                                             │       │ │ │
+│ │ │ Loadin│                │ Comment                                                                     │       │ │ │
+│ │ ╰───────│                │   <space>ma  Add comment                                                    │       │ │ │
+│ │ ╭─ Comme│                │   <space>me  Edit comment                                                   │       │ │ │
+│ │ │ Loadin│                │   <space>mr  Reply                                                          │       │ │ │
+│ │ │       │                │   <space>mo  Reverse comment order                                          │       │ │ │
 │ │ │       │                │                                                                             │       │ │ │
 │ │ │       │                │ Selection                                                                   │       │ │ │
-│ │ │       │                │   v          Visual mode                                                    │       │ │ │
-│ │ ╰───────│                │                                                                             │       │ │ │
+│ │ ╰───────│                │   v          Visual mode                                                    │       │ │ │
+│ │         │                │                                                                             │       │ │ │
 │ │         │                │ Navigate                                                                    │       │ │ │
 │ │         │                │   j/↓        Move down                                                      │       │ │ │
-│ │         │                │   k/↑        Move up                                                        │       │ │ │
-│ │         │                │   gg         Go to the top  (Home)                                         ▼│       │ │ │
+│ │         │                │   k/↑        Move up                                                       ▼│       │ │ │
 │ │         ├──────────────────────────────────────────────────────────────────────────────────────────────┤       │ │ │
 │ │         │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │───────╯ │ │
 │ ╰─────────╰──────────────────────────────────────────────────────────────────────────────────────────────╯─────────╯ │

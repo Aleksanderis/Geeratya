@@ -108,6 +108,7 @@ public sealed partial class AppReducer
             PaletteCommands.Labels => DetailFieldActions.OpenField(normal, DetailFieldIds.Labels),
             PaletteCommands.Create => FormReducer.Reduce(normal, new OpenCreateFormRequested(false)),
             PaletteCommands.CreateSubtask => FormReducer.Reduce(normal, new OpenCreateFormRequested(true)),
+            PaletteCommands.CreateChild => FormReducer.Reduce(normal, new OpenChildFormRequested()),
             PaletteCommands.Edit => FormOpener.Edit(normal),
             PaletteCommands.Priority => DetailFieldActions.OpenField(normal, DetailFieldIds.Priority),
             PaletteCommands.Parent => DetailFieldActions.OpenField(normal, DetailFieldIds.Parent),

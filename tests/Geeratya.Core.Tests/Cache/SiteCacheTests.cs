@@ -32,7 +32,7 @@ public sealed class SiteCacheTests : IDisposable
             "assignee is not EMPTY",
             "customfield_10019",
             "issueCount");
-        var view = new CachedView([Issue(1, full: true), Issue(2)], board, _saved);
+        var view = new CachedView([Issue(1, full: true) with { TeamManaged = true }, Issue(2)], board, _saved);
         using (var writer = new SiteCache(folder))
         {
             writer.Put(_key, view);
@@ -55,6 +55,8 @@ public sealed class SiteCacheTests : IDisposable
         Assert.Equal(_saved, first.Updated);
         Assert.Null(read.Rows[1].Assignee);
         Assert.Null(read.Rows[1].Parent);
+        Assert.True(first.TeamManaged);
+        Assert.False(read.Rows[1].TeamManaged);
         Assert.Equal(board.Columns[0].StatusIds, read.Board!.Columns[0].StatusIds);
         Assert.Equal(board with { Columns = [] }, read.Board with { Columns = [] });
     }

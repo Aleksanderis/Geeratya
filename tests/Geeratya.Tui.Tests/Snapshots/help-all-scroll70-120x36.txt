@@ -2,10 +2,11 @@
                                                                                                                         
 ╭─ Geeratya ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │           ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────╮           │
-│           │   Basics      │   <space>T   List tabs                                                      ▲│           │
-│           │   Global      │   Ctrl-w r   Rename tab                                                      │           │
-│           │   All actions │                                                                              │           │
-│           │   Commands    │ Navigate                                                                     │           │
+│           │   Basics      │   Ctrl-w c   Close tab                                                      ▲│           │
+│           │   Global      │   <space>T   List tabs                                                       │           │
+│           │   All actions │   Ctrl-w r   Rename tab                                                      │           │
+│           │   Commands    │                                                                              │           │
+│           │               │ Navigate                                                                     │           │
 │           │               │   j/↓        Move down                                                       │           │
 │           │               │   k/↑        Move up                                                         │           │
 │           │               │   h/←        Move left                                                       │           │
@@ -27,8 +28,7 @@
 │           │               │   Ctrl-l/→   Focus right pane  (Ctrl-w l/→)                                  │           │
 │           │               │   <space>z   Zoom pane                                                       │           │
 │           │               │   <space>Z   Toggle full screen                                              │           │
-│           │               │   i          Edit in place                                                   │           │
-│           │               │   y          Copy selection                                                 ▼│           │
+│           │               │   i          Edit in place                                                  ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

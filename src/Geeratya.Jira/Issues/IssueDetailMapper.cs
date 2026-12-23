@@ -36,6 +36,7 @@ internal static class IssueDetailMapper
             MapLinks(fields?.IssueLinks, pool),
             MapAttachments(fields?.Attachments, pool))
         {
+            TeamManaged = fields?.Project?.Simplified ?? false,
             Sprints = IssueSummaryMapper.MapSprints(fields?.Extra, extras?.SprintFieldId),
             DueDate = MapDueDate(fields?.Extra),
             Estimate = IssueSummaryMapper.MapEstimate(fields?.Extra, extras?.EstimateFieldIds),

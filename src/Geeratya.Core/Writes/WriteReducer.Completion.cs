@@ -1,4 +1,5 @@
 using Geeratya.Core.Detail;
+using Geeratya.Core.Forms;
 using Geeratya.Core.Links;
 using Geeratya.Core.Sprints;
 using Geeratya.Core.State;
@@ -25,7 +26,7 @@ public static partial class WriteReducer
 
         return operation is null
             ? new ReduceResult(state, _noEffects)
-            : Warned(Complete(state, operation, succeeded.Rows, succeeded.CreatedKey), succeeded.Warning);
+            : Warned(Complete(state, operation, succeeded.Rows, succeeded.CreatedKey, succeeded.At), succeeded.Warning);
     }
 
     private static ReduceResult Warned(ReduceResult result, string? warning)
@@ -45,7 +46,7 @@ public static partial class WriteReducer
         return verified.Outcome switch
         {
             VerifyOutcome.Applied => WithMessage(
-                Complete(state, operation, verified.Rows, FirstKey(verified.Rows)),
+                Complete(state, operation, verified.Rows, FirstKey(verified.Rows), verified.At),
                 operation.Request),
             VerifyOutcome.NotApplied => RolledBack(state, operation, operation.Request.NotAppliedText, []),
             _ => Unreachable(state, operation),
@@ -83,7 +84,8 @@ public static partial class WriteReducer
         AppState state,
         Operation operation,
         IReadOnlyList<IssueSummary> rows,
-        string? createdKey)
+        string? createdKey,
+        DateTimeOffset at)
     {
         if (operation.Request.RemovesIssues)
         {
@@ -92,7 +94,7 @@ public static partial class WriteReducer
 
         if (operation.Request is CreateRequest create)
         {
-            return CompleteCreation(state, operation, create, createdKey, rows);
+            return CompleteCreation(state, operation, create, createdKey, rows, at);
         }
 
         if (operation.Request is LinkWriteRequest)
@@ -112,7 +114,14 @@ public static partial class WriteReducer
             effects.Add(new InvalidateCacheEffect(operation.Keys));
         }
 
-        var replaced = ReplaceRows(state, rows);
+        // A moved or retyped issue no longer belongs where it was created.
+        var current = operation.Request is ConvertSubtaskRequest
+            || (operation.Request is EditRequest edit
+                && edit.Changes.Any(change => change.FieldId is FormFieldIds.Parent or FormFieldIds.IssueType))
+            ? CreatedIssues.Forget(state, operation.Keys)
+            : state;
+        // A read-back row of a parent may not list its new sub-task yet.
+        var replaced = CreatedIssues.Apply(ReplaceRows(current, rows), at);
         var stale = operation.Request.ChangesRows ? MarkStale(replaced, operation.Keys) : replaced;
         var queued = ClearSelection(QueueRankReload(stale, operation), operation);
         var finished = Finish(queued, operation, true, effects, rows);
@@ -191,7 +200,8 @@ public static partial class WriteReducer
         Operation operation,
         CreateRequest create,
         string? key,
-        IReadOnlyList<IssueSummary> rows)
+        IReadOnlyList<IssueSummary> rows,
+        DateTimeOffset at)
     {
         var keys = key is null ? [] : new[] { key };
         var effects = new List<Effect> { new InvalidateCacheEffect(keys) };
@@ -201,7 +211,11 @@ public static partial class WriteReducer
             ? ViewReducer.StartRefresh(finished, origin, false, effects)
             : finished;
         var parents = create.ParentKey is null ? [] : new[] { create.ParentKey };
-        var details = ReloadDetails(reloaded, parents, effects);
+        var row = rows.FirstOrDefault(candidate => candidate.Key == key);
+        var listed = row is not null && create.ParentKey is { } parent
+            ? CreatedIssues.Remember(reloaded, new CreatedChild(parent, row, at))
+            : reloaded;
+        var details = ReloadDetails(listed, parents, effects);
         var opened = key is not null && create.OpenAfter && origin is not null
             ? DetailReducer.Open(details, origin.Id, key, (rows.Count > 0 ? rows[0] : null), effects)
             : details;

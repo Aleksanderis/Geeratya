@@ -134,6 +134,7 @@ A test parses this table and checks it against `DefaultMouseMap`; two more check
 | ContextMenu | Click | `issue.assign-me` | M | Item of the right-click menu on a list row, card or line of an opened issue: same as its key |
 | ContextMenu | Click | `issue.transition-previous` | M | Item of the right-click menu on a list row, card or line of an opened issue: same as its key |
 | ContextMenu | Click | `issue.delete` | M | Item of the right-click menu on a list row, card or line of an opened issue: same as its key |
+| ContextMenu | Click | `issue.create-child` | M | Item of the right-click menu on an epic (or a row of an opened epic): same as its key |
 | ContextMenu | Click | `issue.create-subtask` | M | Item of the right-click menu on a list row, card or line of an opened issue: same as its key |
 | ContextMenu | Click | `issue.link` | M | Item of the right-click menu on a list row, card or line of an opened issue: same as its key |
 | ContextMenu | Click | `issue.unlink` | M | Item of the right-click menu on a list row, card or line of an opened issue: same as its key |

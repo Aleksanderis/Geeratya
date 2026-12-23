@@ -262,14 +262,21 @@ public sealed class IssueDetailFlowTests : IssueDetailFlowFixture
     }
 
     [Theory]
-    [InlineData("GTM-9", "gtm9", "hierarchy/search-epic-children-gtm.json", "GTM-7", "GTM-6")]
-    [InlineData("GCM-8", "gcm8", "hierarchy/search-epic-children-gcm.json", "GCM-7", "GCM-1")]
+    [InlineData("GTM-9", "gtm9", "hierarchy/search-epic-children-gtm.json", "GTM-7", "GTM-6", 2)]
+    [InlineData(
+        "GCM-8",
+        "gcm8-with-subtask",
+        "hierarchy/search-epic-children-gcm-with-subtask.json",
+        "GCM-10",
+        "GCM-11",
+        4)]
     public async Task GivenEpicOfEitherProjectKind_WhenOpened_ThenItsChildrenAreSearchedByParentAndShown(
         string key,
         string issue,
         string childrenFixture,
         string firstChild,
-        string secondChild)
+        string secondChild,
+        int childCount)
     {
         _http.Fixture($"{Site}/{key}", $"issues/issue-{issue}.json")
             .Fixture($"{Site}/{key}/comment", "comments/comments-empty.json")
@@ -281,7 +288,9 @@ public sealed class IssueDetailFlowTests : IssueDetailFlowFixture
 
         var detail = Top(state);
         var text = Text(detail);
-        Assert.Contains("Child issues 2", text);
+        Assert.Contains($"Child issues {childCount}", text);
+        // The company-managed epic also has a sub-task: its own pane, never a child row.
+        Assert.Equal(key == "GCM-8", text.Contains("Sub-tasks 1", StringComparison.Ordinal));
         Assert.Contains(firstChild, text);
         Assert.Contains(secondChild, text);
         Assert.DoesNotContain("Remote links", text);
@@ -476,7 +485,7 @@ public sealed class IssueDetailFlowTests : IssueDetailFlowFixture
         var parent = await PumpAsync(await PumpAsync(story, new KeyPressed("Space")), new KeyPressed("p"));
 
         Assert.Equal(["GCM-10", "GCM-8"], Tab(parent).Detail.Select(detail => detail.Key));
-        Assert.Contains("Child issues 2", Text(Top(parent)));
+        Assert.Contains("Child issues 1", Text(Top(parent)));
 
         var back = await PumpAsync(parent, new KeyPressed("Esc"));
 

@@ -20,6 +20,12 @@ public sealed record CreateFormTarget(
     CreateIssueType? IssueType,
     bool OpenAfter = false) : FormTarget
 {
+    /// <summary>
+    /// The hierarchy level of <see cref="ParentKey"/> when the form was opened on a parent that limits the types:
+    /// a child issue (only types one level below it) or a sub-task of an epic. Null narrows nothing.
+    /// </summary>
+    public int? ParentLevel { get; init; }
+
     public override string Title
     {
         get
@@ -57,12 +63,18 @@ public sealed record CreateFormTarget(
     public override string ParentProjectKey => ProjectKey;
 
     public override int? ParentHierarchyLevel
-        => IssueType is { } type ? ParentLevels.Accepted(type.HierarchyLevel, type.IsSubtask) : null;
+        => ParentLevel
+            ?? (IssueType is { } type ? ParentLevels.Accepted(type.HierarchyLevel, type.IsSubtask) : null);
 
     /// <summary>True for a type the picker offers: sub-task types or none, as the form was opened.</summary>
     public bool Offers(CreateIssueType type)
     {
-        return type.IsSubtask == SubtasksOnly;
+        if (type.IsSubtask != SubtasksOnly)
+        {
+            return false;
+        }
+
+        return SubtasksOnly || ParentLevel is not { } level || type.HierarchyLevel == level - 1;
     }
 
     public override WriteRequest Request(IReadOnlyList<FieldChange> changes)

@@ -14,9 +14,9 @@
 ╰─│                │   <space>ip  Change parent                              │─╯
 ╭─│                │   <space>it  Change type                                │─╮
 │ │                │   <space>c   Change status  (<space>is)                 │ │
-╰─│                │   <space>u   Create sub-task  (<space>iC)               │─╯
-╭─│                │                                                         │─╮
-│ │                │ Comment                                                ▼│ │
+╰─│                │   <space>in  Create child issue                         │─╯
+╭─│                │   <space>u   Create sub-task  (<space>iC)               │─╮
+│ │                │                                                        ▼│ │
 │ ├──────────────────────────────────────────────────────────────────────────┤ │
 │ │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close  │ │
 │ ╰──────────────────────────────────────────────────────────────────────────╯ │

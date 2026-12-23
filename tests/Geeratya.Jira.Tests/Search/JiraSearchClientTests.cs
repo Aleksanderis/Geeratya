@@ -26,6 +26,7 @@ public sealed class JiraSearchClientTests
         Assert.True(page.IsLast);
         Assert.Null(page.Total);
         Assert.Equal(24, page.Items.Count);
+        Assert.All(page.Items, issue => Assert.False(issue.TeamManaged));
         var subtask = page.Items.Single(issue => issue.Key == "GCM-6");
         Assert.True(subtask.IssueType.IsSubtask);
         Assert.Equal(-1, subtask.IssueType.HierarchyLevel);
@@ -65,6 +66,7 @@ public sealed class JiraSearchClientTests
 
         var page = result.Value;
         Assert.Equal(16, page.Items.Count);
+        Assert.All(page.Items, issue => Assert.True(issue.TeamManaged));
         var subtasks = page.Items.Where(issue => issue.IssueType.IsSubtask).Select(issue => issue.Key).ToList();
         Assert.Equal(["GTM-19", "GTM-20"], subtasks);
         Assert.All(page.Items, issue => Assert.Equal("GTM", issue.ProjectKey));

@@ -34,6 +34,9 @@ public sealed record SiteSession(
     /// </summary>
     public IReadOnlyList<Operation> Operations { get; init; } = [];
 
+    /// <summary>Issues created under a parent that a read may not list yet (<see cref="CreatedIssues"/>).</summary>
+    public IReadOnlyList<CreatedChild> Created { get; init; } = [];
+
     /// <summary>The delete whose sub-tasks are being counted before the confirm opens; null when none.</summary>
     public PendingDelete? PendingDelete { get; init; }
 

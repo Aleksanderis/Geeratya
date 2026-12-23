@@ -4,6 +4,7 @@ using Geeratya.Core.State;
 using Geeratya.Core.Writes;
 using Geeratya.Core.Writes.Comments;
 using Geeratya.Jira.Create.Models;
+using Geeratya.Jira.Issues.Models;
 using Geeratya.Jira.Jql;
 using Geeratya.Jira.Search.Models;
 using Geeratya.Jira.Writes.Models;
@@ -247,7 +248,47 @@ public sealed partial class WriteHandler
         var rows = await ReadKeysAsync(services, [key], [], token);
         var shown = rows is null ? [] : rows.Where(row => row.Key == key).ToArray();
 
+        // The search index lags behind a create; a read by key does not (#1170).
+        if (shown.Length == 0 && await ReadCreatedAsync(services, key, token) is { } read)
+        {
+            shown = [read];
+        }
+
         return new WriteSucceeded(effect.OperationId, _clock.GetUtcNow(), shown, CreatedKey: key);
+    }
+
+    private static async Task<IssueSummary?> ReadCreatedAsync(
+        JiraServices services,
+        string key,
+        CancellationToken token)
+    {
+        var result = await services.Issues.GetIssueAsync(key, token);
+
+        if (!result.IsSuccess)
+        {
+            return null;
+        }
+
+        var issue = result.Value;
+        var parent = issue.Parent is { } stub
+            ? new IssueParent(stub.Key, stub.Summary, stub.IssueType.HierarchyLevel == IssueDetail.EpicHierarchyLevel)
+            : null;
+
+        return new IssueSummary(
+            issue.Id,
+            issue.Key,
+            issue.Summary,
+            issue.Status,
+            issue.IssueType,
+            issue.Priority,
+            issue.Assignee,
+            issue.Labels,
+            parent,
+            issue.Updated,
+            issue.ProjectKey)
+        {
+            TeamManaged = issue.TeamManaged,
+        };
     }
 
     /// <summary>

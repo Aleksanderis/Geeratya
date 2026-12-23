@@ -68,16 +68,72 @@ public partial class CreateFormReducerTests
         Assert.Equal("Create sub-task of A-1", target.Title);
     }
 
-    [Theory]
-    [InlineData(true, "A sub-task cannot have sub-tasks")]
-    [InlineData(false, "An epic has no sub-tasks")]
-    public void GivenAnIssueThatCannotHaveSubtasks_WhenCreateSubtaskIsRun_ThenNothingOpens(bool isSubtask, string text)
+    [Fact]
+    public void GivenASubtask_WhenCreateSubtaskIsRun_ThenNothingOpens()
     {
-        var result = Palette(Tabbed(isSubtask ? _subtask : _epic), "create subtask");
+        var result = Palette(Tabbed(_subtask), "create subtask");
 
         Assert.Empty(result.Effects);
         Assert.Null(result.State.Session.Tabs[0].Form);
-        Assert.StartsWith(text, result.State.Message, StringComparison.Ordinal);
+        Assert.Equal("A sub-task cannot have sub-tasks", result.State.Message);
+    }
+
+    [Fact]
+    public void GivenATeamManagedEpic_WhenCreateSubtaskIsRun_ThenTheMessageNamesTheChildIssueKey()
+    {
+        var result = Palette(Tabbed(_epic, teamManaged: true), "create subtask");
+
+        Assert.Empty(result.Effects);
+        Assert.Null(result.State.Session.Tabs[0].Form);
+        Assert.Equal(
+            "Team-managed projects have no sub-tasks under an epic: <space>in creates a child issue",
+            result.State.Message);
+    }
+
+    [Fact]
+    public void GivenACompanyManagedEpic_WhenCreateSubtaskIsRun_ThenASubtaskOfTheEpicIsCreated()
+    {
+        var result = Palette(Tabbed(_epic), "create subtask");
+
+        var target = TargetOf(result);
+        Assert.Equal("A-1", target.ParentKey);
+        Assert.True(target.SubtasksOnly);
+        Assert.Equal(1, target.ParentHierarchyLevel);
+        Assert.Equal("Create sub-task of A-1", target.Title);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GivenAnEpicRow_WhenTheChildIssueKeysArePressed_ThenOnlyTypesUnderAnEpicAreOffered(bool teamManaged)
+    {
+        var opened = Press(Press(Press(Tabbed(_epic, teamManaged: teamManaged), "Space").State, "i").State, "n");
+
+        Assert.Equal("A-1", TargetOf(opened).ParentKey);
+
+        var tab = opened.State.Session.Tabs[0];
+        var shown = _reducer.Reduce(opened.State, new FormTypesLoaded(tab.Id, tab.Form!.RequestId, _types)).State;
+
+        Assert.Equal(["Task", "Bug"], shown.Session.Tabs[0].Form!.TypeChoices!.Select(type => type.Name));
+    }
+
+    [Fact]
+    public void GivenATaskRow_WhenCreateChildIsRun_ThenNothingOpensAndTheMessageSaysWhy()
+    {
+        var result = Palette(Tabbed(_task), "create child");
+
+        Assert.Empty(result.Effects);
+        Assert.Equal("A-1 is not an epic: child issues go under an epic", result.State.Message);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    public void GivenATarget_WhenWhichKeyNarrows_ThenCreateChildIsOfferedOnlyForAnEpic(int level, bool offered)
+    {
+        var target = IssueTargets.Of(Tabbed(level > 0 ? _epic : _task));
+
+        Assert.Equal(offered, new IssueKeyScope(target).Allows(ActionIds.IssueCreateChild));
     }
 
     [Fact]
@@ -524,7 +580,14 @@ public partial class CreateFormReducerTests
         return FormField.Create(FormFieldIds.Parent, "Parent", FormFieldKind.Parent, required, []);
     }
 
-    private AppState Tabbed(IssueTypeSummary type)
+    private static CreateFormTarget TargetOf(ReduceResult result)
+    {
+        var effect = Assert.IsType<LoadFormMetadataEffect>(Assert.Single(result.Effects));
+
+        return Assert.IsType<CreateFormTarget>(effect.Target);
+    }
+
+    private AppState Tabbed(IssueTypeSummary type, bool teamManaged = false)
     {
         var profiles = ProfileCatalog.Empty.With(_work);
         var state = AppState.Initial with
@@ -535,7 +598,7 @@ public partial class CreateFormReducerTests
         var definition = new ViewDefinition(ViewSourceKind.Jql, "project = A", ViewLayout.List, "A");
         var opened = _reducer.Reduce(state, new ViewOpenRequested(definition)).State;
         var tab = opened.Session.Tabs[0];
-        var page = new IssuePage([Issue(type)], null, null);
+        var page = new IssuePage([Issue(type) with { TeamManaged = teamManaged }], null, null);
 
         return _reducer.Reduce(opened, new ViewPageLoaded(tab.Id, tab.RequestId, page, _start)).State;
     }

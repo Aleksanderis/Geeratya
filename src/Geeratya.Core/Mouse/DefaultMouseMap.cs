@@ -119,6 +119,7 @@ public static class DefaultMouseMap
         ContextMenuRow(ActionIds.IssueAssignMe),
         ContextMenuRow(ActionIds.IssueTransitionPrevious),
         ContextMenuRow(ActionIds.IssueDelete),
+        ContextMenuRow(ActionIds.IssueCreateChild),
         ContextMenuRow(ActionIds.IssueCreateSubtask),
         ContextMenuRow(ActionIds.IssueLink),
         ContextMenuRow(ActionIds.IssueUnlink),

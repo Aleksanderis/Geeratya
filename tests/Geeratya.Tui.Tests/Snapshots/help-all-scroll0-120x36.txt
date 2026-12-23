@@ -17,6 +17,7 @@
 │           │               │   Alt-l      Move to next column                                             │           │
 │           │               │   Alt-h      Move to previous column                                         │           │
 │           │               │   <space>ic  Create issue                                                    │           │
+│           │               │   <space>in  Create child issue                                              │           │
 │           │               │   <space>u   Create sub-task  (<space>iC)                                    │           │
 │           │               │   <space>g   Jump to issue                                                   │           │
 │           │               │   <space>sm  Move to sprint                                                  │           │
@@ -27,8 +28,7 @@
 │           │               │   <space>me  Edit comment                                                    │           │
 │           │               │   <space>mr  Reply                                                           │           │
 │           │               │   <space>mo  Reverse comment order                                           │           │
-│           │               │                                                                              │           │
-│           │               │ Rank                                                                        ▼│           │
+│           │               │                                                                             ▼│           │
 │           ├──────────────────────────────────────────────────────────────────────────────────────────────┤           │
 │           │ j/k/↓/↑ move   / filter   J/K scroll   Ctrl-j/k/↓/↑ section   Esc close                      │           │
 │           ╰──────────────────────────────────────────────────────────────────────────────────────────────╯           │

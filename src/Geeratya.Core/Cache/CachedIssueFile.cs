@@ -26,7 +26,8 @@ public sealed record CachedIssueFile(
     List<CachedLink> Links,
     List<CachedAttachment> Attachments,
     List<CachedSprint> Sprints,
-    double? Estimate);
+    double? Estimate,
+    bool TeamManaged = false);
 
 /// <summary>The JSON shape of a reference to another issue.</summary>
 public sealed record CachedStub(string Key, string Summary, CachedStatus Status, CachedIssueType IssueType);
