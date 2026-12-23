@@ -97,6 +97,24 @@ public class FormNavigationTests
         Assert.Equal(focus, form.Focus);
     }
 
+    [Theory]
+    [InlineData("Ctrl-j", 14)]
+    [InlineData("Ctrl-k", 4)]
+    public void GivenAOneFieldParagraph_WhenAChordIsPressed_ThenTheCaretMovesALine(string key, int cursor)
+    {
+        var opened = Palette(Tabbed(), "labels").State;
+        var tab = opened.Session.Tabs[0];
+        var description = FormField.Create("description", "Description", FormFieldKind.Paragraph, false, [])
+            .WithInitial(FormValue.OfText("aaaa\nbbbb\ncccc"));
+        var loaded = _reducer.Reduce(opened, new FormMetadataLoaded(tab.Id, tab.Form!.RequestId, [description])).State;
+        var middle = Press(loaded, "Up").State;
+
+        var field = Form(Press(middle, key).State).Fields[0];
+
+        Assert.NotEqual(Form(middle).Fields[0].Back, field.Back);
+        Assert.Equal(cursor, field.Value.Text.Length - field.Back);
+    }
+
     [Fact]
     public void GivenNavigating_WhenAPrintableKeyIsPressed_ThenTheFieldIsNotChanged()
     {

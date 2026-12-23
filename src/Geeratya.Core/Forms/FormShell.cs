@@ -37,7 +37,8 @@ public static class FormShell
 
     /// <summary>
     /// Ctrl-j, Ctrl-k and their arrows: bound like the row keys of a list, they step the fields of a form when no list
-    /// is open, also in a paragraph, where the other row keys move between its lines.
+    /// is open, also in a paragraph, where the other row keys move between its lines. These four keys by name: a key
+    /// rebound to <c>picker.next</c> or <c>picker.previous</c> chooses rows but steps no field while one is edited.
     /// </summary>
     public static bool IsFieldChord(string key)
     {

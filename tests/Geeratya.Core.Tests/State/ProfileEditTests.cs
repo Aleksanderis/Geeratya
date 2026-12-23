@@ -562,8 +562,8 @@ public class ProfileEditTests
     [Theory]
     [InlineData("Ctrl-j", ProfileFormField.SiteUrl)]
     [InlineData("Ctrl-Down", ProfileFormField.SiteUrl)]
-    [InlineData("Ctrl-k", ProfileFormField.Token)]
-    [InlineData("Ctrl-Up", ProfileFormField.Token)]
+    [InlineData("Ctrl-k", ProfileFormField.Name)]
+    [InlineData("Ctrl-Up", ProfileFormField.Name)]
     public void GivenTheProfileFormFromTheList_WhenAFieldChordIsPressedWhileEditing_ThenTheFocusSteps(
         string key,
         ProfileFormField expected)

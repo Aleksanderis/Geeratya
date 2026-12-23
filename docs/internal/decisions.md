@@ -468,4 +468,4 @@ Owner asked for maximum autonomy; each took the recommended default (agent: orch
 
 **UI:** The caret is the terminal's cursor as a thin blinking bar while text is typed, on every surface, none outside editing (#1168; supersedes the block `EditCaret` cell of #996/#1033). Why: owner, a block does not read as edit mode; Gitunia draws its caret the same way.
 
-**UI:** In a form of several fields `Ctrl-j/k` and `Ctrl-Down/Up` move between fields while editing and in the navigate state, also with panes on the tab (#1168; narrows the pane-keys-in-forms rule of 2026-11-04, #701, to one-field forms). A choice field whose list is open keeps them for its rows.
+**UI:** In a form of several fields `Ctrl-j/k` and `Ctrl-Down/Up` move between fields while editing and in the navigate state, also with panes on the tab, where they were pane focus (#1168; supersedes that part of 2026-11-04, #701). A choice field whose list is open keeps them for its rows.
