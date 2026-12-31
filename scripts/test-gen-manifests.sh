@@ -27,7 +27,7 @@ for p in "" .installer .locale.en-US; do
   y="$wd/Geeratya.Geeratya$p.yaml"
   grep -q '^PackageIdentifier: Geeratya.Geeratya$' "$y" || fail "winget identifier in $y"
   grep -q '^PackageVersion: 1.2.3$' "$y" || fail "winget version in $y"
-  grep -q '^ManifestVersion: 1.10.0$' "$y" || fail "winget schema version in $y"
+  grep -q '^ManifestVersion: 1.28.0$' "$y" || fail "winget schema version in $y"
 done
 grep -q '^ManifestType: version$' "$wd/Geeratya.Geeratya.yaml" || fail "version manifest type"
 grep -q '^DefaultLocale: en-US$' "$wd/Geeratya.Geeratya.yaml" || fail "default locale"
